@@ -1,7 +1,9 @@
 package com.abdur.godtechascension.client;
 
 import com.abdur.godtechascension.GodTechAscension;
+import com.abdur.godtechascension.block.ArcReactorBlockEntity;
 import com.abdur.godtechascension.compat.create.CreateClientCompat;
+import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModMenus;
 import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.model.PlayerModel;
@@ -11,6 +13,7 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -35,9 +38,15 @@ public final class GodTechClientSetup {
     }
 
     @SubscribeEvent
+    @SuppressWarnings("unchecked")
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         if (ModList.get().isLoaded("create")) {
             CreateClientCompat.registerRenderers(event);
+        } else {
+            event.registerBlockEntityRenderer(
+                    (BlockEntityType<ArcReactorBlockEntity>) (BlockEntityType<?>) ModBlockEntities.ARC_REACTOR.get(),
+                    ArcReactorFallbackRenderer::new
+            );
         }
     }
 

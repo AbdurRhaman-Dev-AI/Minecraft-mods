@@ -246,9 +246,14 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
             double x = worldPosition.getX() + 0.5D;
             double y = worldPosition.getY() + 1.05D;
             double z = worldPosition.getZ() + 0.5D;
-            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 5, 0.12D, 0.05D, 0.12D, 0.025D);
-            serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 3, 0.10D, 0.04D, 0.10D, 0.015D);
-            serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25F, 1.4F);
+            if (!serverLevel.getFluidState(worldPosition.above()).isEmpty()) {
+                serverLevel.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, x, y, z, 6, 0.14D, 0.08D, 0.14D, 0.04D);
+                serverLevel.sendParticles(ParticleTypes.SMOKE, x, y + 0.1D, z, 3, 0.10D, 0.05D, 0.10D, 0.015D);
+            } else {
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 5, 0.12D, 0.05D, 0.12D, 0.025D);
+                serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 3, 0.10D, 0.04D, 0.10D, 0.015D);
+                serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25F, 1.4F);
+            }
         }
     }
 

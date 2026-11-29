@@ -23,11 +23,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Redesigned 1-block Arc Reactor: pure Create rotational SU generator (1,474,560 su at 256 RPM),
- * Redstone/Lever controlled, Create Wrench compatible, with a 16-block audible generator sound.
+ * Redstone/Lever controlled, Create Wrench compatible, sealed against water/obsidian conversion,
+ * and a 16-block audible generator sound.
  */
 public class CreateArcReactorBlock extends HorizontalKineticBlock implements IBE<CreateArcReactorBlockEntity> {
 
@@ -36,6 +38,11 @@ public class CreateArcReactorBlock extends HorizontalKineticBlock implements IBE
     public CreateArcReactorBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(LIT, false));
+    }
+
+    @Override
+    protected boolean canBeReplaced(BlockState state, Fluid fluid) {
+        return false;
     }
 
     @Override

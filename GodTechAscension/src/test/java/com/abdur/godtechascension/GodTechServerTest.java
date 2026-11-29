@@ -167,4 +167,53 @@ public class GodTechServerTest {
         assertEquals(85_432, menu.getEnergyStored(), "32-bit energy sync must not overflow 16-bit short");
         assertEquals(AlloySynthesizerBlockEntity.ENERGY_CAPACITY, menu.getMaxEnergy(), "Max FE sync must equal 100,000");
     }
+
+    @Test
+    void testArcReactorSealedWaterproofAndAssets(MinecraftServer server) throws Exception {
+        var reactorBlock = ModBlocks.ARC_REACTOR.get();
+        var offState = reactorBlock.defaultBlockState();
+        var litState = offState.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, true);
+
+        assertFalse(reactorBlock instanceof net.minecraft.world.level.block.SimpleWaterloggedBlock,
+                "Arc Reactor must NOT be waterloggable");
+        assertFalse(reactorBlock instanceof net.minecraft.world.level.block.LiquidBlockContainer,
+                "Arc Reactor must NOT accept external fluid inside its chamber");
+        assertFalse(offState.canBeReplaced(net.minecraft.world.level.material.Fluids.WATER),
+                "Arc Reactor must reject water displacement when OFF");
+        assertFalse(litState.canBeReplaced(net.minecraft.world.level.material.Fluids.WATER),
+                "Arc Reactor must reject water displacement when LIT");
+        assertFalse(litState.canBeReplaced(net.minecraft.world.level.material.Fluids.LAVA),
+                "Arc Reactor must not interact as replaceable fluid");
+        assertTrue(offState.getFluidState().isEmpty() && litState.getFluidState().isEmpty(),
+                "Arc Reactor must keep FluidState.EMPTY so enclosed lava never converts to obsidian underwater");
+        assertEquals(0, offState.getLightEmission());
+        assertEquals(15, litState.getLightEmission());
+
+        // Verify upgraded models and textures are packaged in resources
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        for (String path : List.of(
+                "assets/godtechascension/models/block/arc_reactor.json",
+                "assets/godtechascension/models/block/arc_reactor_on.json",
+                "assets/godtechascension/textures/block/arc_reactor_glass.png",
+                "assets/godtechascension/textures/block/arc_reactor_glass_on.png",
+                "assets/godtechascension/textures/block/arc_reactor_vent.png",
+                "assets/godtechascension/textures/block/arc_reactor_vent_off.png",
+                "assets/godtechascension/textures/block/arc_reactor_gauge.png",
+                "assets/godtechascension/textures/block/arc_reactor_gauge_off.png",
+                "assets/godtechascension/textures/block/arc_reactor_copper.png",
+                "assets/godtechascension/textures/block/arc_reactor_brass.png",
+                "assets/godtechascension/textures/block/arc_reactor_slate.png"
+        )) {
+            assertNotNull(cl.getResource(path), "Missing packaged asset: " + path);
+        }
+
+        try (var onStream = cl.getResourceAsStream("assets/godtechascension/models/block/arc_reactor_on.json")) {
+            assertNotNull(onStream);
+            String json = new String(onStream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(json.contains("\"minecraft:cutout\""),
+                    "arc_reactor_on.json must use cutout render_type so flowing lava shows through glass");
+            assertTrue(json.contains("arc_reactor_glass_on"),
+                    "arc_reactor_on.json must reference arc_reactor_glass_on");
+        }
+    }
 }

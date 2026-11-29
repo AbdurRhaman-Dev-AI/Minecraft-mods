@@ -82,6 +82,7 @@ public final class ModBlocks {
                         .strength(5.0F, 12.0F)
                         .lightLevel(state -> state.hasProperty(BlockStateProperties.LIT)
                                 && state.getValue(BlockStateProperties.LIT) ? 15 : 0)
+                        .forceSolidOn()
                         .noOcclusion()
                         .sound(SoundType.COPPER);
                 return ModList.get().isLoaded("create")
