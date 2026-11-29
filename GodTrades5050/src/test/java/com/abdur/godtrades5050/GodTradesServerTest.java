@@ -198,10 +198,12 @@ public class GodTradesServerTest {
                 RicardoRegistry.DOTA_MUSIC_DISC.get()
         )));
 
-        // Verify untouched GLB mesh resource & 6 textures exist on classpath with valid 20,347 triangles
+        // Verify untouched GLB skinned v2 mesh resource & 6 textures exist on classpath with valid 20,347 triangles
         try (InputStream is = RicardoEntity.class.getResourceAsStream("/assets/godtrades5050/models/entity/ricardo_mesh.bin");
              DataInputStream in = new DataInputStream(is)) {
             assertNotNull(is, "Missing ricardo_mesh.bin");
+            int magic = in.readInt();
+            assertEquals(-1, magic, "Expected skinned v2 mesh marker");
             int numParts = in.readInt();
             assertEquals(6, numParts);
             int totalTris = 0;
@@ -209,8 +211,15 @@ public class GodTradesServerTest {
                 int matIdx = in.readInt();
                 assertTrue(matIdx >= 0 && matIdx < 6);
                 int numVerts = in.readInt();
-                for (int v = 0; v < numVerts * 8; v++) {
-                    assertTrue(Float.isFinite(in.readFloat()));
+                for (int i = 0; i < numVerts; i++) {
+                    for (int k = 0; k < 8; k++) {
+                        assertTrue(Float.isFinite(in.readFloat()));
+                    }
+                    byte b0 = in.readByte();
+                    byte b1 = in.readByte();
+                    float w0 = in.readFloat();
+                    assertTrue(b0 >= 0 && b0 < 10 && b1 >= 0 && b1 < 10);
+                    assertTrue(w0 >= 0.0F && w0 <= 1.0F);
                 }
                 int numIndices = in.readInt();
                 for (int i = 0; i < numIndices; i++) {

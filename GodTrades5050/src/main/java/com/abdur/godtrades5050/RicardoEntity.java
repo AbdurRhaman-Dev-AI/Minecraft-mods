@@ -310,6 +310,7 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
         @Override
         public void stop() {
             this.target = null;
+            this.ricardo.setSprinting(false);
             this.ricardo.getNavigation().stop();
         }
 
@@ -319,9 +320,13 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
                 return;
             }
             this.ricardo.getLookControl().setLookAt(this.target, 30.0F, 30.0F);
+            double distSq = this.ricardo.distanceToSqr(this.target);
+            boolean shouldSprint = distSq > 100.0D; // Run when more than 10 blocks away
+            this.ricardo.setSprinting(shouldSprint);
             if (--this.recalcTicks <= 0) {
                 this.recalcTicks = 10;
-                this.ricardo.getNavigation().moveTo(this.target, this.speedModifier);
+                double speed = shouldSprint ? this.speedModifier * 1.48D : this.speedModifier;
+                this.ricardo.getNavigation().moveTo(this.target, speed);
             }
         }
     }
