@@ -13,5 +13,11 @@ public class GodTrades5050 {
 
     public GodTrades5050() {
         NeoForge.EVENT_BUS.addListener(VillagerTradeHandler::onVillagerTrades);
+        NeoForge.EVENT_BUS.addListener(MobTradeHandler::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(MobTradeHandler::onLivingChangeTarget);
+        NeoForge.EVENT_BUS.addListener(MobTradeHandler::onLivingIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(MobTradeHandler::onContainerClose);
+        NeoForge.EVENT_BUS.addListener(MobTradeHandler::onPlayerLogout);
+        NeoForge.EVENT_BUS.addListener(MobTradeHandler::onPlayerTick);
     }
 }
