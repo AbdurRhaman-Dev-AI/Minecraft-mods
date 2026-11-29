@@ -188,15 +188,22 @@ public class GodTradesServerTest {
         assertEquals(6, ((ArmorItem) shorts.getItem()).getDefense());
         assertTrue(disc.has(DataComponents.JUKEBOX_PLAYABLE), "DotA disc must be playable in a Jukebox");
 
-        // Ricardo Emerald trades include Red Bandana, USA Shorts, and DotA Disc
+        // Ricardo Emerald trades include Red Bandana, USA Shorts, DotA Disc, and fixed 2-Emerald Jukebox
         MerchantOffers offers = RicardoEntity.buildDefaultOffers(server.registryAccess(), RandomSource.create(7L));
         assertTrue(offers.stream().allMatch(o -> o.getBaseCostA().is(Items.EMERALD)));
         Set<Item> sold = offers.stream().map(o -> o.getResult().getItem()).collect(Collectors.toSet());
         assertTrue(sold.containsAll(List.of(
                 RicardoRegistry.RED_BANDANA.get(),
                 RicardoRegistry.USA_SHORTS.get(),
-                RicardoRegistry.DOTA_MUSIC_DISC.get()
+                RicardoRegistry.DOTA_MUSIC_DISC.get(),
+                Items.JUKEBOX
         )));
+        MerchantOffer jukeboxOffer = offers.stream()
+                .filter(o -> o.getResult().is(Items.JUKEBOX))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(2, jukeboxOffer.getBaseCostA().getCount(), "Jukebox must cost exactly 2 Emeralds");
+        assertEquals(0.0F, jukeboxOffer.getPriceMultiplier(), "Jukebox price must stay fixed at 2 Emeralds");
 
         // Verify untouched GLB skinned v2 mesh resource & 6 textures exist on classpath with valid 20,347 triangles
         try (InputStream is = RicardoEntity.class.getResourceAsStream("/assets/godtrades5050/models/entity/ricardo_mesh.bin");

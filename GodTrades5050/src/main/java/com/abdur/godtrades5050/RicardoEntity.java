@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -103,6 +104,19 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
         if (this.level().isClientSide || !this.isAlive()) {
             return;
         }
+
+        // Periodic music notes floating out of the companion Jukebox beside Ricardo
+        if (this.tickCount % 12 == 0 && this.level() instanceof ServerLevel serverLevel) {
+            double rad = Math.toRadians(this.yBodyRot);
+            double jx = this.getX() + Math.cos(rad) * 0.95D;
+            double jz = this.getZ() + Math.sin(rad) * 0.95D;
+            serverLevel.sendParticles(
+                    ParticleTypes.NOTE,
+                    jx, this.getY() + 0.92D, jz,
+                    1, 0.12D, 0.08D, 0.12D, 0.02D
+            );
+        }
+
         if (this.postTradeDespawnTicks > 0) {
             this.postTradeDespawnTicks--;
             if (this.postTradeDespawnTicks == 0) {
@@ -130,6 +144,12 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
         return postTradeDespawnTicks;
     }
 
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean causedByPlayer) {
+        super.dropCustomDeathLoot(level, damageSource, causedByPlayer);
+        this.spawnAtLocation(Items.JUKEBOX);
+    }
+
     public static MerchantOffers buildDefaultOffers(Level level) {
         return buildDefaultOffers(level.registryAccess(), level.random);
     }
@@ -150,6 +170,12 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
                 new ItemCost(Items.EMERALD, 24),
                 new ItemStack(RicardoRegistry.DOTA_MUSIC_DISC.get(), 1),
                 8, 25, 0.05F
+        ));
+        // Fixed 2 Emerald price for a Jukebox
+        list.add(new MerchantOffer(
+                new ItemCost(Items.EMERALD, 2),
+                new ItemStack(Items.JUKEBOX, 1),
+                16, 10, 0.0F
         ));
         // Classic 50/50 GodTrades bonus slot
         ItemStack bonus = random.nextBoolean()
@@ -258,6 +284,13 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
         if (tag.contains(NBT_OFFERS)) {
             MerchantOffers loaded = MobMerchant.decodeOffers(this.registryAccess(), tag.get(NBT_OFFERS));
             if (loaded != null && !loaded.isEmpty()) {
+                if (loaded.stream().noneMatch(o -> o.getResult().is(Items.JUKEBOX))) {
+                    loaded.add(new MerchantOffer(
+                            new ItemCost(Items.EMERALD, 2),
+                            new ItemStack(Items.JUKEBOX, 1),
+                            16, 10, 0.0F
+                    ));
+                }
                 this.offers = loaded;
             }
         }

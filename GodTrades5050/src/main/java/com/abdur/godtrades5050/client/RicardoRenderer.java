@@ -5,13 +5,17 @@ import com.abdur.godtrades5050.RicardoEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -106,7 +110,48 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
         }
 
         poseStack.popPose();
+
+        // Render portable Minecraft Jukebox on the ground following right beside Ricardo
+        renderCompanionJukebox(entity, partialTick, bodyYaw, poseStack, bufferSource, packedLight);
+
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+    }
+
+    @Override
+    public boolean shouldRender(RicardoEntity entity, Frustum frustum, double camX, double camY, double camZ) {
+        return super.shouldRender(entity, frustum, camX, camY, camZ)
+                || frustum.isVisible(entity.getBoundingBoxForCulling().inflate(1.5D, 0.25D, 1.5D));
+    }
+
+    private void renderCompanionJukebox(
+            RicardoEntity entity,
+            float partialTick,
+            float bodyYaw,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight
+    ) {
+        if (!entity.isAlive()) {
+            return;
+        }
+        float beat = (entity.tickCount + partialTick) * 0.36F;
+        float pulse = 0.84F + 0.045F * Math.abs(Mth.sin(beat));
+
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+        poseStack.translate(0.95F, 0.0F, 0.10F);
+        poseStack.scale(pulse, pulse, pulse);
+        poseStack.translate(-0.5F, 0.0F, -0.5F);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+                Blocks.JUKEBOX.defaultBlockState(),
+                poseStack,
+                bufferSource,
+                packedLight,
+                OverlayTexture.NO_OVERLAY,
+                ModelData.EMPTY,
+                null
+        );
+        poseStack.popPose();
     }
 
     private void computeBonePoseMatrices(
@@ -309,17 +354,17 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
             }
             case 2 -> {
                 // Move 2: Alternating Shoulder Shimmy & Chest Roll
-                p.torsoZ = 0.15F * bSin;
+                p.torsoZ = 0.14F * bSin;
                 p.torsoY = 0.24F * bCos;
-                p.torsoX = 0.12F * Mth.sin(beat * 2.0F);
+                p.torsoX = 0.11F * Mth.sin(beat * 2.0F);
                 p.headZ = -0.14F * bSin;
                 p.headX = 0.08F * bSin;
-                p.lArmZ = -0.42F + 0.28F * bSin;
-                p.rArmZ = 0.42F + 0.28F * bSin;
+                p.lArmZ = -0.50F + 0.20F * bSin;
+                p.rArmZ = 0.50F + 0.20F * bSin;
                 p.lArmX = -0.25F + 0.20F * bCos;
                 p.rArmX = -0.25F - 0.20F * bCos;
-                p.lElbY = -0.85F;
-                p.rElbY = 0.85F;
+                p.lElbY = -0.95F;
+                p.rElbY = 0.95F;
             }
             default -> {
                 // Move 3: Beat Fist Pump & Squat Bounce
