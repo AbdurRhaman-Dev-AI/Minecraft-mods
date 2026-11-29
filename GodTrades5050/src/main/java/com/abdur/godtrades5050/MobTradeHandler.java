@@ -70,7 +70,7 @@ public final class MobTradeHandler {
     }
 
     public static boolean isTradableMob(Mob mob) {
-        return mob.isAlive() && !(mob instanceof AbstractVillager);
+        return mob.isAlive() && !(mob instanceof AbstractVillager) && !(mob instanceof RicardoEntity);
     }
 
     /**

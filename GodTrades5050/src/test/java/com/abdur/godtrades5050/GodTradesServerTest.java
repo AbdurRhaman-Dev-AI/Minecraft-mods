@@ -5,8 +5,10 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +19,8 @@ import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.DataInputStream;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -166,5 +170,59 @@ public class GodTradesServerTest {
                 "Grace protection must end after 60 ticks (3 seconds) so mobs attack again");
 
         MobTradeHandler.clearAllForTests();
+    }
+
+    @Test
+    void testRicardoItemsAttributesTradesAndUntouchedMesh(MinecraftServer server) throws Exception {
+        // 100 hearts (200 HP) & 10-minute post-trade despawn timer
+        assertEquals(200.0D, RicardoEntity.createAttributes().build().getValue(Attributes.MAX_HEALTH));
+        assertEquals(12_000, RicardoEntity.POST_TRADE_DESPAWN_TICKS);
+
+        // Diamond-matching durability & defense for Bandana Helmet & USA Flag Leggings
+        ItemStack bandana = new ItemStack(RicardoRegistry.RED_BANDANA.get());
+        ItemStack shorts = new ItemStack(RicardoRegistry.USA_SHORTS.get());
+        ItemStack disc = new ItemStack(RicardoRegistry.DOTA_MUSIC_DISC.get());
+        assertEquals(363, bandana.getMaxDamage(), "Red Bandana must match Diamond Helmet durability (363)");
+        assertEquals(495, shorts.getMaxDamage(), "USA Shorts must match Diamond Leggings durability (495)");
+        assertEquals(3, ((ArmorItem) bandana.getItem()).getDefense());
+        assertEquals(6, ((ArmorItem) shorts.getItem()).getDefense());
+        assertTrue(disc.has(DataComponents.JUKEBOX_PLAYABLE), "DotA disc must be playable in a Jukebox");
+
+        // Ricardo Emerald trades include Red Bandana, USA Shorts, and DotA Disc
+        MerchantOffers offers = RicardoEntity.buildDefaultOffers(server.registryAccess(), RandomSource.create(7L));
+        assertTrue(offers.stream().allMatch(o -> o.getBaseCostA().is(Items.EMERALD)));
+        Set<Item> sold = offers.stream().map(o -> o.getResult().getItem()).collect(Collectors.toSet());
+        assertTrue(sold.containsAll(List.of(
+                RicardoRegistry.RED_BANDANA.get(),
+                RicardoRegistry.USA_SHORTS.get(),
+                RicardoRegistry.DOTA_MUSIC_DISC.get()
+        )));
+
+        // Verify untouched GLB mesh resource & 6 textures exist on classpath with valid 20,347 triangles
+        try (InputStream is = RicardoEntity.class.getResourceAsStream("/assets/godtrades5050/models/entity/ricardo_mesh.bin");
+             DataInputStream in = new DataInputStream(is)) {
+            assertNotNull(is, "Missing ricardo_mesh.bin");
+            int numParts = in.readInt();
+            assertEquals(6, numParts);
+            int totalTris = 0;
+            for (int p = 0; p < numParts; p++) {
+                int matIdx = in.readInt();
+                assertTrue(matIdx >= 0 && matIdx < 6);
+                int numVerts = in.readInt();
+                for (int v = 0; v < numVerts * 8; v++) {
+                    assertTrue(Float.isFinite(in.readFloat()));
+                }
+                int numIndices = in.readInt();
+                for (int i = 0; i < numIndices; i++) {
+                    int idx = in.readInt();
+                    assertTrue(idx >= 0 && idx < numVerts);
+                }
+                totalTris += numIndices / 3;
+                assertNotNull(RicardoEntity.class.getResourceAsStream(
+                        "/assets/godtrades5050/textures/entity/ricardo_" + matIdx + ".png"));
+            }
+            assertEquals(20347, totalTris, "Must preserve all 20,347 untouched GLB triangles");
+        }
+        assertNotNull(RicardoEntity.class.getResourceAsStream("/assets/godtrades5050/sounds/ricardo_dota.ogg"));
     }
 }
