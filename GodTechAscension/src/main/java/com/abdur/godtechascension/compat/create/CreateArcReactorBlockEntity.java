@@ -1,8 +1,8 @@
 package com.abdur.godtechascension.compat.create;
 
+import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.item.AscensionJetpackItem;
 import com.abdur.godtechascension.registry.ModBlockEntities;
-import com.abdur.godtechascension.registry.ModSounds;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.motor.KineticScrollValueBehaviour;
@@ -43,13 +43,11 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
     public static final int MAX_BLAZE_CAKES = 64;
     public static final int FUEL_PER_BLAZE_CAKE = 600 * 20; // 600 seconds = 12,000 ticks
     public static final int MAX_FUEL_TICKS = MAX_BLAZE_CAKES * FUEL_PER_BLAZE_CAKE;
-    private static final int SOUND_LOOP_TICKS = 235;
     private static final int STEAM_INTERVAL_TICKS = 5 * 20; // 5 seconds = 100 ticks
 
     private ScrollValueBehaviour generatedSpeed;
     private boolean active;
     private int fuelTicks;
-    private int soundTimer;
     private int steamTimer;
 
     public CreateArcReactorBlockEntity(BlockPos pos, BlockState state) {
@@ -108,10 +106,8 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         setChanged();
         sendData();
         if (!wasRunning && isRunning()) {
-            soundTimer = 0;
             syncLitState();
             updateGeneratedRotation();
-            playGeneratorSound();
         }
         return toAdd;
     }
@@ -144,14 +140,10 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         boolean powered = level.hasNeighborSignal(worldPosition);
         if (powered != active) {
             active = powered;
-            soundTimer = 0;
             syncLitState();
             updateGeneratedRotation();
             setChanged();
             sendData();
-            if (isRunning()) {
-                playGeneratorSound();
-            }
         } else {
             syncLitState();
         }
@@ -189,7 +181,12 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide) {
+        if (level == null) {
+            return;
+        }
+        if (level.isClientSide) {
+            boolean lit = getBlockState().getOptionalValue(CreateArcReactorBlock.LIT).orElse(false);
+            ArcReactorClientHooks.syncSound(worldPosition, lit || isRunning());
             return;
         }
 
@@ -225,12 +222,6 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
                 );
             }
 
-            soundTimer++;
-            if (soundTimer >= SOUND_LOOP_TICKS) {
-                soundTimer = 0;
-                playGeneratorSound();
-            }
-
             steamTimer++;
             if (steamTimer >= STEAM_INTERVAL_TICKS) {
                 steamTimer = 0;
@@ -238,6 +229,14 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
             }
         } else {
             steamTimer = 0;
+        }
+    }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        if (level != null && level.isClientSide) {
+            ArcReactorClientHooks.syncSound(worldPosition, false);
         }
     }
 
@@ -254,19 +253,6 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
                 serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 3, 0.10D, 0.04D, 0.10D, 0.015D);
                 serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25F, 1.4F);
             }
-        }
-    }
-
-    private void playGeneratorSound() {
-        if (level != null) {
-            level.playSound(
-                    null,
-                    worldPosition,
-                    ModSounds.ARC_REACTOR_LOOP.get(),
-                    SoundSource.BLOCKS,
-                    1.0F,
-                    1.0F
-            );
         }
     }
 

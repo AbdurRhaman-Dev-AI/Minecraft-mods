@@ -65,11 +65,15 @@ public class ArcReactorBlock extends BaseEntityBlock {
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(
+        return createTickerHelper(
                 type, ModBlockEntities.ARC_REACTOR.get(),
                 (lvl, p, st, be) -> {
                     if (be instanceof ArcReactorBlockEntity fb) {
-                        ArcReactorBlockEntity.serverTick(lvl, p, st, fb);
+                        if (lvl.isClientSide) {
+                            ArcReactorBlockEntity.clientTick(lvl, p, st, fb);
+                        } else {
+                            ArcReactorBlockEntity.serverTick(lvl, p, st, fb);
+                        }
                     }
                 });
     }
