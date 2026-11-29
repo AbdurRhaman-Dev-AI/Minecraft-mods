@@ -174,8 +174,10 @@ public class GodTradesServerTest {
 
     @Test
     void testRicardoItemsAttributesTradesAndUntouchedMesh(MinecraftServer server) throws Exception {
-        // 100 hearts (200 HP) & 10-minute post-trade despawn timer
+        // 100 hearts (200 HP), 2.3 blocks tall, fire-immune & 10-minute post-trade despawn timer
         assertEquals(200.0D, RicardoEntity.createAttributes().build().getValue(Attributes.MAX_HEALTH));
+        assertEquals(2.3F, RicardoRegistry.RICARDO_MILOS.get().getDimensions().height());
+        assertTrue(RicardoRegistry.RICARDO_MILOS.get().fireImmune(), "Ricardo must be fire/lava immune");
         assertEquals(12_000, RicardoEntity.POST_TRADE_DESPAWN_TICKS);
 
         // Diamond-matching durability & defense for Bandana Helmet & USA Flag Leggings
