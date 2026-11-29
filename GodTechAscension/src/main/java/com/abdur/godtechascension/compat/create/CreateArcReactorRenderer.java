@@ -37,6 +37,8 @@ public class CreateArcReactorRenderer extends KineticBlockEntityRenderer<CreateA
         boolean lit = be.getBlockState().getOptionalValue(CreateArcReactorBlock.LIT).orElse(false);
         if (lit || be.isRunning()) {
             ArcReactorLavaRenderer.renderEnclosedLava(be.getLevel(), partialTicks, ms, buffer);
+            ArcReactorLavaRenderer.renderGlowSquidTunnel(
+                    be.getLevel(), partialTicks, getRotationAxisOf(be), ms, buffer);
         }
     }
 }
