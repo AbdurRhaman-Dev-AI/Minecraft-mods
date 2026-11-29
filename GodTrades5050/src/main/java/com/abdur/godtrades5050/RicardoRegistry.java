@@ -92,7 +92,7 @@ public final class RicardoRegistry {
             ENTITY_TYPES.register(
                     "ricardo_milos",
                     () -> EntityType.Builder.of(RicardoEntity::new, MobCategory.CREATURE)
-                            .sized(0.85F, 2.3F)
+                            .sized(0.80F, 2.2F)
                             .fireImmune()
                             .clientTrackingRange(10)
                             .build("ricardo_milos")

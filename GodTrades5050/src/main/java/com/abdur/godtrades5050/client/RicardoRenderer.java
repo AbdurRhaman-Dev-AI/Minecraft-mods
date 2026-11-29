@@ -39,8 +39,8 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
             ResourceLocation.fromNamespaceAndPath(GodTrades5050.MODID, "textures/entity/ricardo_5.png")
     };
 
-    // Scale uniformly from baked 1.85m height to exact 2.3 blocks tall (zero distortion)
-    private static final float MODEL_HEIGHT_SCALE = 2.3F / 1.85F;
+    // Scale uniformly from baked 1.85m height to exact 2.2 blocks tall (zero distortion)
+    private static final float MODEL_HEIGHT_SCALE = 2.2F / 1.85F;
 
     // Anatomical joint pivots matching ricardo_mesh.bin coordinates
     private static final float TORSO_X = 0.0F, TORSO_Y = 0.90F, TORSO_Z = 0.01F;
@@ -58,7 +58,7 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
 
     public RicardoRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.shadowRadius = 0.65F;
+        this.shadowRadius = 0.62F;
         for (int i = 0; i < RicardoModelData.BONE_COUNT; i++) {
             this.bones[i] = new Matrix4f();
             this.normBones[i] = new Matrix3f();
