@@ -9,7 +9,7 @@
   "category": "misc",
   "key": {
     "W": { "item": "create:steam_whistle" },
-    "C": { "item": "create:cogwheel" },
+    "C": { "item": "create:rotation_speed_controller" },
     "E": { "item": "create:steam_engine" },
     "R": { "item": "godtechascension:reactor_core" },
     "O": { "item": "minecraft:oxidized_copper" }

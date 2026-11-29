@@ -135,7 +135,7 @@ public final class GodTechGuideData {
 
         map.put(ModItems.ARC_REACTOR.get(), new GuideEntry(
                 "Tier 4 - Create Rotational Generator",
-                "Crafted from Steam Whistles, Cogwheel, Steam Engines, Reactor Core, and Oxidized Copper.",
+                "Crafted from Steam Whistles, Rotation Speed Controller, Steam Engines, Reactor Core, and Oxidized Copper.",
                 "Connects to Create Shafts/Cogs/Gearboxes. Flip a Lever ON to generate 1,474,560 su (5x Max Steam Engine at 256 RPM) with a 16-block generator sound. Wrenchable!",
                 List.of(ModItems.REACTOR_CORE.get(), ModItems.MKV_REACTOR_CONTROLLER.get(), ModItems.GOD_CORE.get())
         ));

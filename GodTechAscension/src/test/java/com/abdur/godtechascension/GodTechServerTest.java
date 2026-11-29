@@ -215,5 +215,14 @@ public class GodTechServerTest {
             assertTrue(json.contains("arc_reactor_glass_on"),
                     "arc_reactor_on.json must reference arc_reactor_glass_on");
         }
+
+        try (var recipeStream = cl.getResourceAsStream("data/godtechascension/recipe/arc_reactor.json")) {
+            assertNotNull(recipeStream);
+            String recipeJson = new String(recipeStream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(recipeJson.contains("\"create:rotation_speed_controller\""),
+                    "Arc Reactor recipe must use create:rotation_speed_controller in top center");
+            assertFalse(recipeJson.contains("\"create:cogwheel\""),
+                    "Arc Reactor recipe must no longer use create:cogwheel");
+        }
     }
 }
