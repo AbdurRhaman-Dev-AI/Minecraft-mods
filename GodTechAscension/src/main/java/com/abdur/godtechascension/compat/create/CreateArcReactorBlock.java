@@ -96,6 +96,9 @@ public class CreateArcReactorBlock extends HorizontalKineticBlock implements IBE
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (!stack.isEmpty()) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
