@@ -1,5 +1,6 @@
 package com.abdur.godtechascension.compat.create;
 
+import com.abdur.godtechascension.block.ArcReactorBlock;
 import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.item.AscensionJetpackItem;
 import com.abdur.godtechascension.registry.ModBlockEntities;
@@ -137,7 +138,7 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         if (level == null || level.isClientSide) {
             return;
         }
-        boolean powered = level.hasNeighborSignal(worldPosition);
+        boolean powered = ArcReactorBlock.hasReactorRedstonePower(level, worldPosition);
         if (powered != active) {
             active = powered;
             syncLitState();

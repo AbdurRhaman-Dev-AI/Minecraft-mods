@@ -17,7 +17,7 @@ public class ArcReactorBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ArcReactorBlockEntity be) {
-        boolean powered = level.hasNeighborSignal(pos);
+        boolean powered = ArcReactorBlock.hasReactorRedstonePower(level, pos);
         if (state.hasProperty(ArcReactorBlock.LIT) && state.getValue(ArcReactorBlock.LIT) != powered) {
             level.setBlock(pos, state.setValue(ArcReactorBlock.LIT, powered), Block.UPDATE_ALL);
         }

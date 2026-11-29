@@ -4,15 +4,19 @@ import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -41,6 +45,19 @@ public class ArcReactorBlock extends BaseEntityBlock {
     @Override
     protected boolean canBeReplaced(BlockState state, Fluid fluid) {
         return false;
+    }
+
+    @Override
+    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+        return true;
+    }
+
+    public static boolean hasReactorRedstonePower(Level level, BlockPos pos) {
+        if (level.hasNeighborSignal(pos)) {
+            return true;
+        }
+        BlockState above = level.getBlockState(pos.above());
+        return above.is(Blocks.REDSTONE_WIRE) && above.getValue(RedStoneWireBlock.POWER) > 0;
     }
 
     @Override

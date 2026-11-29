@@ -188,6 +188,10 @@ public class GodTechServerTest {
                 "Arc Reactor must keep FluidState.EMPTY so enclosed lava never converts to obsidian underwater");
         assertEquals(0, offState.getLightEmission());
         assertEquals(15, litState.getLightEmission());
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            assertTrue(offState.canRedstoneConnectTo(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO, dir),
+                    "Arc Reactor must connect to redstone dust from " + dir);
+        }
 
         // Verify upgraded models and textures are packaged in resources
         ClassLoader cl = GodTechAscension.class.getClassLoader();
