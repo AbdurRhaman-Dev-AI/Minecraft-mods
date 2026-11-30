@@ -1,7 +1,7 @@
 # GodTrades5050
 
 **Mod ID:** `godtrades5050`  
-**Version:** `1.0.0`  
+**Version:** `2.0.0`  
 **Target:** Minecraft `1.21.1` — NeoForge `21.1.x` (Java 21)
 
 Every villager profession has a strict **50/50 chance** (`random.nextBoolean()`) per trade slot across levels `1` through `5` to offer a **God-level trade** for **`1` Emerald** instead of its regular vanilla/modded trade.
@@ -25,7 +25,7 @@ Every villager profession has a strict **50/50 chance** (`random.nextBoolean()`)
 
 ## Installation
 
-1. Download [godtrades5050-1.0.0.jar](./godtrades5050-1.0.0.jar).
+1. Download [godtrades5050-2.0.0.jar](./godtrades5050-2.0.0.jar).
 2. Drop it into your **NeoForge 1.21.1** server's `mods/` folder (and/or your SKlauncher `mods/` folder for singleplayer).
 3. **Server-side friendly:** Because `VillagerTradesEvent` runs on the logical server, players joining a dedicated server do not need the mod installed on their client.
 4. **Testing tip:** Villager trades are rolled when first opening a villager's trade UI or leveling up. Spawn a fresh villager or reset a `0`-XP Novice villager's workstation to see the 50/50 split.
@@ -37,4 +37,4 @@ cd GodTrades5050
 ./gradlew build
 ```
 
-The compiled JAR is output to `GodTrades5050/build/libs/godtrades5050-1.0.0.jar`.
+The compiled JAR is output to `GodTrades5050/build/libs/godtrades5050-2.0.0.jar`.
