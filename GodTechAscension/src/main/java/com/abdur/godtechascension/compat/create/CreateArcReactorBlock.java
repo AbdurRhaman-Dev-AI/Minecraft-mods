@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -58,6 +59,19 @@ public class CreateArcReactorBlock extends HorizontalKineticBlock implements IBE
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CreateArcReactorBlockEntity be) {
             be.updateRedstoneState();
         }
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())
+                && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof CreateArcReactorBlockEntity be) {
+            ItemStack leftover = be.drainLeftoverBlazeCakes();
+            if (!leftover.isEmpty()) {
+                Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, leftover);
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

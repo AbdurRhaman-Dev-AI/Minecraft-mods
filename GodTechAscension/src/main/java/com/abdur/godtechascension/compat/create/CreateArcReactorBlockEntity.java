@@ -134,6 +134,19 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         return cakes;
     }
 
+    public ItemStack drainLeftoverBlazeCakes() {
+        int cakes = fuelTicks / FUEL_PER_BLAZE_CAKE;
+        if (cakes <= 0) {
+            return ItemStack.EMPTY;
+        }
+        Item blazeCake = AscensionJetpackItem.getBlazeCakeItem();
+        if (blazeCake == Items.AIR) {
+            return ItemStack.EMPTY;
+        }
+        fuelTicks = 0;
+        return new ItemStack(blazeCake, cakes);
+    }
+
     public void updateRedstoneState() {
         if (level == null || level.isClientSide) {
             return;
