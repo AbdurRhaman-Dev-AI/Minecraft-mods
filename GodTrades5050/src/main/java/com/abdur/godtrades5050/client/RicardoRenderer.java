@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 import java.util.HashMap;
 import java.util.List;
@@ -53,6 +54,10 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
     private final Matrix4f[] bones = new Matrix4f[RicardoModelData.BONE_COUNT];
     private final Matrix3f[] normBones = new Matrix3f[RicardoModelData.BONE_COUNT];
     private final Map<Integer, AnimState> animStates = new HashMap<>();
+    private final RicardoDanceData.SampledPose dancePose = new RicardoDanceData.SampledPose();
+    private final RicardoDanceData.SampledPose danceScratch = new RicardoDanceData.SampledPose();
+    private final Quaternionf[] walkQuats = new Quaternionf[RicardoDanceData.QUAT_COUNT];
+    private final Quaternionf[] blendedQuats = new Quaternionf[RicardoDanceData.QUAT_COUNT];
     private float[] skinnedPos = new float[8000 * 3];
     private float[] skinnedNorm = new float[8000 * 3];
 
@@ -62,6 +67,10 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
         for (int i = 0; i < RicardoModelData.BONE_COUNT; i++) {
             this.bones[i] = new Matrix4f();
             this.normBones[i] = new Matrix3f();
+        }
+        for (int i = 0; i < RicardoDanceData.QUAT_COUNT; i++) {
+            this.walkQuats[i] = new Quaternionf();
+            this.blendedQuats[i] = new Quaternionf();
         }
     }
 
@@ -210,244 +219,94 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
         float wLElbY = -0.32F - (0.18F + Math.max(0.0F, -strideLag) * 0.25F) * walkMag;
         float wRElbY = 0.32F + (0.18F + Math.max(0.0F, strideLag) * 0.25F) * walkMag;
 
-        // --- 2. Smooth 6-Step Ricardo Milos Dance Medley (~145 BPM) ---
-        float beat = time * 0.35F;
-        float half = beat * 0.5F;
-        float quarter = beat * 0.25F;
-        float cycle = (time / 72.0F) % 6.0F;
-        int m0 = ((int) cycle) % 6;
-        int m1 = (m0 + 1) % 6;
-        float frac = cycle - (int) cycle;
-        // Generous 40% smootherstep transition window so moves flow seamlessly
-        float cross = frac > 0.60F ? smootherstep01((frac - 0.60F) / 0.40F) : 0.0F;
+        // --- 2. Mixamo Dance Medley (Dancing_Twerk & Hip_Hop_Dancing) ---
+        RicardoDanceData.sampleMedley(time / 20.0F, dancePose, danceScratch);
 
-        PoseAngles a0 = sampleDanceMove(m0, beat, half, quarter);
-        PoseAngles a1 = sampleDanceMove(m1, beat, half, quarter);
-        PoseAngles d = PoseAngles.lerp(a0, a1, cross);
+        // --- 3. Build Walk/Run Quaternions & SLERP Smoothly <-> Mixamo Dance Pose ---
+        walkQuats[RicardoDanceData.Q_TORSO].identity().rotateY(wTorsoY).rotateZ(wTorsoZ).rotateX(wTorsoX);
+        walkQuats[RicardoDanceData.Q_HEAD].identity().rotateY(-netHeadYawRad).rotateX(headPitchRad);
+        walkQuats[RicardoDanceData.Q_L_ARM].identity().rotateZ(wLArmZ).rotateX(wLArmX);
+        walkQuats[RicardoDanceData.Q_L_ELB].identity().rotateY(wLElbY);
+        walkQuats[RicardoDanceData.Q_R_ARM].identity().rotateZ(wRArmZ).rotateX(wRArmX);
+        walkQuats[RicardoDanceData.Q_R_ELB].identity().rotateY(wRElbY);
+        walkQuats[RicardoDanceData.Q_L_HIP].identity().rotateX(wHipL);
+        walkQuats[RicardoDanceData.Q_L_KNEE].identity().rotateX(wKneeL);
+        walkQuats[RicardoDanceData.Q_R_HIP].identity().rotateX(wHipR);
+        walkQuats[RicardoDanceData.Q_R_KNEE].identity().rotateX(wKneeR);
+        walkQuats[RicardoDanceData.Q_HIP_ROOT].identity().rotateY(wTorsoY * 0.25F);
 
-        // --- 3. Blend Walk/Run Pose <-> Dance Pose ---
-        float pelvisX = Mth.lerp(danceBlend, wPelvisX, d.pelvisX);
-        float pelvisY = Mth.lerp(danceBlend, wPelvisY, d.pelvisY);
-        float pelvisZ = Mth.lerp(danceBlend, 0.0F, d.pelvisZ);
+        for (int i = 0; i < RicardoDanceData.QUAT_COUNT; i++) {
+            blendedQuats[i].set(walkQuats[i]).slerp(dancePose.quats[i], danceBlend);
+        }
 
-        float torsoX = Mth.lerp(danceBlend, wTorsoX, d.torsoX);
-        float torsoY = Mth.lerp(danceBlend, wTorsoY, d.torsoY);
-        float torsoZ = Mth.lerp(danceBlend, wTorsoZ, d.torsoZ);
+        // Blend subtle look-tracking into Mixamo's head groove while dancing
+        if (danceBlend > 0.01F) {
+            Quaternionf lookTrack = new Quaternionf()
+                    .rotateY(-netHeadYawRad * 0.35F)
+                    .rotateX(headPitchRad * 0.35F);
+            blendedQuats[RicardoDanceData.Q_HEAD].premul(
+                    new Quaternionf().slerp(lookTrack, danceBlend)
+            );
+        }
 
-        float headY = -netHeadYawRad + Mth.lerp(danceBlend, 0.0F, d.headY);
-        float headX = headPitchRad + Mth.lerp(danceBlend, 0.0F, d.headX);
-        float headZ = Mth.lerp(danceBlend, 0.0F, d.headZ);
-
-        float lArmZ = Mth.lerp(danceBlend, wLArmZ, d.lArmZ);
-        float lArmX = Mth.lerp(danceBlend, wLArmX, d.lArmX);
-        float lArmY = Mth.lerp(danceBlend, 0.0F, d.lArmY);
-        float lElbY = Mth.lerp(danceBlend, wLElbY, d.lElbY);
-        float lElbZ = Mth.lerp(danceBlend, 0.0F, d.lElbZ);
-
-        float rArmZ = Mth.lerp(danceBlend, wRArmZ, d.rArmZ);
-        float rArmX = Mth.lerp(danceBlend, wRArmX, d.rArmX);
-        float rArmY = Mth.lerp(danceBlend, 0.0F, d.rArmY);
-        float rElbY = Mth.lerp(danceBlend, wRElbY, d.rElbY);
-        float rElbZ = Mth.lerp(danceBlend, 0.0F, d.rElbZ);
-
-        float lHipX = Mth.lerp(danceBlend, wHipL, d.lHipX);
-        float lHipZ = Mth.lerp(danceBlend, 0.0F, d.lHipZ);
-        float lKneeX = Mth.lerp(danceBlend, wKneeL, d.lKneeX);
-
-        float rHipX = Mth.lerp(danceBlend, wHipR, d.rHipX);
-        float rHipZ = Mth.lerp(danceBlend, 0.0F, d.rHipZ);
-        float rKneeX = Mth.lerp(danceBlend, wKneeR, d.rKneeX);
+        float pelvisX = Mth.lerp(danceBlend, wPelvisX, dancePose.pelvisX);
+        float pelvisY = Mth.lerp(danceBlend, wPelvisY, dancePose.pelvisY);
+        float pelvisZ = Mth.lerp(danceBlend, 0.0F, dancePose.pelvisZ);
 
         // --- 4. Hierarchical Bone Transforms ---
         Matrix4f torso = bones[RicardoModelData.BONE_TORSO].identity()
                 .translate(pelvisX, pelvisY + TORSO_Y, pelvisZ + TORSO_Z)
-                .rotateY(torsoY)
-                .rotateZ(torsoZ)
-                .rotateX(torsoX)
+                .rotate(blendedQuats[RicardoDanceData.Q_TORSO])
                 .translate(-TORSO_X, -TORSO_Y, -TORSO_Z);
 
         bones[RicardoModelData.BONE_HEAD].set(torso)
                 .translate(HEAD_X, HEAD_Y, HEAD_Z)
-                .rotateY(headY)
-                .rotateZ(headZ)
-                .rotateX(headX)
+                .rotate(blendedQuats[RicardoDanceData.Q_HEAD])
                 .translate(-HEAD_X, -HEAD_Y, -HEAD_Z);
 
         Matrix4f lUpper = bones[RicardoModelData.BONE_L_UPPER_ARM].set(torso)
                 .translate(SH_X, SH_Y, SH_Z)
-                .rotateZ(lArmZ)
-                .rotateY(lArmY)
-                .rotateX(lArmX)
+                .rotate(blendedQuats[RicardoDanceData.Q_L_ARM])
                 .translate(-SH_X, -SH_Y, -SH_Z);
         bones[RicardoModelData.BONE_L_FOREARM].set(lUpper)
                 .translate(EL_X, EL_Y, EL_Z)
-                .rotateZ(lElbZ)
-                .rotateY(lElbY)
+                .rotate(blendedQuats[RicardoDanceData.Q_L_ELB])
                 .translate(-EL_X, -EL_Y, -EL_Z);
 
         Matrix4f rUpper = bones[RicardoModelData.BONE_R_UPPER_ARM].set(torso)
                 .translate(-SH_X, SH_Y, SH_Z)
-                .rotateZ(rArmZ)
-                .rotateY(rArmY)
-                .rotateX(rArmX)
+                .rotate(blendedQuats[RicardoDanceData.Q_R_ARM])
                 .translate(SH_X, -SH_Y, -SH_Z);
         bones[RicardoModelData.BONE_R_FOREARM].set(rUpper)
                 .translate(-EL_X, EL_Y, EL_Z)
-                .rotateZ(rElbZ)
-                .rotateY(rElbY)
+                .rotate(blendedQuats[RicardoDanceData.Q_R_ELB])
                 .translate(EL_X, -EL_Y, -EL_Z);
 
         Matrix4f hipRoot = new Matrix4f()
                 .translate(pelvisX, pelvisY, pelvisZ)
-                .rotateY(torsoY * 0.25F);
+                .rotate(blendedQuats[RicardoDanceData.Q_HIP_ROOT]);
 
         Matrix4f lThigh = bones[RicardoModelData.BONE_L_THIGH].set(hipRoot)
                 .translate(HIP_X, HIP_Y, HIP_Z)
-                .rotateZ(lHipZ)
-                .rotateX(lHipX)
+                .rotate(blendedQuats[RicardoDanceData.Q_L_HIP])
                 .translate(-HIP_X, -HIP_Y, -HIP_Z);
         bones[RicardoModelData.BONE_L_SHIN].set(lThigh)
                 .translate(KNEE_X, KNEE_Y, KNEE_Z)
-                .rotateX(lKneeX)
+                .rotate(blendedQuats[RicardoDanceData.Q_L_KNEE])
                 .translate(-KNEE_X, -KNEE_Y, -KNEE_Z);
 
         Matrix4f rThigh = bones[RicardoModelData.BONE_R_THIGH].set(hipRoot)
                 .translate(-HIP_X, HIP_Y, HIP_Z)
-                .rotateZ(rHipZ)
-                .rotateX(rHipX)
+                .rotate(blendedQuats[RicardoDanceData.Q_R_HIP])
                 .translate(HIP_X, -HIP_Y, -HIP_Z);
         bones[RicardoModelData.BONE_R_SHIN].set(rThigh)
                 .translate(-KNEE_X, KNEE_Y, KNEE_Z)
-                .rotateX(rKneeX)
+                .rotate(blendedQuats[RicardoDanceData.Q_R_KNEE])
                 .translate(KNEE_X, -KNEE_Y, -KNEE_Z);
 
         for (int i = 0; i < RicardoModelData.BONE_COUNT; i++) {
             bones[i].normal(normBones[i]);
         }
-    }
-
-    private static PoseAngles sampleDanceMove(int move, float beat, float half, float quarter) {
-        PoseAngles p = new PoseAngles();
-        float bSin = Mth.sin(beat);
-        float bCos = Mth.cos(beat);
-        float bLag = Mth.sin(beat - 0.5F); // fluid overlap lag on elbows/head
-        float hSin = Mth.sin(half);
-        float bounce = 0.5F - 0.5F * bCos; // smooth [0..1] curved beat pulse
-
-        // Natural continuous athletic knee-bounce groove
-        p.pelvisY = -0.052F * bounce;
-        p.lKneeX = 0.22F + 0.24F * bounce;
-        p.rKneeX = 0.22F + 0.24F * bounce;
-        p.lHipX = -0.13F - 0.14F * bounce;
-        p.rHipX = -0.13F - 0.14F * bounce;
-
-        switch (move) {
-            case 0 -> {
-                // Step 1: Iconic Bandana Smirk & Side Glance
-                float sideAngle = 0.42F * Mth.sin(quarter + 0.5F);
-                p.torsoY = sideAngle;
-                p.torsoX = 0.11F * bSin;
-                p.torsoZ = 0.06F * hSin;
-                p.pelvisZ = 0.04F * bounce;
-                p.headY = -sideAngle * 0.78F;
-                p.headX = -0.09F + 0.09F * bLag;
-                p.headZ = 0.10F * hSin;
-                p.lArmZ = -0.60F;
-                p.lArmX = 0.12F * bSin;
-                p.lElbY = -0.60F - 0.15F * bLag;
-                p.rArmZ = -0.28F + 0.10F * bSin;
-                p.rArmX = -0.22F;
-                p.rElbY = 1.25F + 0.12F * bLag;
-                p.rElbZ = -0.32F;
-            }
-            case 1 -> {
-                // Step 2: Signature Hip Thrust & Weight-Shift Step Groove
-                float step = hSin;
-                p.pelvisX = 0.05F * step;
-                p.pelvisZ = 0.065F * bounce;
-                p.torsoX = -0.14F * bSin;
-                p.torsoY = 0.16F * step;
-                p.torsoZ = -0.10F * step;
-                p.headX = 0.12F * bLag;
-                p.lArmZ = -0.58F + 0.10F * bSin;
-                p.rArmZ = 0.58F - 0.10F * bSin;
-                p.lArmX = 0.20F + 0.18F * step;
-                p.rArmX = 0.20F - 0.18F * step;
-                p.lElbY = -0.75F;
-                p.rElbY = 0.75F;
-                p.lHipX += 0.18F * Math.max(0.0F, step);
-                p.rHipX += 0.18F * Math.max(0.0F, -step);
-            }
-            case 2 -> {
-                // Step 3: Behind-the-Head Double Bicep Flex & Hip Sway
-                p.pelvisX = 0.06F * hSin;
-                p.torsoZ = 0.14F * hSin;
-                p.torsoX = 0.10F * bSin;
-                p.headX = -0.07F + 0.08F * bLag;
-                p.headZ = -0.10F * hSin;
-                p.lArmZ = 0.36F + 0.10F * bSin;
-                p.rArmZ = -0.36F - 0.10F * bSin;
-                p.lArmX = -0.22F;
-                p.rArmX = -0.22F;
-                p.lElbY = -1.25F;
-                p.rElbY = 1.25F;
-                p.lElbZ = 0.32F;
-                p.rElbZ = -0.32F;
-                p.lHipZ = 0.08F * hSin;
-                p.rHipZ = 0.08F * hSin;
-            }
-            case 3 -> {
-                // Step 4: Smooth Alternating Shoulder Shimmy & Fluid Arm Roll
-                p.torsoZ = 0.13F * bSin;
-                p.torsoY = 0.22F * bCos;
-                p.torsoX = 0.10F * bSin;
-                p.headZ = -0.12F * bLag;
-                p.headX = 0.07F * bLag;
-                p.lArmZ = -0.50F + 0.18F * bSin;
-                p.rArmZ = 0.50F + 0.18F * bSin;
-                p.lArmX = -0.24F + 0.22F * bCos;
-                p.rArmX = -0.24F - 0.22F * bCos;
-                p.lElbY = -0.95F - 0.18F * bLag;
-                p.rElbY = 0.95F - 0.18F * bLag;
-            }
-            case 4 -> {
-                // Step 5: Two-Step Side Shuffle & Cross-Chest Arm Vibe
-                float step = hSin;
-                p.pelvisX = 0.085F * step;
-                p.torsoY = -0.26F * step;
-                p.torsoZ = 0.08F * step;
-                p.headY = 0.20F * step;
-                p.lHipZ = 0.14F * Math.max(0.0F, step);
-                p.rHipZ = -0.14F * Math.max(0.0F, -step);
-                p.lKneeX += 0.16F * Math.abs(step);
-                p.rKneeX += 0.16F * Math.abs(step);
-                p.lArmZ = -0.52F + 0.16F * step;
-                p.rArmZ = 0.52F + 0.16F * step;
-                p.lArmX = -0.35F - 0.18F * step;
-                p.rArmX = -0.35F + 0.18F * step;
-                p.lElbY = -1.15F;
-                p.rElbY = 1.15F;
-            }
-            default -> {
-                // Step 6: Celebration Arm Pump & Deep Groove Squat
-                float alt = hSin;
-                p.pelvisY = -0.072F * bounce;
-                p.lKneeX = 0.30F + 0.28F * bounce;
-                p.rKneeX = 0.30F + 0.28F * bounce;
-                p.lHipX = -0.18F - 0.16F * bounce;
-                p.rHipX = -0.18F - 0.16F * bounce;
-                p.torsoY = 0.20F * alt;
-                p.torsoX = 0.12F * bSin;
-                p.headY = -0.18F * alt;
-                p.headX = 0.10F * bLag;
-                float blendArm = smoothstep01((alt + 1.0F) * 0.5F);
-                p.lArmZ = Mth.lerp(blendArm, -0.58F, 0.42F + 0.12F * bSin);
-                p.rArmZ = Mth.lerp(blendArm, -0.42F - 0.12F * bSin, 0.58F);
-                p.lElbY = Mth.lerp(blendArm, -0.45F, -0.95F);
-                p.rElbY = Mth.lerp(blendArm, 0.95F, 0.45F);
-            }
-        }
-        return p;
     }
 
     private void ensureScratchCapacity(int vertexCount) {
@@ -538,11 +397,6 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
                 .setNormal(pose, skinnedNorm[so], skinnedNorm[so + 1], skinnedNorm[so + 2]);
     }
 
-    private static float smoothstep01(float x) {
-        float c = Mth.clamp(x, 0.0F, 1.0F);
-        return c * c * (3.0F - 2.0F * c);
-    }
-
     private static float smootherstep01(float x) {
         float c = Mth.clamp(x, 0.0F, 1.0F);
         return c * c * c * (c * (c * 6.0F - 15.0F) + 10.0F);
@@ -557,47 +411,5 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
         float lastTime = 0.0F;
         float danceBlend = 1.0F;
         float walkSpeed = 0.0F;
-    }
-
-    private static final class PoseAngles {
-        float pelvisX, pelvisY, pelvisZ;
-        float torsoX, torsoY, torsoZ;
-        float headX, headY, headZ;
-        float lArmX, lArmY, lArmZ, lElbY, lElbZ;
-        float rArmX, rArmY, rArmZ, rElbY, rElbZ;
-        float lHipX, lHipZ, lKneeX;
-        float rHipX, rHipZ, rKneeX;
-
-        static PoseAngles lerp(PoseAngles a, PoseAngles b, float t) {
-            if (t <= 0.001F) return a;
-            if (t >= 0.999F) return b;
-            PoseAngles r = new PoseAngles();
-            r.pelvisX = Mth.lerp(t, a.pelvisX, b.pelvisX);
-            r.pelvisY = Mth.lerp(t, a.pelvisY, b.pelvisY);
-            r.pelvisZ = Mth.lerp(t, a.pelvisZ, b.pelvisZ);
-            r.torsoX = Mth.lerp(t, a.torsoX, b.torsoX);
-            r.torsoY = Mth.lerp(t, a.torsoY, b.torsoY);
-            r.torsoZ = Mth.lerp(t, a.torsoZ, b.torsoZ);
-            r.headX = Mth.lerp(t, a.headX, b.headX);
-            r.headY = Mth.lerp(t, a.headY, b.headY);
-            r.headZ = Mth.lerp(t, a.headZ, b.headZ);
-            r.lArmX = Mth.lerp(t, a.lArmX, b.lArmX);
-            r.lArmY = Mth.lerp(t, a.lArmY, b.lArmY);
-            r.lArmZ = Mth.lerp(t, a.lArmZ, b.lArmZ);
-            r.lElbY = Mth.lerp(t, a.lElbY, b.lElbY);
-            r.lElbZ = Mth.lerp(t, a.lElbZ, b.lElbZ);
-            r.rArmX = Mth.lerp(t, a.rArmX, b.rArmX);
-            r.rArmY = Mth.lerp(t, a.rArmY, b.rArmY);
-            r.rArmZ = Mth.lerp(t, a.rArmZ, b.rArmZ);
-            r.rElbY = Mth.lerp(t, a.rElbY, b.rElbY);
-            r.rElbZ = Mth.lerp(t, a.rElbZ, b.rElbZ);
-            r.lHipX = Mth.lerp(t, a.lHipX, b.lHipX);
-            r.lHipZ = Mth.lerp(t, a.lHipZ, b.lHipZ);
-            r.lKneeX = Mth.lerp(t, a.lKneeX, b.lKneeX);
-            r.rHipX = Mth.lerp(t, a.rHipX, b.rHipX);
-            r.rHipZ = Mth.lerp(t, a.rHipZ, b.rHipZ);
-            r.rKneeX = Mth.lerp(t, a.rKneeX, b.rKneeX);
-            return r;
-        }
     }
 }

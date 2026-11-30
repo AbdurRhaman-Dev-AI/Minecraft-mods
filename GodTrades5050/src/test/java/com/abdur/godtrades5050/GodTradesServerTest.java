@@ -242,5 +242,22 @@ public class GodTradesServerTest {
             assertEquals(20347, totalTris, "Must preserve all 20,347 untouched GLB triangles");
         }
         assertNotNull(RicardoEntity.class.getResourceAsStream("/assets/godtrades5050/sounds/ricardo_dota.ogg"));
+
+        try (DataInputStream danceIn = new DataInputStream(new java.io.BufferedInputStream(
+                RicardoEntity.class.getResourceAsStream("/assets/godtrades5050/models/entity/ricardo_dances.bin")))) {
+            int clips = danceIn.readInt();
+            assertEquals(2, clips, "Expected 2 Mixamo dance clips (Dancing_Twerk & Hip_Hop_Dancing)");
+            for (int c = 0; c < clips; c++) {
+                float fps = danceIn.readFloat();
+                int frames = danceIn.readInt();
+                assertEquals(30.0F, fps, 0.01F);
+                assertTrue(frames > 300, "Expected full Mixamo clip frame count, got " + frames);
+                for (int f = 0; f < frames; f++) {
+                    for (int k = 0; k < 3 + 11 * 4; k++) {
+                        assertTrue(Float.isFinite(danceIn.readFloat()));
+                    }
+                }
+            }
+        }
     }
 }
