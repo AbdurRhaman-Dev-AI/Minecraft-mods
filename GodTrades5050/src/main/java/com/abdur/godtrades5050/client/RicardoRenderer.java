@@ -153,7 +153,7 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
 
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
-        poseStack.translate(0.95F, 0.0F, 0.10F);
+        poseStack.translate(1.22F, 0.0F, 0.12F);
         poseStack.scale(pulse, pulse, pulse);
         poseStack.translate(-0.5F, 0.0F, -0.5F);
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
@@ -283,8 +283,9 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
                 .translate(EL_X, -EL_Y, -EL_Z);
 
         Matrix4f hipRoot = new Matrix4f()
-                .translate(pelvisX, pelvisY, pelvisZ)
-                .rotate(blendedQuats[RicardoDanceData.Q_HIP_ROOT]);
+                .translate(pelvisX, pelvisY + TORSO_Y, pelvisZ + TORSO_Z)
+                .rotate(blendedQuats[RicardoDanceData.Q_HIP_ROOT])
+                .translate(-TORSO_X, -TORSO_Y, -TORSO_Z);
 
         Matrix4f lThigh = bones[RicardoModelData.BONE_L_THIGH].set(hipRoot)
                 .translate(HIP_X, HIP_Y, HIP_Z)
