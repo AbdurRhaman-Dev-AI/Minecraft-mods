@@ -1,6 +1,7 @@
 **/.gradle/
 **/build/
 **/run/
+**/run-bundle-test/
 **/.idea/
 **/.vscode/
 *.iml
@@ -8,3 +9,7 @@
 *.iws
 .DS_Store
 Thumbs.db
+mods/
+CreateModAddons/mods/
+CreateModAddons/bin/
+CreateModAddons/*.jar

@@ -1,0 +1,265 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.util.regex.Pattern
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+plugins {
+    id 'java-library'
+    id 'eclipse'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenLocal()
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def resolveModsInputDir = {
+    if (project.hasProperty('modsDir')) {
+        return file(project.property('modsDir'))
+    }
+    def localMods = file('mods')
+    if (localMods.exists() && (localMods.listFiles()?.any { it.name.endsWith('.jar') } ?: false)) {
+        return localMods
+    }
+    def parentMods = file('../mods')
+    if (parentMods.exists() && (parentMods.listFiles()?.any { it.name.endsWith('.jar') } ?: false)) {
+        return parentMods
+    }
+    return localMods
+}
+
+def bundleJarJarDir = layout.buildDirectory.dir('generated/bundleJarJar')
+
+def sanitizeArtifact = { String raw ->
+    return raw.replaceAll(/[^A-Za-z0-9._-]/, '_')
+}
+
+def extractPrimaryModMeta = { File jarFile ->
+    new ZipFile(jarFile).withCloseable { ZipFile zf ->
+        def tomlEntry = zf.getEntry('META-INF/neoforge.mods.toml')
+        if (tomlEntry == null) {
+            return [modId: sanitizeArtifact(jarFile.name - '.jar'), version: '1.0.0', displayName: jarFile.name, hasServiceLocator: false]
+        }
+        String toml = zf.getInputStream(tomlEntry).getText('UTF-8')
+        String header = toml.split(/\[\[dependencies/)[0]
+        def modsIdx = header.indexOf('[[mods]]')
+        String firstModBlock = modsIdx >= 0 ? header.substring(modsIdx) : header
+        def idMatcher = Pattern.compile(/modId\s*=\s*["']([^"']+)["']/).matcher(firstModBlock)
+        def verMatcher = Pattern.compile(/version\s*=\s*["']([^"']+)["']/).matcher(firstModBlock)
+        def dispMatcher = Pattern.compile(/displayName\s*=\s*["']([^"']+)["']/).matcher(firstModBlock)
+        String modId = idMatcher.find() ? idMatcher.group(1) : sanitizeArtifact(jarFile.name - '.jar')
+        String modVer = verMatcher.find() ? verMatcher.group(1) : '1.0.0'
+        String disp = dispMatcher.find() ? dispMatcher.group(1) : modId
+        boolean hasSodiumService = zf.getEntry('META-INF/services/net.neoforged.neoforgespi.locating.IModFileCandidateLocator') != null &&
+                modId == 'sodium'
+        return [modId: modId, version: modVer, displayName: disp, hasSodiumService: hasSodiumService]
+    }
+}
+
+def prepareBundleMods = tasks.register('prepareBundleMods') {
+    def outRootProvider = bundleJarJarDir
+    def manifestOut = file('bundle-manifest.json')
+    inputs.files(providers.provider {
+        def d = resolveModsInputDir()
+        d.exists() ? fileTree(d) { include '*.jar' } : files()
+    })
+    outputs.dir(outRootProvider)
+
+    doLast {
+        File inputDir = resolveModsInputDir()
+        List<File> inputJars = (inputDir.exists() ? inputDir.listFiles() : [] as File[])
+                .findAll { it.isFile() && it.name.endsWith('.jar') && it.name != "${mod_id}-${mod_version}.jar" }
+                .sort { a, b -> a.name.toLowerCase(Locale.ROOT) <=> b.name.toLowerCase(Locale.ROOT) }
+
+        if (inputJars.isEmpty()) {
+            throw new GradleException("No input .jar mods found in ${inputDir}. Place the .jar mods into CreateModAddons/mods or ../mods (or pass -PmodsDir=...).")
+        }
+
+        File outRoot = outRootProvider.get().asFile
+        if (outRoot.exists()) {
+            outRoot.deleteDir()
+        }
+        File jarJarDir = new File(outRoot, 'META-INF/jarjar')
+        jarJarDir.mkdirs()
+
+        List<Map<String, Object>> jarJarEntries = []
+        List<Map<String, Object>> manifestMods = []
+
+        inputJars.each { File jarFile ->
+            def meta = extractPrimaryModMeta(jarFile)
+            byte[] rawBytes = jarFile.bytes
+            String sha256 = MessageDigest.getInstance('SHA-256').digest(rawBytes).collect { String.format('%02x', it) }.join('')
+
+            manifestMods << [
+                    fileName   : jarFile.name,
+                    modId      : meta.modId,
+                    displayName: meta.displayName,
+                    version    : meta.version,
+                    sizeBytes  : jarFile.length(),
+                    sha256     : sha256
+            ]
+
+            if (meta.hasSodiumService) {
+                // Sodium ships an FMLModType:LIBRARY outer shell with a duplicate modId="sodium" neoforge.mods.toml
+                // plus an inner -mod.jar with modId="sodium". When embedded via JarInJar, splitting the outer service
+                // classes into a pure LIBRARY jar (without duplicate neoforge.mods.toml/IModFileCandidateLocator) and
+                // flattening its inner jars prevents JarSelector duplicate-modId collisions while keeping all classes.
+                new ZipFile(jarFile).withCloseable { ZipFile zf ->
+                    def innerMetaEntry = zf.getEntry('META-INF/jarjar/metadata.json')
+                    if (innerMetaEntry == null) {
+                        throw new GradleException("Expected META-INF/jarjar/metadata.json in ${jarFile.name}")
+                    }
+                    def innerJson = new JsonSlurper().parse(zf.getInputStream(innerMetaEntry))
+                    innerJson.jars.each { j ->
+                        String innerPath = j.path as String
+                        String innerFileName = new File(innerPath).name
+                        File targetInner = new File(jarJarDir, innerFileName)
+                        zf.getInputStream(zf.getEntry(innerPath)).withCloseable { is ->
+                            targetInner.bytes = is.readAllBytes()
+                        }
+                        jarJarEntries << [
+                                identifier  : j.identifier,
+                                version     : j.version,
+                                path        : "META-INF/jarjar/${innerFileName}",
+                                isObfuscated: (j.isObfuscated ?: false)
+                        ]
+                    }
+
+                    String serviceJarName = "sodium-service-${sanitizeArtifact(meta.version as String)}.jar"
+                    File serviceJarFile = new File(jarJarDir, serviceJarName)
+                    new ZipOutputStream(new FileOutputStream(serviceJarFile)).withCloseable { ZipOutputStream zos ->
+                        zf.entries().asIterator().each { ZipEntry entry ->
+                            String n = entry.name
+                            if (n == 'META-INF/neoforge.mods.toml' ||
+                                    n.startsWith('META-INF/jarjar/') ||
+                                    n == 'META-INF/services/net.neoforged.neoforgespi.locating.IModFileCandidateLocator') {
+                                return
+                            }
+                            ZipEntry copy = new ZipEntry(n)
+                            zos.putNextEntry(copy)
+                            if (!entry.isDirectory()) {
+                                zf.getInputStream(entry).withCloseable { is ->
+                                    is.transferTo(zos)
+                                }
+                            }
+                            zos.closeEntry()
+                        }
+                    }
+                    jarJarEntries << [
+                            identifier  : [group: 'net.caffeinemc', artifact: 'sodium-service'],
+                            version     : [range: "[${meta.version},)", artifactVersion: meta.version],
+                            path        : "META-INF/jarjar/${serviceJarName}",
+                            isObfuscated: false
+                    ]
+                }
+            } else {
+                File targetJar = new File(jarJarDir, jarFile.name)
+                targetJar.bytes = rawBytes
+                String verStr = meta.version as String
+                String artifactName = sanitizeArtifact(jarFile.name - '.jar')
+                jarJarEntries << [
+                        identifier  : [group: "com.abdur.bundle.${meta.modId}", artifact: artifactName],
+                        version     : [range: "[${verStr},)", artifactVersion: verStr],
+                        path        : "META-INF/jarjar/${jarFile.name}",
+                        isObfuscated: false
+                ]
+            }
+        }
+
+        File metadataFile = new File(jarJarDir, 'metadata.json')
+        metadataFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson([jars: jarJarEntries])), 'UTF-8')
+
+        Map<String, Object> manifestReport = [
+                bundleName : mod_name,
+                bundleId   : mod_id,
+                version    : mod_version,
+                minecraft  : minecraft_version,
+                neoforge   : neo_version,
+                modCount   : manifestMods.size(),
+                totalBytes : manifestMods.sum { it.sizeBytes },
+                mods       : manifestMods
+        ]
+        manifestOut.setText(JsonOutput.prettyPrint(JsonOutput.toJson(manifestReport)) + '\n', 'UTF-8')
+        logger.lifecycle("Prepared ${manifestMods.size()} mods (${jarJarEntries.size()} JarInJar entries) into ${jarJarDir}")
+    }
+}
+
+def replaceMap = [
+        mod_id                : mod_id,
+        mod_name              : mod_name,
+        mod_version           : mod_version,
+        mod_authors           : mod_authors,
+        mod_license           : mod_license,
+        mod_description       : mod_description,
+        neo_version_range     : neo_version_range,
+        minecraft_version_range: minecraft_version_range
+]
+
+tasks.named('processResources', ProcessResources) {
+    inputs.properties replaceMap
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceMap
+    }
+}
+
+tasks.named('jar', Jar) {
+    dependsOn(prepareBundleMods)
+    from(bundleJarJarDir)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+                'Implementation-Title'  : mod_name,
+                'Implementation-Version': mod_version,
+                'Implementation-Vendor' : mod_authors
+        )
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn('jar')
+}
+
+tasks.named('test', Test) {
+    dependsOn(prepareBundleMods, processResources)
+    useJUnitPlatform()
+}
