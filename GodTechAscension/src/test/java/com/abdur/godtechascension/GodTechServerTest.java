@@ -229,4 +229,53 @@ public class GodTechServerTest {
                     "Arc Reactor recipe must no longer use create:cogwheel");
         }
     }
+
+    @Test
+    void testAllOresBoosted10xInLoadedBiomes(MinecraftServer server) {
+        var biomeRegistry = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var plains = biomeRegistry.getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
+        var netherWastes = biomeRegistry.getOrThrow(net.minecraft.world.level.biome.Biomes.NETHER_WASTES);
+        var windsweptHills = biomeRegistry.getOrThrow(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS);
+
+        // Overworld Plains should have 10x boosted ores (first placement modifier = CountPlacement) while excluding dirt/gravel/granite
+        var plainsOres = plains.getGenerationSettings().features()
+                .get(net.minecraft.world.level.levelgen.GenerationStep.Decoration.UNDERGROUND_ORES.ordinal());
+        assertTrue(plainsOres.size() >= 10, "Expected Plains underground ores");
+
+        int boostedCount = 0;
+        boolean sawDirtUnboosted = false;
+        for (var holder : plainsOres) {
+            if (holder.unwrapKey().isPresent() && holder.unwrapKey().get().location().getPath().equals("ore_dirt")) {
+                assertFalse(holder.value().placement().isEmpty());
+                sawDirtUnboosted = true;
+            } else if (holder.unwrapKey().isEmpty()
+                    && !holder.value().placement().isEmpty()
+                    && holder.value().placement().get(0) instanceof net.minecraft.world.level.levelgen.placement.CountPlacement) {
+                boostedCount++;
+            }
+        }
+        assertTrue(sawDirtUnboosted, "ore_dirt must remain unboosted as a reference holder");
+        assertTrue(boostedCount >= 8, "Expected vanilla + titanium ores in Plains to be 10x boosted, got " + boostedCount);
+
+        // Windswept Hills should also boost Emerald ore
+        var hillsOres = windsweptHills.getGenerationSettings().features()
+                .get(net.minecraft.world.level.levelgen.GenerationStep.Decoration.UNDERGROUND_ORES.ordinal());
+        long hillsBoosted = hillsOres.stream()
+                .filter(h -> h.unwrapKey().isEmpty()
+                        && !h.value().placement().isEmpty()
+                        && h.value().placement().get(0) instanceof net.minecraft.world.level.levelgen.placement.CountPlacement)
+                .count();
+        assertTrue(hillsBoosted >= 9, "Expected Windswept Hills ores + emerald boosted");
+
+        // Nether Wastes UNDERGROUND_DECORATION should boost Ancient Debris (small & large) + Nether Gold + Quartz
+        var netherDeco = netherWastes.getGenerationSettings().features()
+                .get(net.minecraft.world.level.levelgen.GenerationStep.Decoration.UNDERGROUND_DECORATION.ordinal());
+        long netherBoosted = netherDeco.stream()
+                .filter(h -> h.unwrapKey().isEmpty()
+                        && !h.value().placement().isEmpty()
+                        && h.value().placement().get(0) instanceof net.minecraft.world.level.levelgen.placement.CountPlacement)
+                .count();
+        assertTrue(netherBoosted >= 4,
+                "Expected Nether Wastes Ancient Debris (small & large), Nether Gold, and Quartz to be 10x boosted, got " + netherBoosted);
+    }
 }

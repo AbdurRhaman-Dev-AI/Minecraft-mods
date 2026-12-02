@@ -1,6 +1,7 @@
 package com.abdur.godtechascension;
 
 import com.abdur.godtechascension.registry.ModArmorMaterials;
+import com.abdur.godtechascension.registry.ModBiomeModifiers;
 import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModBlocks;
 import com.abdur.godtechascension.registry.ModCreativeTabs;
@@ -30,6 +31,7 @@ public class GodTechAscension {
         ModRecipes.TYPES.register(modEventBus);
         ModRecipes.SERIALIZERS.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
+        ModBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
     }
 }
