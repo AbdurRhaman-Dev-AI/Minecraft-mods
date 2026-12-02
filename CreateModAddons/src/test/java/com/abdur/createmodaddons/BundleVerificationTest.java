@@ -73,12 +73,13 @@ class BundleVerificationTest {
     }
 
     @Test
-    void topLevelModTomlUsesLowCodeFml() throws IOException {
+    void topLevelModTomlUsesJavaFmlWithMixin() throws IOException {
         Path tomlPath = Path.of("build/resources/main/META-INF/neoforge.mods.toml");
         assertTrue(Files.isRegularFile(tomlPath), "Missing processed neoforge.mods.toml at " + tomlPath);
         String content = Files.readString(tomlPath, StandardCharsets.UTF_8);
-        assertTrue(content.contains("modLoader = \"lowcodefml\""));
+        assertTrue(content.contains("modLoader = \"javafml\""));
         assertTrue(content.contains("modId = \"createmodaddons\""));
         assertTrue(content.contains("displayName = \"Create Mod Addons\""));
+        assertTrue(content.contains("createmodaddons.mixins.json"));
     }
 }

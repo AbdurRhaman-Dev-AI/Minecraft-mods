@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.abdur.createmodaddons.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "XaeroModFileMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
