@@ -32,6 +32,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -83,6 +84,8 @@ public final class GodTechClientSetup {
             }
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, OilGuidanceWorldRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Pre.class, JetpackInventoryButtonOverlay::onScreenRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, ScreenEvent.RenderInventoryMobEffects.class, JetpackInventoryButtonOverlay::onRenderInventoryMobEffects);
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Post.class, JetpackInventoryButtonOverlay::onScreenRenderPost);
         NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class, JetpackInventoryButtonOverlay::onMouseButtonPressedPre);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, e -> {

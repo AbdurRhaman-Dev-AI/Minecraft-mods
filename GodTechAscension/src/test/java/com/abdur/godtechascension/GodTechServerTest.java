@@ -649,5 +649,16 @@ public class GodTechServerTest {
         }
         assertNotNull(cl.getResource("assets/godtechascension/textures/models/armor/ascension_jetpack_glb_0.png"));
         assertNotNull(cl.getResource("assets/godtechascension/textures/models/armor/ascension_jetpack_glb_1.png"));
+
+        // 4. Verify Jetpack inventory button aligns below inventory-visible effects (even when showIcon=false)
+        int[] twoEffects = com.abdur.godtechascension.client.JetpackInventoryButtonOverlay.computeButtonBounds(
+                116, 62, 195, 427, 240, 2, 2, 116 + 195 + 2, false);
+        assertEquals(313, twoEffects[0]);
+        assertEquals(62 + 66, twoEffects[1]);
+
+        int[] crowdedEffects = com.abdur.godtechascension.client.JetpackInventoryButtonOverlay.computeButtonBounds(
+                116, 62, 195, 427, 240, 7, 7, 116 + 195 + 2, false);
+        assertEquals(116 - 36, crowdedEffects[0]);
+        assertEquals(62, crowdedEffects[1]);
     }
 }

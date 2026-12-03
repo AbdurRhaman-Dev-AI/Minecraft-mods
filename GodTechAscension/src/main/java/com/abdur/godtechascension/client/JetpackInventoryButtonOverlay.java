@@ -13,12 +13,15 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -30,7 +33,27 @@ public final class JetpackInventoryButtonOverlay {
 
     public static final int BUTTON_SIZE = 32;
 
+    private static Screen lastEffectsScreen;
+    private static int lastEffectsHorizontalOffset;
+    private static boolean lastEffectsCanceled;
+
     private JetpackInventoryButtonOverlay() {
+    }
+
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        if (isSupportedInventoryScreen(event.getScreen())) {
+            lastEffectsScreen = null;
+            lastEffectsCanceled = false;
+        }
+    }
+
+    public static void onRenderInventoryMobEffects(ScreenEvent.RenderInventoryMobEffects event) {
+        Screen screen = event.getScreen();
+        if (isSupportedInventoryScreen(screen)) {
+            lastEffectsScreen = screen;
+            lastEffectsHorizontalOffset = event.getHorizontalOffset();
+            lastEffectsCanceled = event.isCanceled();
+        }
     }
 
     public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
@@ -117,14 +140,55 @@ public final class JetpackInventoryButtonOverlay {
     }
 
     public static int[] computeButtonBounds(AbstractContainerScreen<?> screen, Player player) {
-        int left = screen.getGuiLeft() + screen.getXSize() + 2;
-        int visibleEffects = (int) player.getActiveEffects().stream()
-                .filter(inst -> inst.showIcon())
+        Collection<MobEffectInstance> activeEffects = player.getActiveEffects();
+        int totalEffects = activeEffects.size();
+        int renderedEffects = (int) activeEffects.stream()
+                .filter(ClientHooks::shouldRenderEffect)
                 .count();
-        int top = screen.getGuiTop() + visibleEffects * 33;
-        if (top + BUTTON_SIZE > screen.height - 4) {
-            top = screen.getGuiTop();
-            left = Math.max(4, screen.getGuiLeft() - BUTTON_SIZE - 4);
+        boolean tracked = lastEffectsScreen == screen;
+        int horizontalOffset = tracked ? lastEffectsHorizontalOffset : screen.getGuiLeft() + screen.getXSize() + 2;
+        boolean canceled = tracked && lastEffectsCanceled;
+        return computeButtonBounds(
+                screen.getGuiLeft(),
+                screen.getGuiTop(),
+                screen.getXSize(),
+                screen.width,
+                screen.height,
+                totalEffects,
+                renderedEffects,
+                horizontalOffset,
+                canceled
+        );
+    }
+
+    /**
+     * Computes the button's top-left corner in line with vanilla {@code EffectRenderingInventoryScreen}.
+     */
+    public static int[] computeButtonBounds(
+            int guiLeft,
+            int guiTop,
+            int imageWidth,
+            int screenWidth,
+            int screenHeight,
+            int totalEffects,
+            int renderedEffects,
+            int effectsHorizontalOffset,
+            boolean effectsCanceled
+    ) {
+        int defaultLeft = guiLeft + imageWidth + 2;
+        int availableWidth = screenWidth - defaultLeft;
+        boolean effectsCanFitRight = totalEffects > 0 && renderedEffects > 0 && availableWidth >= 32 && !effectsCanceled;
+
+        int left = effectsCanFitRight ? effectsHorizontalOffset : defaultLeft;
+        int top = guiTop;
+        if (effectsCanFitRight) {
+            int step = totalEffects > 5 ? 132 / (totalEffects - 1) : 33;
+            top = guiTop + (renderedEffects - 1) * step + 33;
+        }
+
+        if (left + BUTTON_SIZE > screenWidth - 2 || top + BUTTON_SIZE > screenHeight - 4) {
+            top = guiTop;
+            left = Math.max(4, guiLeft - BUTTON_SIZE - 4);
         }
         return new int[]{left, top};
     }
