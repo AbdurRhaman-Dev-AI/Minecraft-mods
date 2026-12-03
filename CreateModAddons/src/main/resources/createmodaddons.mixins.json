@@ -4,7 +4,8 @@
   "package": "com.abdur.createmodaddons.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "XaeroModFileMixin"
+    "XaeroModFileMixin",
+    "VeilBloomGuardMixin"
   ],
   "injectors": {
     "defaultRequire": 1
