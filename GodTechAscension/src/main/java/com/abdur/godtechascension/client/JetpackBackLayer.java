@@ -165,10 +165,10 @@ public class JetpackBackLayer<T extends LivingEntity, M extends HumanoidModel<T>
                 .rotateZ(-flareZ)
                 .translate(THRUSTER_L_X, -THRUSTER_Y, -THRUSTER_Z);
 
-        // Wings smoothly unfold from folded ground pose (-0.62 rad Z) to active flight wing spread (+flap)
+        // Wings smoothly unfold from folded ground pose (+0.32Y sweep back, -0.62Z hug) to flight spread (+flap)
         float wingFlap = flying ? 0.08F * Mth.sin(sec * 10.5F) : (hasFuel ? 0.015F * Mth.sin(sec * 2.5F) : 0.0F);
         float wingFoldZ = Mth.lerp(open, -0.62F, 0.06F) + wingFlap;
-        float wingSweepY = Mth.lerp(open, -0.26F, -0.05F) - thrusterPitchRad * 0.25F;
+        float wingSweepY = Mth.lerp(open, 0.32F, 0.08F) + thrusterPitchRad * 0.25F;
 
         boneMats[JetpackModelData.BONE_WING_L].set(boneMats[JetpackModelData.BONE_THRUSTER_L])
                 .translate(WING_L_X, WING_Y, WING_Z)

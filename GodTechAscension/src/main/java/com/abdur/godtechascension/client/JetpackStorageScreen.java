@@ -59,4 +59,13 @@ public class JetpackStorageScreen extends AbstractContainerScreen<JetpackStorage
         super.render(g, mouseX, mouseY, partialTick);
         this.renderTooltip(g, mouseX, mouseY);
     }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (GodTechClientSetup.KEY_OPEN_JETPACK_STORAGE.matches(keyCode, scanCode)) {
+            this.onClose();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
 }
