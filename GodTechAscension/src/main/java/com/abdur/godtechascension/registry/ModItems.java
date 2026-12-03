@@ -12,6 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
@@ -22,6 +23,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Registers all items, machines, sci-fi armor, jetpack, and God-tier tools for GodTech: Ascension.
@@ -55,6 +59,16 @@ public final class ModItems {
             ModBlocks.MKV_REACTOR_CORE, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
     public static final DeferredItem<BlockItem> MKV_REACTOR_CONTROLLER = ITEMS.registerSimpleBlockItem(
             ModBlocks.MKV_REACTOR_CONTROLLER, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+
+    public static final Map<DyeColor, DeferredItem<BlockItem>> VERTICAL_CARPETS = registerVerticalCarpetItems();
+
+    private static Map<DyeColor, DeferredItem<BlockItem>> registerVerticalCarpetItems() {
+        Map<DyeColor, DeferredItem<BlockItem>> map = new EnumMap<>(DyeColor.class);
+        for (DyeColor color : DyeColor.values()) {
+            map.put(color, ITEMS.registerSimpleBlockItem(ModBlocks.VERTICAL_CARPETS.get(color)));
+        }
+        return Map.copyOf(map);
+    }
 
     // Create-style materials & sci-fi components
     public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium");

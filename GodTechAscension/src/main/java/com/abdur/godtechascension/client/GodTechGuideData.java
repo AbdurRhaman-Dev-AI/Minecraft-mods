@@ -1,6 +1,7 @@
 package com.abdur.godtechascension.client;
 
 import com.abdur.godtechascension.registry.ModItems;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 
 import java.util.LinkedHashMap;
@@ -244,6 +245,16 @@ public final class GodTechGuideData {
                 "Unbreakable & lava-proof. Grants complete Fall-Damage Immunity.",
                 List.of(ModItems.ASCENSION_LEGGINGS.get(), ModItems.ASCENSION_JETPACK.get())
         ));
+
+        GuideEntry verticalCarpetGuide = new GuideEntry(
+                "Building - Wall Carpet",
+                "Place any vanilla Carpet in a Crafting Table (or 2x2 inventory grid) to convert 1:1 into Vertical Carpet (and craft again to convert back).",
+                "Places flush onto any vertical wall or block side (North, South, East, West) to cleanly cover the block behind it.",
+                List.of(ModItems.TITANIUM_CASING.get(), ModItems.VERTICAL_CARPETS.get(DyeColor.WHITE).get())
+        );
+        for (DyeColor color : DyeColor.values()) {
+            map.put(ModItems.VERTICAL_CARPETS.get(color).get(), verticalCarpetGuide);
+        }
 
         return map;
     }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "vertical_carpet",
+  "ingredients": [
+    {
+      "item": "minecraft:yellow_carpet"
+    }
+  ],
+  "result": {
+    "id": "godtechascension:yellow_vertical_carpet",
+    "count": 1
+  }
+}

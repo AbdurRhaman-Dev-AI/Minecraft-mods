@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "vertical_carpet",
+  "ingredients": [
+    {
+      "item": "minecraft:light_blue_carpet"
+    }
+  ],
+  "result": {
+    "id": "godtechascension:light_blue_vertical_carpet",
+    "count": 1
+  }
+}

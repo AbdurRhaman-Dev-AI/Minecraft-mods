@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "godtechascension:block/black_vertical_carpet"
+    },
+    "facing=east": {
+      "model": "godtechascension:block/black_vertical_carpet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "godtechascension:block/black_vertical_carpet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "godtechascension:block/black_vertical_carpet",
+      "y": 270
+    }
+  }
+}

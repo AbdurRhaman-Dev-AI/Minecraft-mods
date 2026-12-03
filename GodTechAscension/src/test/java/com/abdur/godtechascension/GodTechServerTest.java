@@ -495,4 +495,91 @@ public class GodTechServerTest {
 
         assertEquals(50.0, com.abdur.godtechascension.oil.OilScannerHelper.horizontalDistance(0.5, 0.5, new BlockPos(30, -64, 40)), 0.01);
     }
+
+    @Test
+    void testVerticalCarpetsAllColorsRecipesAndWallPlacement(MinecraftServer server) {
+        var colors = net.minecraft.world.item.DyeColor.values();
+        assertEquals(16, colors.length);
+        assertEquals(16, ModBlocks.VERTICAL_CARPETS.size());
+        assertEquals(16, ModItems.VERTICAL_CARPETS.size());
+
+        var overworld = server.overworld();
+        var recipeManager = server.getRecipeManager();
+        var regAccess = server.registryAccess();
+
+        // 1. Verify 1:1 crafting conversion both ways for all 16 colors
+        for (var color : colors) {
+            var vertBlock = ModBlocks.VERTICAL_CARPETS.get(color).get();
+            var vertItem = ModItems.VERTICAL_CARPETS.get(color).get();
+            var vanillaCarpetId = net.minecraft.resources.ResourceLocation.withDefaultNamespace(color.getName() + "_carpet");
+            var vanillaCarpet = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(vanillaCarpetId);
+            assertNotEquals(Items.AIR, vanillaCarpet, "Missing vanilla carpet: " + vanillaCarpetId);
+
+            var forwardInput = net.minecraft.world.item.crafting.CraftingInput.of(
+                    1, 1, List.of(new ItemStack(vanillaCarpet)));
+            var forwardRecipe = recipeManager.getRecipeFor(
+                    net.minecraft.world.item.crafting.RecipeType.CRAFTING, forwardInput, overworld);
+            assertTrue(forwardRecipe.isPresent(), "Missing carpet->vertical recipe for " + color);
+            ItemStack forwardOut = forwardRecipe.get().value().assemble(forwardInput, regAccess);
+            assertTrue(forwardOut.is(vertItem) && forwardOut.getCount() == 1,
+                    "Expected 1x " + vertItem + ", got " + forwardOut);
+
+            var reverseInput = net.minecraft.world.item.crafting.CraftingInput.of(
+                    1, 1, List.of(new ItemStack(vertItem)));
+            var reverseRecipe = recipeManager.getRecipeFor(
+                    net.minecraft.world.item.crafting.RecipeType.CRAFTING, reverseInput, overworld);
+            assertTrue(reverseRecipe.isPresent(), "Missing vertical->carpet recipe for " + color);
+            ItemStack reverseOut = reverseRecipe.get().value().assemble(reverseInput, regAccess);
+            assertTrue(reverseOut.is(vanillaCarpet) && reverseOut.getCount() == 1,
+                    "Expected 1x " + vanillaCarpet + ", got " + reverseOut);
+
+            // Model, blockstate, loot table packaged cleanly
+            String name = color.getName() + "_vertical_carpet";
+            ClassLoader cl = GodTechAscension.class.getClassLoader();
+            assertNotNull(cl.getResource("assets/godtechascension/blockstates/" + name + ".json"));
+            assertNotNull(cl.getResource("assets/godtechascension/models/block/" + name + ".json"));
+            assertNotNull(cl.getResource("assets/godtechascension/models/item/" + name + ".json"));
+            assertNotNull(vertBlock);
+        }
+
+        // 2. Verify vertical placement, flush wall shapes, survival on any non-air block, and break cleanup
+        BlockPos wallPos = new BlockPos(40, 72, 40);
+        Map<BlockPos, net.minecraft.world.level.block.state.BlockState> worldBlocks = new java.util.HashMap<>();
+        worldBlocks.put(wallPos, Blocks.GLASS.defaultBlockState());
+        var proxyReader = (net.minecraft.world.level.LevelReader) java.lang.reflect.Proxy.newProxyInstance(
+                GodTechServerTest.class.getClassLoader(),
+                new Class<?>[]{net.minecraft.world.level.LevelReader.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getBlockState" -> worldBlocks.getOrDefault((BlockPos) args[0], Blocks.AIR.defaultBlockState());
+                    default -> throw new UnsupportedOperationException(method.getName());
+                }
+        );
+
+        var redCarpet = ModBlocks.VERTICAL_CARPETS.get(net.minecraft.world.item.DyeColor.RED).get();
+        for (net.minecraft.core.Direction face : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos attachPos = wallPos.relative(face);
+            var placedState = redCarpet.defaultBlockState()
+                    .setValue(com.abdur.godtechascension.block.VerticalCarpetBlock.FACING, face);
+            assertTrue(placedState.canSurvive(proxyReader, attachPos),
+                    "Vertical Carpet must survive on non-air block face " + face);
+
+            var bounds = placedState.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, attachPos).bounds();
+            switch (face) {
+                case NORTH -> assertEquals(15.0 / 16.0, bounds.minZ, 0.001);
+                case SOUTH -> assertEquals(1.0 / 16.0, bounds.maxZ, 0.001);
+                case WEST -> assertEquals(15.0 / 16.0, bounds.minX, 0.001);
+                case EAST -> assertEquals(1.0 / 16.0, bounds.maxX, 0.001);
+                default -> fail("Unexpected direction: " + face);
+            }
+        }
+
+        // Pop-off check when wall behind carpet is removed
+        BlockPos northPos = wallPos.relative(net.minecraft.core.Direction.NORTH);
+        var northCarpet = redCarpet.defaultBlockState()
+                .setValue(com.abdur.godtechascension.block.VerticalCarpetBlock.FACING, net.minecraft.core.Direction.NORTH);
+        assertTrue(northCarpet.canSurvive(proxyReader, northPos));
+        worldBlocks.remove(wallPos);
+        assertFalse(northCarpet.canSurvive(proxyReader, northPos),
+                "Vertical Carpet must not survive after supporting block behind it is removed");
+    }
 }

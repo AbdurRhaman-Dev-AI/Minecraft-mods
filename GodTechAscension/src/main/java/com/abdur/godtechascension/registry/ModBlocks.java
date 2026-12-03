@@ -5,8 +5,10 @@ import com.abdur.godtechascension.block.AlloySynthesizerBlock;
 import com.abdur.godtechascension.block.ArcReactorBlock;
 import com.abdur.godtechascension.block.MkvReactorFallbackBlock;
 import com.abdur.godtechascension.block.QuantumWarpBeaconBlock;
+import com.abdur.godtechascension.block.VerticalCarpetBlock;
 import com.abdur.godtechascension.compat.create.CreateCompat;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -17,6 +19,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Registers all blocks and machines for GodTech: Ascension.
@@ -141,6 +146,27 @@ public final class ModBlocks {
                         : new MkvReactorFallbackBlock(props);
             }
     );
+
+    public static final Map<DyeColor, DeferredBlock<Block>> VERTICAL_CARPETS = registerVerticalCarpets();
+
+    private static Map<DyeColor, DeferredBlock<Block>> registerVerticalCarpets() {
+        Map<DyeColor, DeferredBlock<Block>> map = new EnumMap<>(DyeColor.class);
+        for (DyeColor color : DyeColor.values()) {
+            map.put(color, BLOCKS.register(
+                    color.getName() + "_vertical_carpet",
+                    () -> new VerticalCarpetBlock(
+                            color,
+                            BlockBehaviour.Properties.of()
+                                    .mapColor(color.getMapColor())
+                                    .strength(0.1F)
+                                    .sound(SoundType.WOOL)
+                                    .noOcclusion()
+                                    .ignitedByLava()
+                    )
+            ));
+        }
+        return Map.copyOf(map);
+    }
 
     private ModBlocks() {
     }

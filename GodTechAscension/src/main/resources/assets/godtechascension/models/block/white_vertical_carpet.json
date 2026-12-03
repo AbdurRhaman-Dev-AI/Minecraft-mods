@@ -1,0 +1,6 @@
+{
+  "parent": "godtechascension:block/vertical_carpet_base",
+  "textures": {
+    "wool": "minecraft:block/white_wool"
+  }
+}
