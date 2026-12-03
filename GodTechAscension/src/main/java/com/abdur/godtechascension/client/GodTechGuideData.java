@@ -227,8 +227,8 @@ public final class GodTechGuideData {
 
         map.put(ModItems.ASCENSION_JETPACK.get(), new GuideEntry(
                 "Tier 4 - Sci-Fi Flight",
-                "Crafted from Titanium Alloy, Reinforced Mechanism, God Core, and Blaze Rods. Refuel with Create Blaze Cakes.",
-                "Unbreakable & lava-proof with Protection V and 4 armor bars. 1 Blaze Cake = 1 min flight (max 64 at once). 32-block thrust sound & km/h HUD.",
+                "Crafted from Titanium Alloy, Reinforced Mechanism, God Core, and Blaze Rods. Refuel with Create Blaze Cakes or Creative Blaze Cake.",
+                "Unbreakable & lava-proof with Protection V, animated winged backpack model, and built-in 64-slot storage! Press [B] while worn (or Sneak+Right-Click in hand) to open storage. 1 Blaze Cake = 1 min flight (max 64 at once). 32-block thrust sound & km/h HUD.",
                 List.of(ModItems.ASCENSION_CHESTPLATE.get(), ModItems.GOD_CORE.get(), ModItems.REINFORCED_MECHANISM.get())
         ));
 

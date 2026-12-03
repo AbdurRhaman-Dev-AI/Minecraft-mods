@@ -3,6 +3,7 @@ package com.abdur.godtechascension.event;
 import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.block.MkvReactorFallbackBlockEntity;
 import com.abdur.godtechascension.compat.create.CreateCompat;
+import com.abdur.godtechascension.network.GodTechNetwork;
 import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModItems;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -15,6 +16,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
  * Registers block capabilities, Create integration, and Exosuit/Jetpack fall immunity.
@@ -46,6 +48,11 @@ public final class GodTechEvents {
             if (ModList.get().isLoaded("create")) {
                 event.enqueueWork(CreateCompat::onCommonSetup);
             }
+        }
+
+        @SubscribeEvent
+        public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+            GodTechNetwork.onRegisterPayloads(event);
         }
 
         @SubscribeEvent

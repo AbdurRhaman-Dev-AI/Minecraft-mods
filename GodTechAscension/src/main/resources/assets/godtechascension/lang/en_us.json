@@ -93,7 +93,9 @@
   "jei.godtechascension.info.quantum_warp_linker": "Right-click a Quantum Warp Beacon to bind, then right-click anywhere to teleport back across dimensions.",
   "jei.godtechascension.info.ascension_helmet": "Unbreakable, lava-proof Exosuit Helmet. Grants Night Vision, Water Breathing, Create Engineer's Goggles, and reads TFMG Surface Scanners to display exact Oil Reserve (X, Y, Z) coordinates and guide you straight to them.",
   "jei.godtechascension.info.ascension_chestplate": "Unbreakable, lava-proof Exosuit Chestplate. Grants Fire Resistance.",
-  "jei.godtechascension.info.ascension_jetpack": "Unbreakable, lava-proof Jetpack fueled by Blaze Powder (right-click with Blaze Powder in inventory or hand). Displays a live km/h speedometer, km odometer, and fuel gauge HUD.",
+  "jei.godtechascension.info.ascension_jetpack": "Unbreakable, lava-proof Winged Jetpack + 64-Slot Tactical Backpack fueled by Blaze Cakes (or Creative Blaze Cake). Press [B] while worn (or Sneak+Right-Click in hand) to open its 64-slot storage! Displays live km/h speedometer, km odometer, and fuel HUD.",
+  "key.categories.godtechascension": "GodTech: Ascension",
+  "key.godtechascension.open_jetpack_storage": "Open Jetpack 64-Slot Storage",
   "jei.godtechascension.info.ascension_leggings": "Unbreakable, lava-proof Exosuit Leggings. Grants Speed II.",
   "jei.godtechascension.info.ascension_boots": "Unbreakable, lava-proof Exosuit Boots. Grants Fall-Damage Immunity."
 }

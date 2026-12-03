@@ -9,6 +9,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -62,6 +63,13 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType(
                     "jetpack_data",
                     builder -> builder.persistent(JetpackData.CODEC).networkSynchronized(JetpackData.STREAM_CODEC)
+            );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> JETPACK_STORAGE =
+            DATA_COMPONENTS.registerComponentType(
+                    "jetpack_storage",
+                    builder -> builder.persistent(ItemContainerContents.CODEC)
+                            .networkSynchronized(ItemContainerContents.STREAM_CODEC)
             );
 
     private ModDataComponents() {

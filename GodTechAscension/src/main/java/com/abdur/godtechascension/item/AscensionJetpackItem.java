@@ -1,25 +1,32 @@
 package com.abdur.godtechascension.item;
 
 import com.abdur.godtechascension.GodTechAscension;
+import com.abdur.godtechascension.menu.JetpackStorageMenu;
+import com.abdur.godtechascension.network.GodTechNetwork;
 import com.abdur.godtechascension.registry.ModDataComponents;
+import com.abdur.godtechascension.registry.ModItems;
 import com.abdur.godtechascension.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -30,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -52,6 +60,7 @@ public class AscensionJetpackItem extends ArmorItem {
     public static final int MAX_BLAZE_CAKES = 64;
     public static final int FUEL_PER_BLAZE_CAKE = 1200; // 1 minute = 60s * 20 ticks
     public static final int MAX_FUEL = MAX_BLAZE_CAKES * FUEL_PER_BLAZE_CAKE;
+    public static final int STORAGE_SLOTS = 64;
     private static final int SOUND_LOOP_TICKS = 180; // ~9s for 9.64s jetpack_thrust.ogg
 
     private static final ResourceLocation FLIGHT_MODIFIER_ID =
@@ -124,6 +133,57 @@ public class AscensionJetpackItem extends ArmorItem {
         stack.set(ModDataComponents.JETPACK_DATA.get(), new ModDataComponents.JetpackData(clampedFuel, Math.max(0.0D, data.distanceMeters())));
     }
 
+    public static NonNullList<ItemStack> getStorageItems(ItemStack jetpack) {
+        NonNullList<ItemStack> items = NonNullList.withSize(STORAGE_SLOTS, ItemStack.EMPTY);
+        ItemContainerContents contents = jetpack.getOrDefault(
+                ModDataComponents.JETPACK_STORAGE.get(), ItemContainerContents.EMPTY);
+        contents.copyInto(items);
+        return items;
+    }
+
+    public static void setStorageItems(ItemStack jetpack, NonNullList<ItemStack> items) {
+        jetpack.set(ModDataComponents.JETPACK_STORAGE.get(), ItemContainerContents.fromItems(items));
+    }
+
+    public static int countUsedStorageSlots(ItemStack jetpack) {
+        int used = 0;
+        for (ItemStack s : getStorageItems(jetpack)) {
+            if (!s.isEmpty()) {
+                used++;
+            }
+        }
+        return used;
+    }
+
+    public static int findJetpackSlot(Player player) {
+        if (player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ASCENSION_JETPACK.get())) {
+            return GodTechNetwork.CHEST_INVENTORY_SLOT;
+        }
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).is(ModItems.ASCENSION_JETPACK.get())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static void openStorageMenu(ServerPlayer player, int lockedPlayerSlot) {
+        if (lockedPlayerSlot < 0 || lockedPlayerSlot >= player.getInventory().getContainerSize()) {
+            return;
+        }
+        if (!player.getInventory().getItem(lockedPlayerSlot).is(ModItems.ASCENSION_JETPACK.get())) {
+            return;
+        }
+        player.openMenu(
+                new SimpleMenuProvider(
+                        (id, inv, p) -> new JetpackStorageMenu(id, inv, lockedPlayerSlot),
+                        Component.literal("Ascension Jetpack Storage (64 Slots)")
+                ),
+                buf -> buf.writeVarInt(lockedPlayerSlot)
+        );
+    }
+
     public static boolean tryAddFuelFromStack(ItemStack jetpack, ItemStack fuelStack, boolean fillAll) {
         if (!isAnyBlazeCake(fuelStack)) {
             return false;
@@ -182,12 +242,13 @@ public class AscensionJetpackItem extends ArmorItem {
     }
 
     /**
-     * Allows refueling by right-clicking while holding the Jetpack with Blaze Cakes in inventory (up to 64 at once).
+     * Allows refueling from inventory Blaze Cakes when holding the Jetpack, or opening its
+     * 64-slot storage backpack (Sneak+Right-Click anytime, or Right-Click when not refueling).
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack jetpack = player.getItemInHand(hand);
-        if (getData(jetpack).fuel() < MAX_FUEL) {
+        if (!player.isShiftKeyDown() && getData(jetpack).fuel() < MAX_FUEL) {
             boolean anyAvailable = false;
             boolean fueled = false;
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -218,7 +279,14 @@ public class AscensionJetpackItem extends ArmorItem {
                 return InteractionResultHolder.sidedSuccess(jetpack, level.isClientSide());
             }
         }
-        return super.use(level, player, hand);
+
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            int slot = hand == InteractionHand.MAIN_HAND
+                    ? serverPlayer.getInventory().selected
+                    : Inventory.SLOT_OFFHAND;
+            openStorageMenu(serverPlayer, slot);
+        }
+        return InteractionResultHolder.sidedSuccess(jetpack, level.isClientSide());
     }
 
     @Override
@@ -379,6 +447,9 @@ public class AscensionJetpackItem extends ArmorItem {
                 .withStyle(fuel > 0 ? ChatFormatting.GOLD : ChatFormatting.RED));
         tooltip.add(Component.literal(String.format("Odometer: %.2f km", km))
                 .withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal(String.format("Storage: %d / %d slots [Press B while worn or Sneak+R-Click]",
+                        countUsedStorageSlots(stack), STORAGE_SLOTS))
+                .withStyle(ChatFormatting.GREEN));
         tooltip.add(Component.literal("Right-click with Blaze Cakes to refuel (up to 64x at once).")
                 .withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, context, tooltip, flag);

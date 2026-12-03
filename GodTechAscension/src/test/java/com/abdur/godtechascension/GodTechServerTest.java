@@ -599,4 +599,49 @@ public class GodTechServerTest {
         assertEquals(northPos, target.placePos());
         assertEquals(net.minecraft.core.Direction.NORTH, target.facing());
     }
+
+    @Test
+    void testJetpack64SlotStorageAndUpgraded3dModelAssets() throws Exception {
+        assertEquals(64, com.abdur.godtechascension.item.AscensionJetpackItem.STORAGE_SLOTS);
+        assertEquals(64, com.abdur.godtechascension.menu.JetpackStorageMenu.STORAGE_SLOTS);
+        assertNotNull(com.abdur.godtechascension.registry.ModMenus.JETPACK_STORAGE.get());
+        assertNotNull(com.abdur.godtechascension.registry.ModDataComponents.JETPACK_STORAGE.get());
+
+        // 1. Verify 64-slot storage persistence on ItemStack via ItemContainerContents
+        ItemStack jetpack = new ItemStack(ModItems.ASCENSION_JETPACK.get());
+        assertEquals(0, com.abdur.godtechascension.item.AscensionJetpackItem.countUsedStorageSlots(jetpack));
+
+        net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(64, ItemStack.EMPTY);
+        items.set(0, new ItemStack(Items.DIAMOND, 12));
+        items.set(31, new ItemStack(ModItems.GOD_CORE.get(), 4));
+        items.set(63, new ItemStack(Items.NETHERITE_INGOT, 8));
+        com.abdur.godtechascension.item.AscensionJetpackItem.setStorageItems(jetpack, items);
+
+        assertEquals(3, com.abdur.godtechascension.item.AscensionJetpackItem.countUsedStorageSlots(jetpack));
+        var loaded = com.abdur.godtechascension.item.AscensionJetpackItem.getStorageItems(jetpack);
+        assertEquals(64, loaded.size());
+        assertEquals(12, loaded.get(0).getCount());
+        assertTrue(loaded.get(31).is(ModItems.GOD_CORE.get()));
+        assertEquals(8, loaded.get(63).getCount());
+
+        // 2. Verify JetpackStorageMenu rejects nested Ascension Jetpacks
+        var playerInv = new net.minecraft.world.entity.player.Inventory(null);
+        playerInv.armor.set(2, jetpack);
+        var menu = new com.abdur.godtechascension.menu.JetpackStorageMenu(
+                1, playerInv, com.abdur.godtechascension.network.GodTechNetwork.CHEST_INVENTORY_SLOT);
+        assertTrue(menu.getSlot(0).mayPlace(new ItemStack(Items.GOLD_INGOT)));
+        assertFalse(menu.getSlot(0).mayPlace(new ItemStack(ModItems.ASCENSION_JETPACK.get())),
+                "Jetpack storage must reject nested Ascension Jetpacks");
+
+        // 3. Verify upgraded 3D GLB binary mesh & dual textures are packaged properly
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        try (var meshStream = cl.getResourceAsStream("assets/godtechascension/models/armor/jetpack_mesh.bin")) {
+            assertNotNull(meshStream, "Missing upgraded GLB binary mesh jetpack_mesh.bin");
+            java.io.DataInputStream dis = new java.io.DataInputStream(meshStream);
+            assertEquals(-2, dis.readInt(), "jetpack_mesh.bin magic header must match -2");
+            assertEquals(2, dis.readInt(), "jetpack_mesh.bin must contain 2 material parts (JetPack + Backpack)");
+        }
+        assertNotNull(cl.getResource("assets/godtechascension/textures/models/armor/ascension_jetpack_glb_0.png"));
+        assertNotNull(cl.getResource("assets/godtechascension/textures/models/armor/ascension_jetpack_glb_1.png"));
+    }
 }

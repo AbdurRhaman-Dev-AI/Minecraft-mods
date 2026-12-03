@@ -2,6 +2,7 @@ package com.abdur.godtechascension.registry;
 
 import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.menu.AlloySynthesizerMenu;
+import com.abdur.godtechascension.menu.JetpackStorageMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -20,6 +21,12 @@ public final class ModMenus {
             MENUS.register(
                     "alloy_synthesizer",
                     () -> IMenuTypeExtension.create(AlloySynthesizerMenu::new)
+            );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<JetpackStorageMenu>> JETPACK_STORAGE =
+            MENUS.register(
+                    "jetpack_storage",
+                    () -> IMenuTypeExtension.create(JetpackStorageMenu::new)
             );
 
     private ModMenus() {

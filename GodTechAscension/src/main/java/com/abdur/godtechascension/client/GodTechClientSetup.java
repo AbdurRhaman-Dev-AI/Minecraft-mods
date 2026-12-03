@@ -5,11 +5,14 @@ import com.abdur.godtechascension.block.ArcReactorBlockEntity;
 import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.compat.create.CreateClientCompat;
 import com.abdur.godtechascension.entity.VerticalCarpetEntity;
+import com.abdur.godtechascension.network.GodTechNetwork;
 import com.abdur.godtechascension.oil.OilScannerHelper;
 import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModEntities;
 import com.abdur.godtechascension.registry.ModMenus;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.model.PlayerModel;
@@ -37,17 +40,27 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Registers client-only menu screens, HUD overlays, 3D Jetpack layers, sound hooks, and Create renderers.
  */
 @EventBusSubscriber(modid = GodTechAscension.MODID, value = Dist.CLIENT)
 public final class GodTechClientSetup {
+
+    public static final KeyMapping KEY_OPEN_JETPACK_STORAGE = new KeyMapping(
+            "key.godtechascension.open_jetpack_storage",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_B,
+            "key.categories.godtechascension"
+    );
 
     private GodTechClientSetup() {
     }
@@ -59,7 +72,14 @@ public final class GodTechClientSetup {
             ArcReactorSoundManager.stopAll();
             OilGuidanceState.clearAll();
         });
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> OilGuidanceState.tickClient());
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
+            OilGuidanceState.tickClient();
+            while (KEY_OPEN_JETPACK_STORAGE.consumeClick()) {
+                if (Minecraft.getInstance().player != null && Minecraft.getInstance().screen == null) {
+                    PacketDistributor.sendToServer(new GodTechNetwork.OpenJetpackStoragePayload());
+                }
+            }
+        });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, OilGuidanceWorldRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, e -> {
             if (e.getLevel().isClientSide()
@@ -112,8 +132,14 @@ public final class GodTechClientSetup {
     }
 
     @SubscribeEvent
+    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(KEY_OPEN_JETPACK_STORAGE);
+    }
+
+    @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.ALLOY_SYNTHESIZER.get(), AlloySynthesizerScreen::new);
+        event.register(ModMenus.JETPACK_STORAGE.get(), JetpackStorageScreen::new);
     }
 
     @SubscribeEvent
