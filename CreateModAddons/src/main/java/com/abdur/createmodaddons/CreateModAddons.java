@@ -1,6 +1,8 @@
 package com.abdur.createmodaddons;
 
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
 
@@ -8,13 +10,16 @@ import java.nio.file.FileSystems;
 import java.nio.file.Path;
 
 /**
- * Entry point and runtime compatibility helpers for the Create Mod Addons bundle.
+ * Entry point and runtime compatibility/performance helpers for the Create Mod Addons bundle.
  */
 @Mod(CreateModAddons.MOD_ID)
 public class CreateModAddons {
     public static final String MOD_ID = "createmodaddons";
 
-    public CreateModAddons() {
+    public CreateModAddons(IEventBus modEventBus) {
+        if (FMLLoader.getDist().isClient()) {
+            ClientOptionsTuner.register(modEventBus);
+        }
     }
 
     /**

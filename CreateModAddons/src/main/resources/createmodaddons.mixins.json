@@ -2,6 +2,7 @@
   "required": false,
   "minVersion": "0.8",
   "package": "com.abdur.createmodaddons.mixin",
+  "plugin": "com.abdur.createmodaddons.mixin.BundleOptimizationPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "XaeroModFileMixin",
