@@ -454,4 +454,45 @@ public class GodTechServerTest {
         assertFalse(com.abdur.godtechascension.block.ArcReactorClientHooks.isManagedSoundAlive(
                 false, true, t0 + 5_000L, t0, t0 + 4_000L, t0 + 4_950L));
     }
+
+    @Test
+    void testOilScannerCoordinatesAndGuidanceMath() {
+        assertEquals(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tfmg", "surface_scanner"),
+                com.abdur.godtechascension.oil.OilScannerHelper.SURFACE_SCANNER_ID
+        );
+        assertEquals(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tfmg", "oil_deposit"),
+                com.abdur.godtechascension.oil.OilScannerHelper.OIL_DEPOSIT_ID
+        );
+
+        // Centroid block selection from clustered oil_deposit blocks
+        List<BlockPos> cluster = List.of(
+                new BlockPos(-502, -64, 398),
+                new BlockPos(-500, -64, 400),
+                new BlockPos(-498, -64, 402),
+                new BlockPos(-500, -63, 400)
+        );
+        BlockPos chosen = com.abdur.godtechascension.oil.OilScannerHelper.selectRepresentativeBlock(cluster);
+        assertEquals(new BlockPos(-500, -64, 400), chosen);
+
+        // Compass bearings & Minecraft yaw steering math
+        assertEquals("N", com.abdur.godtechascension.oil.OilScannerHelper.cardinalDirection(0.5, 0.5, new BlockPos(0, -64, -50)));
+        assertEquals("E", com.abdur.godtechascension.oil.OilScannerHelper.cardinalDirection(0.5, 0.5, new BlockPos(50, -64, 0)));
+        assertEquals("S", com.abdur.godtechascension.oil.OilScannerHelper.cardinalDirection(0.5, 0.5, new BlockPos(0, -64, 50)));
+        assertEquals("W", com.abdur.godtechascension.oil.OilScannerHelper.cardinalDirection(0.5, 0.5, new BlockPos(-50, -64, 0)));
+        assertEquals("NW", com.abdur.godtechascension.oil.OilScannerHelper.cardinalDirection(0.5, 0.5, new BlockPos(-50, -64, -50)));
+
+        // Facing South (yaw = 0): South (+Z) is STRAIGHT, West (-X) is RIGHT, East (+X) is LEFT, North (-Z) is BEHIND
+        assertEquals(com.abdur.godtechascension.oil.OilScannerHelper.SteerDirection.STRAIGHT,
+                com.abdur.godtechascension.oil.OilScannerHelper.steerDirection(0.0F, 0.5, 0.5, new BlockPos(0, -64, 40)));
+        assertEquals(com.abdur.godtechascension.oil.OilScannerHelper.SteerDirection.RIGHT,
+                com.abdur.godtechascension.oil.OilScannerHelper.steerDirection(0.0F, 0.5, 0.5, new BlockPos(-40, -64, 0)));
+        assertEquals(com.abdur.godtechascension.oil.OilScannerHelper.SteerDirection.LEFT,
+                com.abdur.godtechascension.oil.OilScannerHelper.steerDirection(0.0F, 0.5, 0.5, new BlockPos(40, -64, 0)));
+        assertEquals(com.abdur.godtechascension.oil.OilScannerHelper.SteerDirection.BEHIND,
+                com.abdur.godtechascension.oil.OilScannerHelper.steerDirection(0.0F, 0.5, 0.5, new BlockPos(0, -64, -40)));
+
+        assertEquals(50.0, com.abdur.godtechascension.oil.OilScannerHelper.horizontalDistance(0.5, 0.5, new BlockPos(30, -64, 40)), 0.01);
+    }
 }

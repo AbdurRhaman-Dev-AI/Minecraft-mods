@@ -213,7 +213,7 @@ public final class GodTechGuideData {
         map.put(ModItems.ASCENSION_HELMET.get(), new GuideEntry(
                 "Tier 4 - Ascension Exosuit",
                 "Crafted from Titanium Alloy, Quantum Circuit, and God Crystal.",
-                "Unbreakable & lava-proof. Grants Night Vision, Water Breathing, and built-in Create Engineer's Goggles!",
+                "Unbreakable & lava-proof. Grants Night Vision, Water Breathing, Create Engineer's Goggles, and built-in Oil Scanner GPS: look at a spinning TFMG Surface Scanner for exact Oil Reserve (X, Y, Z) coordinates & turn-by-turn visor + 3D guidance (Right-Click scanner to cycle, Sneak+Click to clear).",
                 List.of(ModItems.ASCENSION_CHESTPLATE.get(), ModItems.ASCENSION_JETPACK.get(), ModItems.ASCENSION_BOOTS.get())
         ));
 

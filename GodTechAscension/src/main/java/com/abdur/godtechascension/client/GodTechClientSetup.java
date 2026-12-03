@@ -4,14 +4,19 @@ import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.block.ArcReactorBlockEntity;
 import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.compat.create.CreateClientCompat;
+import com.abdur.godtechascension.oil.OilScannerHelper;
 import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModMenus;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -21,11 +26,14 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Registers client-only menu screens, HUD overlays, 3D Jetpack layers, sound hooks, and Create renderers.
@@ -39,7 +47,36 @@ public final class GodTechClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         ArcReactorClientHooks.setSoundSyncHandler(ArcReactorSoundManager::sync);
-        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> ArcReactorSoundManager.stopAll());
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+            ArcReactorSoundManager.stopAll();
+            OilGuidanceState.clearAll();
+        });
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> OilGuidanceState.tickClient());
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, OilGuidanceWorldRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, e -> {
+            if (e.getLevel().isClientSide()
+                    && e.getHand() == InteractionHand.MAIN_HAND
+                    && e.getEntity().getMainHandItem().isEmpty()
+                    && OilGuidanceState.isWearingAscensionHelmet(e.getEntity())
+                    && OilScannerHelper.isSurfaceScanner(e.getLevel().getBlockState(e.getPos()))) {
+                OilGuidanceState.onRightClickScanner(e.getEntity(), e.getLevel(), e.getPos());
+                e.setCanceled(true);
+                e.setCancellationResult(InteractionResult.SUCCESS);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickEmpty.class, e -> {
+            if (e.getLevel().isClientSide()
+                    && e.getHand() == InteractionHand.MAIN_HAND
+                    && e.getEntity().isShiftKeyDown()
+                    && OilGuidanceState.isWearingAscensionHelmet(e.getEntity())
+                    && OilGuidanceState.hasActiveTarget()) {
+                OilGuidanceState.clearTarget();
+                e.getEntity().displayClientMessage(
+                        Component.literal("Oil Reserve GPS cleared.").withStyle(ChatFormatting.YELLOW),
+                        true
+                );
+            }
+        });
     }
 
     @SubscribeEvent
@@ -90,6 +127,11 @@ public final class GodTechClientSetup {
                 VanillaGuiLayers.HOTBAR,
                 ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "jetpack_hud"),
                 JetpackHudOverlay::render
+        );
+        event.registerAbove(
+                VanillaGuiLayers.HOTBAR,
+                ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "oil_guidance_hud"),
+                OilGuidanceHudOverlay::render
         );
     }
 }
