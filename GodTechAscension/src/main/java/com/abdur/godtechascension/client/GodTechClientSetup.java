@@ -19,7 +19,6 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -27,8 +26,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -108,27 +109,34 @@ public final class GodTechClientSetup {
                 );
             }
         });
-        // Allow placing any block directly onto a wall even through a placed Vertical Carpet
+        // Allow placing/interacting with blocks straight through any Vertical Carpet under the crosshair
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, e -> {
             if (!e.isUseItem()) {
                 return;
             }
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || mc.gameMode == null) {
+            if (mc.player == null || mc.gameMode == null || mc.level == null) {
                 return;
             }
             if (!(mc.hitResult instanceof EntityHitResult ehr)
-                    || !(ehr.getEntity() instanceof VerticalCarpetEntity carpet)) {
+                    || !(ehr.getEntity() instanceof VerticalCarpetEntity)) {
                 return;
             }
             InteractionHand hand = e.getHand();
             if (mc.player.getItemInHand(hand).isEmpty()) {
                 return;
             }
-            BlockPos wallPos = carpet.getPos().relative(carpet.getDirection().getOpposite());
-            Vec3 hitPos = Vec3.atCenterOf(carpet.getPos()).relative(carpet.getDirection(), -0.49D);
-            BlockHitResult passThrough = new BlockHitResult(hitPos, carpet.getDirection(), wallPos, false);
-            InteractionResult result = mc.gameMode.useItemOn(mc.player, hand, passThrough);
+            double reach = mc.player.blockInteractionRange();
+            Vec3 eyePos = mc.player.getEyePosition(1.0F);
+            Vec3 lookEnd = eyePos.add(mc.player.getViewVector(1.0F).scale(reach));
+            BlockHitResult realHit = mc.level.clip(new ClipContext(
+                    eyePos, lookEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+            InteractionResult result;
+            if (realHit.getType() == HitResult.Type.BLOCK) {
+                result = mc.gameMode.useItemOn(mc.player, hand, realHit);
+            } else {
+                result = mc.gameMode.useItem(mc.player, hand);
+            }
             e.setSwingHand(result.shouldSwing());
             e.setCanceled(true);
         });

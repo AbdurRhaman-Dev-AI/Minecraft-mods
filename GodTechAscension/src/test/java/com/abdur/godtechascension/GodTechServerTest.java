@@ -598,6 +598,12 @@ public class GodTechServerTest {
         assertNotNull(target, "Vertical Carpet must resolve placement even when front cell contains another block");
         assertEquals(northPos, target.placePos());
         assertEquals(net.minecraft.core.Direction.NORTH, target.facing());
+
+        // Verify QuantumWarpBeaconBlock declares useItemOn so holding another block places side-by-side cleanly
+        boolean hasUseItemOn = java.util.Arrays.stream(
+                com.abdur.godtechascension.block.QuantumWarpBeaconBlock.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().equals("useItemOn"));
+        assertTrue(hasUseItemOn, "QuantumWarpBeaconBlock must override useItemOn to allow side-by-side block placement");
     }
 
     @Test
