@@ -43,6 +43,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -81,6 +82,8 @@ public final class GodTechClientSetup {
             }
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, OilGuidanceWorldRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Post.class, JetpackInventoryButtonOverlay::onScreenRenderPost);
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class, JetpackInventoryButtonOverlay::onMouseButtonPressedPre);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, e -> {
             if (e.getLevel().isClientSide()
                     && e.getHand() == InteractionHand.MAIN_HAND

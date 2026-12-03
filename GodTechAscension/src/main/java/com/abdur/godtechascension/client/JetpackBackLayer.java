@@ -44,7 +44,7 @@ public class JetpackBackLayer<T extends LivingEntity, M extends HumanoidModel<T>
     // Exact bone pivots in baked GLB pose space
     private static final float THRUSTER_L_X = 0.3633F, THRUSTER_Y = 0.5874F, THRUSTER_Z = -0.1061F;
     private static final float WING_L_X = 0.6088F, WING_Y = 0.8406F, WING_Z = -0.2771F;
-    private static final float MODEL_SCALE = 0.48F;
+    private static final float MODEL_SCALE = 0.62F;
 
     private static final class AnimState {
         float openFactor;
@@ -116,7 +116,7 @@ public class JetpackBackLayer<T extends LivingEntity, M extends HumanoidModel<T>
 
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
-        poseStack.translate(0.0F, 0.56F, 0.22F);
+        poseStack.translate(0.0F, 0.58F, 0.27F);
         poseStack.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
         poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
 
