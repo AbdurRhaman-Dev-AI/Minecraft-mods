@@ -249,7 +249,7 @@ public final class GodTechGuideData {
         GuideEntry verticalCarpetGuide = new GuideEntry(
                 "Building - Wall Carpet",
                 "Place any vanilla Carpet in a Crafting Table (or 2x2 inventory grid) to convert 1:1 into Vertical Carpet (and craft again to convert back).",
-                "Places flush onto any vertical wall or block side (North, South, East, West) to cleanly cover the block behind it.",
+                "Zero block space! Attaches flush to any wall side so you can still place torches, chests, redstone, pipes, shafts, or any other block right in the same space.",
                 List.of(ModItems.TITANIUM_CASING.get(), ModItems.VERTICAL_CARPETS.get(DyeColor.WHITE).get())
         );
         for (DyeColor color : DyeColor.values()) {

@@ -581,5 +581,22 @@ public class GodTechServerTest {
         worldBlocks.remove(wallPos);
         assertFalse(northCarpet.canSurvive(proxyReader, northPos),
                 "Vertical Carpet must not survive after supporting block behind it is removed");
+
+        // 3. Verify zero-block-space EntityType & VerticalCarpetItem placement target
+        assertNotNull(com.abdur.godtechascension.registry.ModEntities.VERTICAL_CARPET.get());
+        for (var color : colors) {
+            assertInstanceOf(com.abdur.godtechascension.item.VerticalCarpetItem.class,
+                    ModItems.VERTICAL_CARPETS.get(color).get(),
+                    "Vertical carpet item must be VerticalCarpetItem for zero-space placement: " + color);
+        }
+
+        // Verify resolvePlacementTarget places even when the space in front already contains a Torch or other block
+        worldBlocks.put(wallPos, Blocks.STONE.defaultBlockState());
+        worldBlocks.put(northPos, Blocks.TORCH.defaultBlockState());
+        var target = com.abdur.godtechascension.item.VerticalCarpetItem.resolvePlacementTarget(
+                proxyReader, null, wallPos, net.minecraft.core.Direction.NORTH);
+        assertNotNull(target, "Vertical Carpet must resolve placement even when front cell contains another block");
+        assertEquals(northPos, target.placePos());
+        assertEquals(net.minecraft.core.Direction.NORTH, target.facing());
     }
 }

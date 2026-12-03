@@ -4,15 +4,19 @@ import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.block.ArcReactorBlockEntity;
 import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.compat.create.CreateClientCompat;
+import com.abdur.godtechascension.entity.VerticalCarpetEntity;
 import com.abdur.godtechascension.oil.OilScannerHelper;
 import com.abdur.godtechascension.registry.ModBlockEntities;
+import com.abdur.godtechascension.registry.ModEntities;
 import com.abdur.godtechascension.registry.ModMenus;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -20,6 +24,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -28,6 +35,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -77,6 +85,30 @@ public final class GodTechClientSetup {
                 );
             }
         });
+        // Allow placing any block directly onto a wall even through a placed Vertical Carpet
+        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, e -> {
+            if (!e.isUseItem()) {
+                return;
+            }
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.gameMode == null) {
+                return;
+            }
+            if (!(mc.hitResult instanceof EntityHitResult ehr)
+                    || !(ehr.getEntity() instanceof VerticalCarpetEntity carpet)) {
+                return;
+            }
+            InteractionHand hand = e.getHand();
+            if (mc.player.getItemInHand(hand).isEmpty()) {
+                return;
+            }
+            BlockPos wallPos = carpet.getPos().relative(carpet.getDirection().getOpposite());
+            Vec3 hitPos = Vec3.atCenterOf(carpet.getPos()).relative(carpet.getDirection(), -0.49D);
+            BlockHitResult passThrough = new BlockHitResult(hitPos, carpet.getDirection(), wallPos, false);
+            InteractionResult result = mc.gameMode.useItemOn(mc.player, hand, passThrough);
+            e.setSwingHand(result.shouldSwing());
+            e.setCanceled(true);
+        });
     }
 
     @SubscribeEvent
@@ -87,6 +119,7 @@ public final class GodTechClientSetup {
     @SubscribeEvent
     @SuppressWarnings("unchecked")
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.VERTICAL_CARPET.get(), VerticalCarpetEntityRenderer::new);
         if (ModList.get().isLoaded("create")) {
             CreateClientCompat.registerRenderers(event);
         } else {

@@ -6,6 +6,7 @@ import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModBlocks;
 import com.abdur.godtechascension.registry.ModCreativeTabs;
 import com.abdur.godtechascension.registry.ModDataComponents;
+import com.abdur.godtechascension.registry.ModEntities;
 import com.abdur.godtechascension.registry.ModItems;
 import com.abdur.godtechascension.registry.ModMenus;
 import com.abdur.godtechascension.registry.ModRecipes;
@@ -26,6 +27,7 @@ public class GodTechAscension {
         ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModEntities.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModRecipes.TYPES.register(modEventBus);

@@ -8,6 +8,7 @@ import com.abdur.godtechascension.item.GodSwordItem;
 import com.abdur.godtechascension.item.PlasmaRailgunItem;
 import com.abdur.godtechascension.item.QuantumMagnetRingItem;
 import com.abdur.godtechascension.item.QuantumWarpLinkerItem;
+import com.abdur.godtechascension.item.VerticalCarpetItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ArmorItem;
@@ -65,7 +66,14 @@ public final class ModItems {
     private static Map<DyeColor, DeferredItem<BlockItem>> registerVerticalCarpetItems() {
         Map<DyeColor, DeferredItem<BlockItem>> map = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
-            map.put(color, ITEMS.registerSimpleBlockItem(ModBlocks.VERTICAL_CARPETS.get(color)));
+            map.put(color, ITEMS.register(
+                    color.getName() + "_vertical_carpet",
+                    () -> new VerticalCarpetItem(
+                            ModBlocks.VERTICAL_CARPETS.get(color).get(),
+                            color,
+                            new Item.Properties()
+                    )
+            ));
         }
         return Map.copyOf(map);
     }
