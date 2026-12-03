@@ -121,8 +121,11 @@ public final class JetpackInventoryButtonOverlay {
         int visibleEffects = (int) player.getActiveEffects().stream()
                 .filter(inst -> inst.showIcon())
                 .count();
-        int topOffset = Math.min(screen.getYSize() - BUTTON_SIZE - 2, Math.max(0, visibleEffects * 33));
-        int top = screen.getGuiTop() + topOffset;
+        int top = screen.getGuiTop() + visibleEffects * 33;
+        if (top + BUTTON_SIZE > screen.height - 4) {
+            top = screen.getGuiTop();
+            left = Math.max(4, screen.getGuiLeft() - BUTTON_SIZE - 4);
+        }
         return new int[]{left, top};
     }
 
