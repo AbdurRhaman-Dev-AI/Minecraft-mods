@@ -57,7 +57,8 @@ neoForge {
 
 dependencies {
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
-    def createJar = file("C:/Users/rafer/AppData/Roaming/.minecraft/instances/23d64aae08ab43ad98e3e559a0f5fb3b/mods/create-1.21.1-6.0.10.jar")
+    def localCreateJar = file("../mods/create-1.21.1-6.0.10.jar")
+    def createJar = localCreateJar.exists() ? localCreateJar : file("C:/Users/rafer/AppData/Roaming/.minecraft/instances/23d64aae08ab43ad98e3e559a0f5fb3b/mods/create-1.21.1-6.0.10.jar")
     if (createJar.exists()) {
         compileOnly files(createJar)
         compileOnly fileTree(".gradle/create-jarjar")

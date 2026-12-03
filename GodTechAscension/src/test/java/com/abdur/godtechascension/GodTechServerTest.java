@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -277,5 +278,114 @@ public class GodTechServerTest {
                 .count();
         assertTrue(netherBoosted >= 4,
                 "Expected Nether Wastes Ancient Debris (small & large), Nether Gold, and Quartz to be 10x boosted, got " + netherBoosted);
+    }
+
+    @Test
+    void testRealWorldChunkGenerationProducesBoostedOres(MinecraftServer server) {
+        var biomeReg = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var pfReg = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var presetReg = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET);
+        var normalDimensions = presetReg.getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL).createWorldDimensions();
+
+        var overworldGen = normalDimensions.get(net.minecraft.world.level.dimension.LevelStem.OVERWORLD).orElseThrow().generator();
+        var netherGen = normalDimensions.get(net.minecraft.world.level.dimension.LevelStem.NETHER).orElseThrow().generator();
+        assertInstanceOf(net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.class, overworldGen);
+        assertInstanceOf(net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.class, netherGen);
+
+        record OreCheck(net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome,
+                        String placedFeatureId,
+                        net.minecraft.world.level.chunk.ChunkGenerator generator,
+                        int minY, int height) {}
+
+        var checks = List.of(
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_iron_middle", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_copper", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_gold", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_diamond", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_diamond_large", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_coal_upper", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_redstone", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "minecraft:ore_lapis", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.PLAINS, "godtechascension:titanium_ore", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS, "minecraft:ore_emerald", overworldGen, -64, 384),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.NETHER_WASTES, "minecraft:ore_ancient_debris_large", netherGen, 0, 256),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.NETHER_WASTES, "minecraft:ore_debris_small", netherGen, 0, 256),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.NETHER_WASTES, "minecraft:ore_gold_nether", netherGen, 0, 256),
+                new OreCheck(net.minecraft.world.level.biome.Biomes.NETHER_WASTES, "minecraft:ore_quartz_nether", netherGen, 0, 256)
+        );
+
+        Map<String, String> ratios = new java.util.LinkedHashMap<>();
+        int chunks = 2000;
+
+        for (var check : checks) {
+            var biomeHolder = biomeReg.getHolderOrThrow(check.biome());
+            var pfId = net.minecraft.resources.ResourceLocation.parse(check.placedFeatureId());
+            var originalPf = pfReg.getOrThrow(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.PLACED_FEATURE, pfId));
+
+            net.minecraft.world.level.levelgen.placement.PlacedFeature boostedPf = null;
+            for (var stepList : biomeHolder.value().getGenerationSettings().features()) {
+                for (var h : stepList) {
+                    if (h.value().feature().equals(originalPf.feature())
+                            && !h.value().placement().isEmpty()
+                            && h.value().placement().get(0) instanceof net.minecraft.world.level.levelgen.placement.CountPlacement
+                            && h.value().placement().subList(1, h.value().placement().size()).equals(originalPf.placement())) {
+                        boostedPf = h.value();
+                        break;
+                    }
+                }
+                if (boostedPf != null) break;
+            }
+            assertNotNull(boostedPf, "Expected boosted PlacedFeature for " + check.placedFeatureId());
+
+            var proxyLevel = (net.minecraft.world.level.WorldGenLevel) java.lang.reflect.Proxy.newProxyInstance(
+                    GodTechServerTest.class.getClassLoader(),
+                    new Class<?>[]{net.minecraft.world.level.WorldGenLevel.class},
+                    (proxy, method, args) -> switch (method.getName()) {
+                        case "getMinBuildHeight" -> check.minY();
+                        case "getHeight" -> check.height();
+                        case "getMaxBuildHeight" -> check.minY() + check.height();
+                        case "getBiome" -> biomeHolder;
+                        case "registryAccess" -> server.registryAccess();
+                        default -> throw new UnsupportedOperationException(method.getName());
+                    }
+            );
+
+            var origCtx = new net.minecraft.world.level.levelgen.placement.PlacementContext(
+                    proxyLevel, check.generator(), java.util.Optional.of(originalPf));
+            var boostCtx = new net.minecraft.world.level.levelgen.placement.PlacementContext(
+                    proxyLevel, check.generator(), java.util.Optional.of(boostedPf));
+
+            var r1 = net.minecraft.util.RandomSource.create(12345L);
+            var r2 = net.minecraft.util.RandomSource.create(12345L);
+            boolean hasBoost = check.generator().getBiomeGenerationSettings(biomeHolder).hasFeature(boostedPf);
+            assertTrue(hasBoost, "Real NoiseBasedChunkGenerator biome settings must contain boosted PlacedFeature for " + check.placedFeatureId());
+
+            long origCount = countPositions(originalPf.placement().stream().filter(m -> !(m instanceof net.minecraft.world.level.levelgen.placement.BiomeFilter)).toList(), origCtx, r1, chunks);
+            long boostCount = countPositions(boostedPf.placement(), boostCtx, r2, chunks);
+            double ratio = (double) boostCount / (double) Math.max(1, origCount);
+            ratios.put(check.placedFeatureId(), origCount + " -> " + boostCount + " (" + String.format("%.2fx", ratio) + ")");
+
+            assertTrue(ratio >= 8.5 && ratio <= 11.5,
+                    "Expected ~10x vein placement multiplier for " + check.placedFeatureId() + ", got " + ratios.get(check.placedFeatureId()));
+        }
+
+        System.out.println("ORE_MULTIPLIER_VERIFICATION_2000_CHUNKS=" + ratios);
+    }
+
+    private static long countPositions(
+            List<net.minecraft.world.level.levelgen.placement.PlacementModifier> modifiers,
+            net.minecraft.world.level.levelgen.placement.PlacementContext context,
+            net.minecraft.util.RandomSource random,
+            int chunks) {
+        long total = 0;
+        for (int i = 0; i < chunks; i++) {
+            java.util.stream.Stream<BlockPos> stream = java.util.stream.Stream.of(new BlockPos(i * 16, 0, i * 16));
+            for (var mod : modifiers) {
+                stream = stream.flatMap(pos -> mod.getPositions(context, random, pos));
+            }
+            total += stream.count();
+        }
+        return total;
     }
 }
