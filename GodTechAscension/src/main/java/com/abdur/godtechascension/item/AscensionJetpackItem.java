@@ -46,6 +46,8 @@ public class AscensionJetpackItem extends ArmorItem {
 
     public static final ResourceLocation BLAZE_CAKE_ID =
             ResourceLocation.fromNamespaceAndPath("create", "blaze_cake");
+    public static final ResourceLocation CREATIVE_BLAZE_CAKE_ID =
+            ResourceLocation.fromNamespaceAndPath("create", "creative_blaze_cake");
 
     public static final int MAX_BLAZE_CAKES = 64;
     public static final int FUEL_PER_BLAZE_CAKE = 1200; // 1 minute = 60s * 20 ticks
@@ -71,12 +73,28 @@ public class AscensionJetpackItem extends ArmorItem {
         return BuiltInRegistries.ITEM.get(BLAZE_CAKE_ID);
     }
 
+    public static Item getCreativeBlazeCakeItem() {
+        return BuiltInRegistries.ITEM.get(CREATIVE_BLAZE_CAKE_ID);
+    }
+
     public static boolean isBlazeCake(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
         Item blazeCake = getBlazeCakeItem();
         return blazeCake != Items.AIR && stack.is(blazeCake);
+    }
+
+    public static boolean isCreativeBlazeCake(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Item creativeCake = getCreativeBlazeCakeItem();
+        return creativeCake != Items.AIR && stack.is(creativeCake);
+    }
+
+    public static boolean isAnyBlazeCake(ItemStack stack) {
+        return isBlazeCake(stack) || isCreativeBlazeCake(stack);
     }
 
     public static void ensureProtectionV(ItemStack stack, Level level) {
@@ -107,12 +125,17 @@ public class AscensionJetpackItem extends ArmorItem {
     }
 
     public static boolean tryAddFuelFromStack(ItemStack jetpack, ItemStack fuelStack, boolean fillAll) {
-        if (!isBlazeCake(fuelStack)) {
+        if (!isAnyBlazeCake(fuelStack)) {
             return false;
         }
         ModDataComponents.JetpackData data = getData(jetpack);
         if (data.fuel() >= MAX_FUEL) {
             return false;
+        }
+
+        if (isCreativeBlazeCake(fuelStack)) {
+            setData(jetpack, new ModDataComponents.JetpackData(MAX_FUEL, data.distanceMeters()));
+            return true;
         }
 
         int needed = MAX_FUEL - data.fuel();
@@ -149,7 +172,7 @@ public class AscensionJetpackItem extends ArmorItem {
     @Override
     public boolean overrideOtherStackedOnMe(
             ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
-        if (action == ClickAction.SECONDARY && isBlazeCake(other)) {
+        if (action == ClickAction.SECONDARY && isAnyBlazeCake(other)) {
             if (tryAddFuelFromStack(stack, other, true)) {
                 player.playSound(SoundEvents.BLAZE_SHOOT, 0.5F, 1.4F);
                 return true;
@@ -169,7 +192,7 @@ public class AscensionJetpackItem extends ArmorItem {
             boolean fueled = false;
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack invStack = player.getInventory().getItem(i);
-                if (isBlazeCake(invStack)) {
+                if (isAnyBlazeCake(invStack)) {
                     anyAvailable = true;
                     if (!level.isClientSide && tryAddFuelFromStack(jetpack, invStack, true)) {
                         fueled = true;

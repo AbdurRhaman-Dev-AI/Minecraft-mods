@@ -102,9 +102,37 @@ public class CreateArcReactorBlock extends HorizontalKineticBlock implements IBE
     @Override
     protected ItemInteractionResult useItemOn(
             ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (AscensionJetpackItem.isCreativeBlazeCake(stack)
+                && level.getBlockEntity(pos) instanceof CreateArcReactorBlockEntity be) {
+            if (!level.isClientSide) {
+                if (be.tryAddCreativeBlazeCake(stack, !player.isCreative())) {
+                    level.playSound(null, pos, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.7F, 1.4F);
+                    player.displayClientMessage(
+                            Component.literal("Arc Reactor Fueled: Creative Blaze Cake (Infinite Fuel)")
+                                    .withStyle(ChatFormatting.LIGHT_PURPLE),
+                            true
+                    );
+                } else {
+                    player.displayClientMessage(
+                            Component.literal("Arc Reactor already has Creative Blaze Cake (Infinite)")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true
+                    );
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (AscensionJetpackItem.isBlazeCake(stack)
                 && level.getBlockEntity(pos) instanceof CreateArcReactorBlockEntity be) {
             if (!level.isClientSide) {
+                if (be.hasCreativeFuel()) {
+                    player.displayClientMessage(
+                            Component.literal("Arc Reactor already has Creative Blaze Cake (Infinite)")
+                                    .withStyle(ChatFormatting.LIGHT_PURPLE),
+                            true
+                    );
+                    return ItemInteractionResult.sidedSuccess(false);
+                }
                 int added = be.tryAddBlazeCakes(stack, !player.isCreative());
                 if (added > 0) {
                     level.playSound(null, pos, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.7F, 1.2F);
@@ -136,6 +164,15 @@ public class CreateArcReactorBlock extends HorizontalKineticBlock implements IBE
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CreateArcReactorBlockEntity be) {
             if (player.getMainHandItem().isEmpty()) {
+                if (be.hasCreativeFuel() && be.extractCreativeBlazeCake(player)) {
+                    level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.0F);
+                    player.displayClientMessage(
+                            Component.literal("Removed Creative Blaze Cake from Arc Reactor.")
+                                    .withStyle(ChatFormatting.LIGHT_PURPLE),
+                            true
+                    );
+                    return InteractionResult.sidedSuccess(false);
+                }
                 int returned = be.extractAllBlazeCakes(player);
                 if (returned > 0) {
                     level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.0F);
@@ -148,18 +185,23 @@ public class CreateArcReactorBlock extends HorizontalKineticBlock implements IBE
                 }
             }
 
-            int totalSecs = be.getFuelTicks() / 20;
-            String fuelInfo = String.format("%d / 64 Blaze Cakes (%dm %02ds)",
-                    be.getBlazeCakeCount(), totalSecs / 60, totalSecs % 60);
+            String fuelInfo;
+            if (be.hasCreativeFuel()) {
+                fuelInfo = "Creative Blaze Cake (Infinite)";
+            } else {
+                int totalSecs = be.getFuelTicks() / 20;
+                fuelInfo = String.format("%d / 64 Blaze Cakes (%dm %02ds)",
+                        be.getBlazeCakeCount(), totalSecs / 60, totalSecs % 60);
+            }
             if (be.isRunning()) {
                 player.displayClientMessage(
                         Component.literal("Arc Reactor ACTIVE: 1,474,560 su | Fuel: " + fuelInfo)
                                 .withStyle(ChatFormatting.AQUA),
                         true
                 );
-            } else if (be.getFuelTicks() <= 0) {
+            } else if (!be.hasFuel()) {
                 player.displayClientMessage(
-                        Component.literal("Arc Reactor OUT OF FUEL: Right-click with Blaze Cakes (600s each, max 64).")
+                        Component.literal("Arc Reactor OUT OF FUEL: Right-click with Blaze Cakes or Creative Blaze Cake.")
                                 .withStyle(ChatFormatting.RED),
                         true
                 );

@@ -36,6 +36,22 @@ public class CreateMkvReactorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
+    public void initialize() {
+        super.initialize();
+        if (level != null && !level.isClientSide) {
+            var res = MkvMultiblockHelper.checkFormation(level, worldPosition);
+            boolean shouldBeActive = res.formed() && res.powered();
+            if (shouldBeActive != active) {
+                active = shouldBeActive;
+                updateGeneratedRotation();
+                setChanged();
+            } else if (active && (!hasSource() || Float.compare(getGeneratedSpeed(), getTheoreticalSpeed()) != 0)) {
+                updateGeneratedRotation();
+            }
+        }
+    }
+
+    @Override
     public float getGeneratedSpeed() {
         return active ? 256.0F : 0.0F;
     }

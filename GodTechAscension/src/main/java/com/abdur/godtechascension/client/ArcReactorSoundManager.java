@@ -22,11 +22,17 @@ public final class ArcReactorSoundManager {
         SoundManager soundManager = mc.getSoundManager();
         if (running) {
             ArcReactorSoundInstance existing = ACTIVE.get(pos);
-            if (existing == null || existing.isStopped() || !soundManager.isActive(existing)) {
-                ArcReactorSoundInstance next = new ArcReactorSoundInstance(pos);
-                ACTIVE.put(pos.immutable(), next);
-                soundManager.play(next);
+            if (existing != null) {
+                existing.heartbeat();
+                if (existing.isManagedActive(soundManager.isActive(existing))) {
+                    return;
+                }
+                existing.forceStop();
+                soundManager.stop(existing);
             }
+            ArcReactorSoundInstance next = new ArcReactorSoundInstance(pos);
+            ACTIVE.put(pos.immutable(), next);
+            soundManager.play(next);
         } else {
             stop(pos);
         }

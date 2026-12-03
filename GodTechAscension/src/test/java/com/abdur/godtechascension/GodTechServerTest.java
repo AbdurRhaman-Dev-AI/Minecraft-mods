@@ -388,4 +388,70 @@ public class GodTechServerTest {
         }
         return total;
     }
+
+    @Test
+    void testArcReactorPhysicsCreativeBlazeCakeAndClearable() throws Exception {
+        // Verify Creative Blaze Cake ResourceLocation
+        assertEquals(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "creative_blaze_cake"),
+                com.abdur.godtechascension.item.AscensionJetpackItem.CREATIVE_BLAZE_CAKE_ID,
+                "Creative Blaze Cake ID must match Create's create:creative_blaze_cake"
+        );
+
+        // Verify Create-compat reactor classes compiled cleanly with Clearable, initialize(), and CreativeFuel hooks
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        try (var reactorClsStream = cl.getResourceAsStream(
+                "com/abdur/godtechascension/compat/create/CreateArcReactorBlockEntity.class")) {
+            assertNotNull(reactorClsStream, "CreateArcReactorBlockEntity.class must exist");
+            String bytecodeStrings = new String(reactorClsStream.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1);
+            assertTrue(bytecodeStrings.contains("net/minecraft/world/Clearable"),
+                    "CreateArcReactorBlockEntity must implement Clearable so Sable SubLevel assembly doesn't duplicate/drop fuel");
+            assertTrue(bytecodeStrings.contains("clearContent"),
+                    "CreateArcReactorBlockEntity must implement clearContent()");
+            assertTrue(bytecodeStrings.contains("initialize"),
+                    "CreateArcReactorBlockEntity must override initialize() so rotation resumes on physics ships");
+            assertTrue(bytecodeStrings.contains("CreativeFuel"),
+                    "CreateArcReactorBlockEntity must persist CreativeFuel in NBT");
+            assertTrue(bytecodeStrings.contains("tryAddCreativeBlazeCake"),
+                    "CreateArcReactorBlockEntity must accept Creative Blaze Cake");
+            assertTrue(bytecodeStrings.contains("extractCreativeBlazeCake"),
+                    "CreateArcReactorBlockEntity must allow extracting Creative Blaze Cake");
+        }
+
+        try (var mkvClsStream = cl.getResourceAsStream(
+                "com/abdur/godtechascension/compat/create/CreateMkvReactorBlockEntity.class")) {
+            assertNotNull(mkvClsStream, "CreateMkvReactorBlockEntity.class must exist");
+            String bytecodeStrings = new String(mkvClsStream.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1);
+            assertTrue(bytecodeStrings.contains("initialize"),
+                    "CreateMkvReactorBlockEntity must override initialize() so rotation resumes cleanly");
+        }
+    }
+
+    @Test
+    void testArcReactorJetpackCreativeBlazeCakeAndSoundDeduplication() {
+        ItemStack jetpack = new ItemStack(ModItems.ASCENSION_JETPACK.get());
+        net.minecraft.world.item.Item creativeCake = com.abdur.godtechascension.item.AscensionJetpackItem.getCreativeBlazeCakeItem();
+        if (creativeCake != Items.AIR) {
+            ItemStack stack = new ItemStack(creativeCake, 1);
+            assertTrue(com.abdur.godtechascension.item.AscensionJetpackItem.tryAddFuelFromStack(jetpack, stack, false));
+            assertEquals(com.abdur.godtechascension.item.AscensionJetpackItem.MAX_FUEL,
+                    com.abdur.godtechascension.item.AscensionJetpackItem.getData(jetpack).fuel(),
+                    "Creative Blaze Cake must fill Jetpack to MAX_FUEL");
+            assertEquals(1, stack.getCount(), "Creative Blaze Cake must not be consumed by Jetpack");
+        }
+
+        // Verify Sable MovingSoundInstanceDelegate deduplication & heartbeat auto-stop logic
+        long t0 = 10_000L;
+        // 1. Even when engineReportsActive=false (Sable delegate), startup grace keeps single instance alive
+        assertTrue(com.abdur.godtechascension.block.ArcReactorClientHooks.isManagedSoundAlive(
+                false, false, t0 + 200L, t0, t0 + 150L, 0L));
+        // 2. After startup grace (>1000ms), recent engine ticks (from MovingSoundInstanceDelegate.tick()) keep it alive without re-spawning
+        assertTrue(com.abdur.godtechascension.block.ArcReactorClientHooks.isManagedSoundAlive(
+                false, false, t0 + 5_000L, t0, t0 + 4_950L, t0 + 4_950L));
+        // 3. When stopped or heartbeat expired (>750ms), sound must stop cleanly
+        assertFalse(com.abdur.godtechascension.block.ArcReactorClientHooks.isManagedSoundAlive(
+                true, true, t0 + 5_000L, t0, t0 + 4_950L, t0 + 4_950L));
+        assertFalse(com.abdur.godtechascension.block.ArcReactorClientHooks.isManagedSoundAlive(
+                false, true, t0 + 5_000L, t0, t0 + 4_000L, t0 + 4_950L));
+    }
 }

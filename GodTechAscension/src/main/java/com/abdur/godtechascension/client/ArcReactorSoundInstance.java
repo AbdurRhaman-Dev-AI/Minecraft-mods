@@ -1,5 +1,6 @@
 package com.abdur.godtechascension.client;
 
+import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.registry.ModBlocks;
 import com.abdur.godtechascension.registry.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -18,17 +19,55 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public class ArcReactorSoundInstance extends AbstractTickableSoundInstance {
 
     private final BlockPos pos;
+    private final long createdAtMs;
+    private volatile long lastHeartbeatMs;
+    private volatile long lastEngineTickMs;
 
     public ArcReactorSoundInstance(BlockPos pos) {
+        this(pos, System.currentTimeMillis());
+    }
+
+    ArcReactorSoundInstance(BlockPos pos, long nowMs) {
         super(ModSounds.ARC_REACTOR_LOOP.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.pos = pos.immutable();
+        this.createdAtMs = nowMs;
+        this.lastHeartbeatMs = nowMs;
+        this.lastEngineTickMs = 0L;
         this.looping = true;
         this.delay = 0;
-        this.volume = 1.0F;
+        this.volume = 0.45F;
         this.pitch = 1.0F;
         this.x = pos.getX() + 0.5D;
         this.y = pos.getY() + 0.5D;
         this.z = pos.getZ() + 0.5D;
+    }
+
+    public void heartbeat() {
+        heartbeat(System.currentTimeMillis());
+    }
+
+    void heartbeat(long nowMs) {
+        this.lastHeartbeatMs = nowMs;
+    }
+
+    public boolean isManagedActive(boolean engineReportsActive) {
+        return isManagedActive(engineReportsActive, System.currentTimeMillis());
+    }
+
+    /**
+     * Checks whether this sound instance is still alive, including when wrapped by Sable's
+     * MovingSoundInstanceDelegate where SoundManager.isActive(this) returns false even though
+     * the wrapper is actively driving this.tick() every client tick.
+     */
+    boolean isManagedActive(boolean engineReportsActive, long nowMs) {
+        return ArcReactorClientHooks.isManagedSoundAlive(
+                isStopped(),
+                engineReportsActive,
+                nowMs,
+                createdAtMs,
+                lastHeartbeatMs,
+                lastEngineTickMs
+        );
     }
 
     @Override
@@ -38,7 +77,19 @@ public class ArcReactorSoundInstance extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        Level level = Minecraft.getInstance().level;
+        long now = System.currentTimeMillis();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.isPaused()) {
+            this.lastHeartbeatMs = now;
+            this.lastEngineTickMs = now;
+            return;
+        }
+        if ((now - lastHeartbeatMs) > ArcReactorClientHooks.SOUND_HEARTBEAT_TIMEOUT_MS) {
+            forceStop();
+            ArcReactorSoundManager.remove(pos, this);
+            return;
+        }
+        Level level = mc.level;
         if (level == null || !level.isLoaded(pos)) {
             forceStop();
             ArcReactorSoundManager.remove(pos, this);
@@ -50,7 +101,9 @@ public class ArcReactorSoundInstance extends AbstractTickableSoundInstance {
         if (!active) {
             forceStop();
             ArcReactorSoundManager.remove(pos, this);
+            return;
         }
+        this.lastEngineTickMs = now;
     }
 
     public void forceStop() {

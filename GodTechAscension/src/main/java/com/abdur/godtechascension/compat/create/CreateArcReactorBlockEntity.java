@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +37,7 @@ import java.util.List;
  * Redstone/Lever ON/OFF control, Blaze Cake fueling (600s/cake, max 64),
  * 30-second steam puffs, and a 16-block audible generator loop.
  */
-public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
+public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity implements Clearable {
 
     public static final int DEFAULT_SPEED = 256;
     public static final float TARGET_STRESS_CAPACITY = 1_474_560.0F;
@@ -48,6 +49,7 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
 
     private ScrollValueBehaviour generatedSpeed;
     private boolean active;
+    private boolean creativeFuel;
     private int fuelTicks;
     private int steamTimer;
 
@@ -73,20 +75,47 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         return active;
     }
 
+    public boolean hasCreativeFuel() {
+        return creativeFuel;
+    }
+
+    public boolean hasFuel() {
+        return creativeFuel || fuelTicks > 0;
+    }
+
     public boolean isRunning() {
-        return active && fuelTicks > 0;
+        return active && hasFuel();
     }
 
     public int getFuelTicks() {
-        return fuelTicks;
+        return creativeFuel ? MAX_FUEL_TICKS : fuelTicks;
     }
 
     public int getBlazeCakeCount() {
-        return fuelTicks / FUEL_PER_BLAZE_CAKE;
+        return creativeFuel ? MAX_BLAZE_CAKES : (fuelTicks / FUEL_PER_BLAZE_CAKE);
+    }
+
+    public boolean tryAddCreativeBlazeCake(ItemStack stack, boolean consume) {
+        if (!AscensionJetpackItem.isCreativeBlazeCake(stack) || creativeFuel) {
+            return false;
+        }
+        boolean wasRunning = isRunning();
+        if (consume) {
+            stack.shrink(1);
+        }
+        creativeFuel = true;
+        fuelTicks = MAX_FUEL_TICKS;
+        setChanged();
+        sendData();
+        syncLitState();
+        if (!wasRunning && isRunning()) {
+            updateGeneratedRotation();
+        }
+        return true;
     }
 
     public int tryAddBlazeCakes(ItemStack stack, boolean consume) {
-        if (!AscensionJetpackItem.isBlazeCake(stack) || fuelTicks >= MAX_FUEL_TICKS) {
+        if (creativeFuel || !AscensionJetpackItem.isBlazeCake(stack) || fuelTicks >= MAX_FUEL_TICKS) {
             return 0;
         }
         int neededTicks = MAX_FUEL_TICKS - fuelTicks;
@@ -113,7 +142,31 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         return toAdd;
     }
 
+    public boolean extractCreativeBlazeCake(Player player) {
+        if (!creativeFuel) {
+            return false;
+        }
+        Item creativeCake = AscensionJetpackItem.getCreativeBlazeCakeItem();
+        if (creativeCake == Items.AIR) {
+            return false;
+        }
+        boolean wasRunning = isRunning();
+        creativeFuel = false;
+        fuelTicks = 0;
+        player.getInventory().placeItemBackInInventory(new ItemStack(creativeCake, 1));
+        setChanged();
+        sendData();
+        syncLitState();
+        if (wasRunning && !isRunning()) {
+            updateGeneratedRotation();
+        }
+        return true;
+    }
+
     public int extractAllBlazeCakes(Player player) {
+        if (creativeFuel) {
+            return extractCreativeBlazeCake(player) ? 1 : 0;
+        }
         int cakes = fuelTicks / FUEL_PER_BLAZE_CAKE;
         if (cakes <= 0) {
             return 0;
@@ -135,6 +188,12 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     public ItemStack drainLeftoverBlazeCakes() {
+        if (creativeFuel) {
+            creativeFuel = false;
+            fuelTicks = 0;
+            Item creativeCake = AscensionJetpackItem.getCreativeBlazeCakeItem();
+            return creativeCake != Items.AIR ? new ItemStack(creativeCake, 1) : ItemStack.EMPTY;
+        }
         int cakes = fuelTicks / FUEL_PER_BLAZE_CAKE;
         if (cakes <= 0) {
             return ItemStack.EMPTY;
@@ -145,6 +204,28 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         }
         fuelTicks = 0;
         return new ItemStack(blazeCake, cakes);
+    }
+
+    /**
+     * Clears stored fuel silently when assembled into a physics object (Sable SubLevel Clearable hook)
+     * so the overworld removal step does not drop duplicate Blaze Cakes after NBT transfer.
+     */
+    @Override
+    public void clearContent() {
+        creativeFuel = false;
+        fuelTicks = 0;
+        active = false;
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        if (level != null && !level.isClientSide) {
+            updateRedstoneState();
+            if (isRunning() && (!hasSource() || Float.compare(getGeneratedSpeed(), getTheoreticalSpeed()) != 0)) {
+                updateGeneratedRotation();
+            }
+        }
     }
 
     public void updateRedstoneState() {
@@ -160,6 +241,9 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
             sendData();
         } else {
             syncLitState();
+            if (isRunning() && (!hasSource() || Float.compare(getGeneratedSpeed(), getTheoreticalSpeed()) != 0)) {
+                updateGeneratedRotation();
+            }
         }
     }
 
@@ -209,17 +293,21 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
         }
 
         if (isRunning()) {
-            fuelTicks--;
-            if (fuelTicks <= 0) {
-                fuelTicks = 0;
-                syncLitState();
-                updateGeneratedRotation();
-                setChanged();
-                sendData();
-                return;
-            }
-            if (level.getGameTime() % 20 == 0) {
-                setChanged();
+            if (!creativeFuel) {
+                fuelTicks--;
+                if (fuelTicks <= 0) {
+                    fuelTicks = 0;
+                    syncLitState();
+                    updateGeneratedRotation();
+                    setChanged();
+                    sendData();
+                    return;
+                }
+                if (level.getGameTime() % 20 == 0) {
+                    setChanged();
+                }
+            } else if (fuelTicks != MAX_FUEL_TICKS) {
+                fuelTicks = MAX_FUEL_TICKS;
             }
 
             if (level.getGameTime() % 10 == 0 && level instanceof ServerLevel serverLevel) {
@@ -273,13 +361,18 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        int cakes = getBlazeCakeCount();
-        int totalSecs = fuelTicks / 20;
-        int mins = totalSecs / 60;
-        int secs = totalSecs % 60;
-        tooltip.add(Component.literal(String.format("    Blaze Cake Fuel: %d / %d (%dm %02ds)",
-                        cakes, MAX_BLAZE_CAKES, mins, secs))
-                .withStyle(fuelTicks > 0 ? ChatFormatting.GOLD : ChatFormatting.RED));
+        if (creativeFuel) {
+            tooltip.add(Component.literal("    Blaze Cake Fuel: Creative (Infinite)")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        } else {
+            int cakes = getBlazeCakeCount();
+            int totalSecs = fuelTicks / 20;
+            int mins = totalSecs / 60;
+            int secs = totalSecs % 60;
+            tooltip.add(Component.literal(String.format("    Blaze Cake Fuel: %d / %d (%dm %02ds)",
+                            cakes, MAX_BLAZE_CAKES, mins, secs))
+                    .withStyle(fuelTicks > 0 ? ChatFormatting.GOLD : ChatFormatting.RED));
+        }
         return true;
     }
 
@@ -287,6 +380,7 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
     protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(compound, registries, clientPacket);
         compound.putBoolean("Active", active);
+        compound.putBoolean("CreativeFuel", creativeFuel);
         compound.putInt("FuelTicks", fuelTicks);
     }
 
@@ -294,7 +388,8 @@ public class CreateArcReactorBlockEntity extends GeneratingKineticBlockEntity {
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(compound, registries, clientPacket);
         active = compound.getBoolean("Active");
-        fuelTicks = compound.getInt("FuelTicks");
+        creativeFuel = compound.getBoolean("CreativeFuel");
+        fuelTicks = creativeFuel ? MAX_FUEL_TICKS : compound.getInt("FuelTicks");
     }
 
     private static final class SpeedSlotTransform extends ValueBoxTransform.Sided {
