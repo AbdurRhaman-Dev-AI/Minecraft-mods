@@ -604,6 +604,45 @@ public class GodTechServerTest {
                 com.abdur.godtechascension.block.QuantumWarpBeaconBlock.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().equals("useItemOn"));
         assertTrue(hasUseItemOn, "QuantumWarpBeaconBlock must override useItemOn to allow side-by-side block placement");
+
+        // 4. Verify Sable physics-object wall entity tag includes godtechascension:vertical_carpet
+        try (var sableTag = GodTechAscension.class.getClassLoader()
+                .getResourceAsStream("data/sable/tags/entity_type/wall_entities.json")) {
+            assertNotNull(sableTag, "Missing data/sable/tags/entity_type/wall_entities.json for Sable/Aeronautics physics");
+            String tagJson = new String(sableTag.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(tagJson.contains("\"godtechascension:vertical_carpet\""),
+                    "Sable wall_entities tag must include godtechascension:vertical_carpet so ships retain & rotate carpets");
+        } catch (java.io.IOException ex) {
+            fail("Failed reading Sable wall_entities tag", ex);
+        }
+
+        // 5. Verify SubLevel-rotated horizontal fallback placement and glue/Create-Wrench contract on VerticalCarpetEntity
+        BlockPos multiWallCorner = new BlockPos(44, 72, 44);
+        BlockPos cornerWallN = multiWallCorner.north();
+        BlockPos cornerWallW = multiWallCorner.west();
+        worldBlocks.put(cornerWallN, Blocks.BRICKS.defaultBlockState());
+        worldBlocks.put(cornerWallW, Blocks.BRICKS.defaultBlockState());
+        worldBlocks.put(multiWallCorner.below(), Blocks.BRICKS.defaultBlockState());
+        var rotatedTarget = com.abdur.godtechascension.item.VerticalCarpetItem.resolvePlacementTarget(
+                proxyReader,
+                null,
+                multiWallCorner.below(),
+                net.minecraft.core.Direction.UP,
+                net.minecraft.core.Direction.NORTH
+        );
+        assertNotNull(rotatedTarget);
+        assertEquals(multiWallCorner, rotatedTarget.placePos());
+        assertEquals(net.minecraft.core.Direction.SOUTH, rotatedTarget.facing());
+
+        assertFalse(com.abdur.godtechascension.entity.VerticalCarpetEntity.isCreateWrench(ItemStack.EMPTY));
+        assertFalse(com.abdur.godtechascension.entity.VerticalCarpetEntity.isCreateWrench(new ItemStack(Items.STICK)));
+        var carpetMethods = java.util.Arrays.stream(
+                com.abdur.godtechascension.entity.VerticalCarpetEntity.class.getDeclaredMethods())
+                .map(java.lang.reflect.Method::getName)
+                .collect(java.util.stream.Collectors.toSet());
+        assertTrue(carpetMethods.containsAll(List.of(
+                "interact", "removeWithWrench", "skipAttackInteraction", "isInvulnerableTo", "hurt", "isCreateWrench"
+        )), "VerticalCarpetEntity must implement glued durability & Create Wrench Shift+Right-Click removal");
     }
 
     @Test

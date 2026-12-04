@@ -39,7 +39,8 @@ public class VerticalCarpetItem extends BlockItem {
         Direction clickedFace = context.getClickedFace();
         ItemStack stack = context.getItemInHand();
 
-        PlacementTarget target = resolvePlacementTarget(level, player, clickedPos, clickedFace);
+        PlacementTarget target = resolvePlacementTarget(
+                level, player, clickedPos, clickedFace, context.getHorizontalDirection());
         if (target == null) {
             return InteractionResult.FAIL;
         }
@@ -70,6 +71,12 @@ public class VerticalCarpetItem extends BlockItem {
 
     public static PlacementTarget resolvePlacementTarget(
             LevelReader level, Player player, BlockPos clickedPos, Direction clickedFace) {
+        Direction lookDir = player != null ? player.getDirection() : Direction.NORTH;
+        return resolvePlacementTarget(level, player, clickedPos, clickedFace, lookDir);
+    }
+
+    public static PlacementTarget resolvePlacementTarget(
+            LevelReader level, Player player, BlockPos clickedPos, Direction clickedFace, Direction horizontalDirection) {
         if (clickedFace.getAxis().isHorizontal()) {
             BlockPos placePos = clickedPos.relative(clickedFace);
             if (!level.getBlockState(clickedPos).isAir()) {
@@ -77,9 +84,13 @@ public class VerticalCarpetItem extends BlockItem {
             }
         }
 
-        // If player clicked top/bottom face of an adjacent block, try snapping to a nearby wall face
+        // If player clicked top/bottom face of an adjacent block, try snapping to a nearby wall face.
+        // Uses context.getHorizontalDirection() so Sable/Aeronautics SubLevel orientation is respected.
         BlockPos basePos = clickedPos.relative(clickedFace);
-        Direction preferred = player != null ? player.getDirection().getOpposite() : Direction.NORTH;
+        Direction safeHoriz = horizontalDirection != null && horizontalDirection.getAxis().isHorizontal()
+                ? horizontalDirection
+                : Direction.NORTH;
+        Direction preferred = safeHoriz.getOpposite();
         Direction[] order = new Direction[]{
                 preferred,
                 preferred.getClockWise(),

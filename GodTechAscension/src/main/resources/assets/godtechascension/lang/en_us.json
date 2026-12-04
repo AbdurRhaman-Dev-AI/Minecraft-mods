@@ -45,7 +45,8 @@
   "tooltip.godtechascension.ascension_jetpack": "Unbreakable & Lava-Proof. Protection V, 4 Armor Bars, fueled by Blaze Cakes (1 min each, max 64).",
   "tooltip.godtechascension.ascension_leggings": "Unbreakable & Lava-Proof. Grants Speed II.",
   "tooltip.godtechascension.ascension_boots": "Unbreakable & Lava-Proof. Grants Fall-Damage Immunity.",
-  "tooltip.godtechascension.vertical_carpet": "Zero block space: covers any wall and lets you place other blocks in front of it.",
+  "tooltip.godtechascension.vertical_carpet": "Zero block space: sticks onto any vertical surface like glue (even physics ships). Shift + Right-Click with a Create Wrench to remove.",
+  "message.godtechascension.vertical_carpet_glued": "Glued to surface! Shift + Right-Click with a Create Wrench to remove.",
   "entity.godtechascension.vertical_carpet": "Vertical Carpet",
 
   "block.godtechascension.white_vertical_carpet": "White Vertical Carpet",

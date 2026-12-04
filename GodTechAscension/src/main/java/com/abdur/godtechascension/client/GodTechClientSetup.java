@@ -126,7 +126,11 @@ public final class GodTechClientSetup {
                 return;
             }
             InteractionHand hand = e.getHand();
-            if (mc.player.getItemInHand(hand).isEmpty()) {
+            var held = mc.player.getItemInHand(hand);
+            if (mc.player.isShiftKeyDown() && VerticalCarpetEntity.isCreateWrench(held)) {
+                return;
+            }
+            if (held.isEmpty()) {
                 return;
             }
             double reach = mc.player.blockInteractionRange();

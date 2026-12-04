@@ -2,23 +2,35 @@ package com.abdur.godtechascension.entity;
 
 import com.abdur.godtechascension.registry.ModEntities;
 import com.abdur.godtechascension.registry.ModItems;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerEntity;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -28,15 +40,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Zero-block-space wall carpet entity.
- * Hangs flush against any vertical block face without occupying the block space in front of it,
- * allowing any other block (torches, chests, pipes, shafts, redstone, glass, slabs, etc.)
- * to be placed inside the same block coordinate alongside the carpet.
+ * Zero-block-space glued wall carpet entity.
+ * Sticks flush onto any vertical block surface (including Sable / Create Aeronautics physics objects)
+ * without occupying the block space in front of it, allowing any other block to coexist in the
+ * same block coordinate. Removed via Shift + Right-Click with a Create Wrench.
  */
 public class VerticalCarpetEntity extends HangingEntity {
 
     private static final EntityDataAccessor<Integer> DATA_COLOR =
             SynchedEntityData.defineId(VerticalCarpetEntity.class, EntityDataSerializers.INT);
+
+    private static final TagKey<Item> TAG_WRENCHES =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"));
+    private static final ResourceLocation CREATE_WRENCH_ID =
+            ResourceLocation.fromNamespaceAndPath("create", "wrench");
+    private static final ResourceLocation CREATE_WRENCH_REMOVE_SOUND =
+            ResourceLocation.fromNamespaceAndPath("create", "wrench_remove");
 
     private int supportCheckTicks;
 
@@ -103,6 +122,9 @@ public class VerticalCarpetEntity extends HangingEntity {
     @Override
     public boolean survives() {
         BlockPos supportPos = this.pos.relative(this.direction.getOpposite());
+        if (!this.level().isLoaded(supportPos)) {
+            return true;
+        }
         if (this.level().getBlockState(supportPos).isAir()) {
             return false;
         }
@@ -111,6 +133,84 @@ public class VerticalCarpetEntity extends HangingEntity {
                 this.getBoundingBox().deflate(0.01D),
                 other -> other instanceof VerticalCarpetEntity vc && vc.getDirection() == this.direction
         ).isEmpty();
+    }
+
+    public static boolean isCreateWrench(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (CREATE_WRENCH_ID.equals(id)
+                || ("create".equals(id.getNamespace()) && id.getPath().contains("wrench"))) {
+            return true;
+        }
+        return stack.is(TAG_WRENCHES);
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && isCreateWrench(held)) {
+            if (!this.level().isClientSide) {
+                removeWithWrench(player);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return InteractionResult.PASS;
+    }
+
+    /**
+     * Un-glues the carpet when Shift + Right-Clicked with a Create Wrench, returning the item
+     * to Survival players directly (matching Create IWrenchable behavior).
+     */
+    public void removeWithWrench(@Nullable Player player) {
+        if (this.isRemoved()) {
+            return;
+        }
+        this.playSound(SoundEvents.WOOL_BREAK, 1.0F, 1.0F);
+        SoundEvent wrenchSound = BuiltInRegistries.SOUND_EVENT.get(CREATE_WRENCH_REMOVE_SOUND);
+        if (wrenchSound != null) {
+            this.playSound(wrenchSound, 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
+        }
+        this.discard();
+        if (player == null) {
+            dropItem(null);
+            return;
+        }
+        if (!player.isCreative()) {
+            ItemStack refund = new ItemStack(ModItems.VERTICAL_CARPETS.get(getColor()).get());
+            player.getInventory().placeItemBackInInventory(refund);
+        }
+    }
+
+    @Override
+    public boolean skipAttackInteraction(Entity attacker) {
+        if (attacker instanceof Player player && !this.level().isClientSide) {
+            player.displayClientMessage(
+                    Component.translatable("message.godtechascension.vertical_carpet_glued")
+                            .withStyle(ChatFormatting.YELLOW),
+                    true
+            );
+        }
+        return true;
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(0.1D);
     }
 
     @Override
