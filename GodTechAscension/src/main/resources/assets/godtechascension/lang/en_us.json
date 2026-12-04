@@ -68,7 +68,7 @@
   "block.godtechascension.black_vertical_carpet": "Black Vertical Carpet",
 
   "jei.godtechascension.info.titanium_ore": "Generates underground between Y = -64 and Y = 32. Mine with an Iron Pickaxe or better to obtain Raw Titanium (affected by Fortune).",
-  "jei.godtechascension.info.titanium_casing": "Industrial casing block crafted from Titanium Sheets, Iron Ingots, and Redstone. Used to craft the Arc Reactor, Alloy Synthesizer, and Warp Beacon.",
+  "jei.godtechascension.info.titanium_casing": "Ultralight aerospace casing block crafted from Titanium Sheets, Iron Ingots, and Redstone. Stronger and more blast-durable than Netherite (65 hardness / 2400 blast resistance), featherweight like Wool (0.25 kpg), and rated to 450m submarine depth.",
   "subtitles.godtechascension.arc_reactor_loop": "Arc Reactor generator hums",
   "subtitles.godtechascension.jetpack_thrust": "Ascension Jetpack roars",
   "jei.godtechascension.info.arc_reactor": "Pure Create rotational SU generator (1,474,560 su at 256 RPM = 5x Max Steam Engine). Fuel with Blaze Cakes (600s each, max 64; empty-hand right-click to retrieve), flip a Lever ON to run (16-block sound + 30s steam puffs), Shift+Right-Click with a Create Wrench to pick up.",

@@ -752,4 +752,37 @@ public class GodTechServerTest {
         assertEquals(116 - 36, crowdedEffects[0]);
         assertEquals(62, crowdedEffects[1]);
     }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void testTitaniumCasingStrengthWeightAndDepth() throws Exception {
+        var casing = ModBlocks.TITANIUM_CASING.get();
+        var casingState = casing.defaultBlockState();
+        var netherite = net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK;
+        var netheriteState = netherite.defaultBlockState();
+
+        float casingHardness = casingState.getDestroySpeed(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        float netheriteHardness = netheriteState.getDestroySpeed(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        assertTrue(casingHardness > netheriteHardness,
+                "Titanium Casing hardness (" + casingHardness + ") must exceed Netherite Block (" + netheriteHardness + ")");
+
+        float casingBlast = casing.getExplosionResistance();
+        float netheriteBlast = netherite.getExplosionResistance();
+        assertTrue(casingBlast > netheriteBlast,
+                "Titanium Casing blast resistance (" + casingBlast + ") must exceed Netherite Block (" + netheriteBlast + ")");
+
+        assertEquals(450, com.abdur.godtechascension.compat.SubmarineCompat.TITANIUM_CASING_DEPTH);
+
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        try (var tagStream = cl.getResourceAsStream("data/sable/tags/block/super_light.json")) {
+            assertNotNull(tagStream, "Missing data/sable/tags/block/super_light.json");
+            String tagJson = new String(tagStream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(tagJson.contains("godtechascension:titanium_casing"));
+        }
+        try (var propStream = cl.getResourceAsStream("data/godtechascension/physics_block_properties/titanium_casing.json")) {
+            assertNotNull(propStream, "Missing data/godtechascension/physics_block_properties/titanium_casing.json");
+            String propJson = new String(propStream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(propJson.contains("\"sable:mass\": 0.25"));
+        }
+    }
 }

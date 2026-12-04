@@ -61,7 +61,7 @@ public final class ModBlocks {
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
-                            .strength(4.0F, 6.0F)
+                            .strength(65.0F, 2400.0F)
                             .sound(SoundType.METAL)
             )
     );

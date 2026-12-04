@@ -1,5 +1,6 @@
 package com.abdur.godtechascension;
 
+import com.abdur.godtechascension.compat.SubmarineCompat;
 import com.abdur.godtechascension.registry.ModArmorMaterials;
 import com.abdur.godtechascension.registry.ModBiomeModifiers;
 import com.abdur.godtechascension.registry.ModBlockEntities;
@@ -35,5 +36,6 @@ public class GodTechAscension {
         ModSounds.SOUNDS.register(modEventBus);
         ModBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        SubmarineCompat.register(modEventBus);
     }
 }

@@ -1,0 +1,7 @@
+{
+  "priority": 1002,
+  "selector": "godtechascension:titanium_casing",
+  "properties": {
+    "sable:mass": 0.25
+  }
+}
