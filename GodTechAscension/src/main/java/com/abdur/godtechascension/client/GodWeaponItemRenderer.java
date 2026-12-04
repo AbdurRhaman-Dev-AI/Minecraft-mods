@@ -7,12 +7,15 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3f;
@@ -35,6 +38,10 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             GodTechAscension.MODID, "textures/item/plasma_railgun_3d_emissive.png");
     private static final ResourceLocation CREEPER_POWER_TEX =
             ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
+    private static final ResourceLocation ASCENSION_ARMOR_TEX = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/models/armor/ascension_layer_1.png");
+    private static final ResourceLocation ASCENSION_ARMOR_EMISSIVE = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/models/armor/ascension_layer_1_emissive.png");
 
     private static final String SWORD_MESH = "models/item/god_sword_mesh.bin";
     private static final String PICKAXE_MESH = "models/item/god_pickaxe_mesh.bin";
@@ -44,6 +51,7 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     private final Vector3f scratchPos = new Vector3f();
     private final Vector3f scratchNorm = new Vector3f();
+    private AscensionArmorModel firstPersonChestArmor;
 
     private GodWeaponItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -96,6 +104,15 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
                 || displayContext == ItemDisplayContext.FIXED) {
             // Center the full weapon mesh cleanly inside inventory/frame/ground bounds
             poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
+        } else if (displayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                || displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
+            renderFirstPersonHand(
+                    displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+                    isPistol,
+                    poseStack,
+                    bufferSource,
+                    packedLight
+            );
         }
 
         // Base 3D textured pass (NoCull so single-sided ice/blade fins look crisp from all angles)
@@ -123,6 +140,70 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(PISTOL_EMISSIVE, false));
             drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, false);
             poseStack.popPose();
+        }
+
+        poseStack.popPose();
+    }
+
+    /**
+     * Renders the player's actual first-person hand & forearm (plus worn Ascension Chestplate
+     * gauntlet & glowing conduits if equipped) gripping the handle of the weapon/pistol so it
+     * never floats detached in first-person view.
+     */
+    private void renderFirstPersonHand(
+            boolean leftHand,
+            boolean isPistol,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight
+    ) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.player instanceof AbstractClientPlayer clientPlayer) || clientPlayer.isInvisible()) {
+            return;
+        }
+        var renderer = mc.getEntityRenderDispatcher().getRenderer(clientPlayer);
+        if (!(renderer instanceof PlayerRenderer playerRenderer)) {
+            return;
+        }
+
+        float sideSign = leftHand ? -1.0F : 1.0F;
+        poseStack.pushPose();
+        if (isPistol) {
+            // Palm closes around the pistol grip below the slide/conduits; forearm trails back toward shoulder
+            poseStack.translate(0.0F, -0.06F, 0.05F);
+            poseStack.mulPose(Axis.YP.rotationDegrees(leftHand ? -168.0F : 168.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(76.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(sideSign * -8.0F));
+        } else {
+            // Sword & Pickaxe grip: closed fist centered on handle (0,0,0), arm angled naturally back-right/left
+            poseStack.translate(0.0F, 0.0F, 0.04F);
+            poseStack.mulPose(Axis.YP.rotationDegrees(leftHand ? -162.0F : 162.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(66.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(sideSign * -14.0F));
+        }
+        // Cancel PlayerModel arm pivot (±5/16, +2/16, 0) + fist local center (∓1/16, +8.5/16, 0) -> fist lands at (0,0,0)
+        poseStack.translate(sideSign * (6.0F / 16.0F), -10.5F / 16.0F, 0.0F);
+
+        if (leftHand) {
+            playerRenderer.renderLeftHand(poseStack, bufferSource, packedLight, clientPlayer);
+        } else {
+            playerRenderer.renderRightHand(poseStack, bufferSource, packedLight, clientPlayer);
+        }
+
+        // If wearing the Ascension Chestplate, also render its carved 3D armored gauntlet & cyan emissives on the forearm
+        if (clientPlayer.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ASCENSION_CHESTPLATE.get())) {
+            if (firstPersonChestArmor == null) {
+                firstPersonChestArmor = new AscensionArmorModel(
+                        mc.getEntityModels().bakeLayer(AscensionArmorModel.OUTER_LAYER)
+                );
+            }
+            firstPersonChestArmor.setSculptScale(AscensionArmorModel.SCULPT_SCALE);
+            var armPart = leftHand ? firstPersonChestArmor.leftArm : firstPersonChestArmor.rightArm;
+            armPart.resetPose();
+            VertexConsumer armorConsumer = bufferSource.getBuffer(RenderType.armorCutoutNoCull(ASCENSION_ARMOR_TEX));
+            armPart.render(poseStack, armorConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+            VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(ASCENSION_ARMOR_EMISSIVE, false));
+            armPart.render(poseStack, emConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
 
         poseStack.popPose();

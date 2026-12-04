@@ -326,6 +326,14 @@ public final class GodTechClientSetup {
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 return GodWeaponItemRenderer.getInstance();
             }
+
+            @Override
+            public HumanoidModel.ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
+                if (itemStack.is(ModItems.PLASMA_RAILGUN.get())) {
+                    return HumanoidModel.ArmPose.BOW_AND_ARROW;
+                }
+                return HumanoidModel.ArmPose.ITEM;
+            }
         };
         event.registerItem(
                 weapon3dExt,
