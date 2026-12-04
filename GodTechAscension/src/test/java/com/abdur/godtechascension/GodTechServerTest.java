@@ -107,6 +107,22 @@ public class GodTechServerTest {
             assertTrue(gear.has(DataComponents.FIRE_RESISTANT), gear.getHoverName().getString() + " must be fire resistant");
         }
 
+        // Armor pieces and endgame tools must never stack past 1 (1 armor = 1 slot)
+        for (ItemStack singleSlot : List.of(
+                new ItemStack(ModItems.ASCENSION_HELMET.get()),
+                new ItemStack(ModItems.ASCENSION_CHESTPLATE.get()),
+                new ItemStack(ModItems.ASCENSION_LEGGINGS.get()),
+                new ItemStack(ModItems.ASCENSION_BOOTS.get()),
+                new ItemStack(ModItems.ASCENSION_JETPACK.get()),
+                new ItemStack(ModItems.GOD_PICKAXE.get()),
+                new ItemStack(ModItems.GOD_SWORD.get()),
+                new ItemStack(ModItems.PLASMA_RAILGUN.get())
+        )) {
+            assertEquals(1, singleSlot.getMaxStackSize(),
+                    singleSlot.getHoverName().getString() + " must be unstackable (maxStackSize == 1)");
+        }
+        assertFalse(com.abdur.godtechascension.item.AscensionArmorItem.isWearingFullSet(null));
+
         // Verify carved 3D armor textures, emissive overlays, and upgraded icons exist in packaged assets
         ClassLoader cl = GodTechAscension.class.getClassLoader();
         for (String texPath : List.of(

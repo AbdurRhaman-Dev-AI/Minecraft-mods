@@ -5,6 +5,7 @@ import com.abdur.godtechascension.block.ArcReactorBlockEntity;
 import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.compat.create.CreateClientCompat;
 import com.abdur.godtechascension.entity.VerticalCarpetEntity;
+import com.abdur.godtechascension.item.AscensionArmorItem;
 import com.abdur.godtechascension.network.GodTechNetwork;
 import com.abdur.godtechascension.oil.OilScannerHelper;
 import com.abdur.godtechascension.registry.ModBlockEntities;
@@ -21,7 +22,9 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
+import org.joml.Vector3f;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -72,6 +75,9 @@ public final class GodTechClientSetup {
             "key.categories.godtechascension"
     );
 
+    private static final DustParticleOptions SUIT_BLUE_GLOW_PARTICLE =
+            new DustParticleOptions(new Vector3f(0.08F, 0.78F, 1.0F), 0.55F);
+
     private GodTechClientSetup() {
     }
 
@@ -84,8 +90,21 @@ public final class GodTechClientSetup {
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             OilGuidanceState.tickClient();
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.level != null && !mc.isPaused()
+                    && (mc.player.tickCount % 3 == 0)
+                    && AscensionArmorItem.isWearingFullSet(mc.player)) {
+                int localLight = mc.level.getMaxLocalRawBrightness(mc.player.blockPosition().above());
+                if (localLight <= 11) {
+                    var rng = mc.level.getRandom();
+                    double px = mc.player.getX() + (rng.nextDouble() - 0.5D) * 0.85D;
+                    double py = mc.player.getY() + 0.25D + rng.nextDouble() * 1.45D;
+                    double pz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 0.85D;
+                    mc.level.addParticle(SUIT_BLUE_GLOW_PARTICLE, px, py, pz, 0.0D, 0.015D, 0.0D);
+                }
+            }
             while (KEY_OPEN_JETPACK_STORAGE.consumeClick()) {
-                if (Minecraft.getInstance().player != null && Minecraft.getInstance().screen == null) {
+                if (mc.player != null && mc.screen == null) {
                     PacketDistributor.sendToServer(new GodTechNetwork.OpenJetpackStoragePayload());
                 }
             }

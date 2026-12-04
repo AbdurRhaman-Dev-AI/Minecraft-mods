@@ -3,12 +3,21 @@ package com.abdur.godtechascension.event;
 import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.block.MkvReactorFallbackBlockEntity;
 import com.abdur.godtechascension.compat.create.CreateCompat;
+import com.abdur.godtechascension.item.AscensionArmorItem;
 import com.abdur.godtechascension.network.GodTechNetwork;
 import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -16,13 +25,28 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
- * Registers block capabilities, Create integration, and Exosuit/Jetpack fall immunity.
+ * Registers block capabilities, Create integration, Exosuit/Jetpack fall immunity,
+ * and leak-free dynamic illumination for the full glowing Ascension Armor Set.
  */
 @EventBusSubscriber(modid = GodTechAscension.MODID)
 public final class GodTechEvents {
+
+    private static final int SUIT_LIGHT_LEVEL = 10;
+
+    private record TrackedLight(ResourceKey<Level> dimension, BlockPos pos) {
+    }
+
+    private static final Map<UUID, TrackedLight> SUIT_LIGHTS = new ConcurrentHashMap<>();
 
     private GodTechEvents() {
     }
@@ -35,6 +59,113 @@ public final class GodTechEvents {
             if (boots.is(ModItems.ASCENSION_BOOTS.get()) || chest.is(ModItems.ASCENSION_JETPACK.get())) {
                 event.setCanceled(true);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTickPost(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (!(player.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        MinecraftServer server = serverLevel.getServer();
+        UUID uuid = player.getUUID();
+
+        if (!player.isAlive() || player.isSpectator() || !AscensionArmorItem.isWearingFullSet(player)) {
+            clearTrackedLight(server, uuid);
+            return;
+        }
+
+        BlockPos desired = resolveAirLightPos(serverLevel, player.blockPosition());
+        TrackedLight current = SUIT_LIGHTS.get(uuid);
+        if (desired == null) {
+            clearTrackedLight(server, uuid);
+            return;
+        }
+
+        if (current != null && current.dimension().equals(serverLevel.dimension()) && current.pos().equals(desired)) {
+            if (!serverLevel.getBlockState(desired).is(Blocks.LIGHT)) {
+                placeLight(serverLevel, desired);
+            }
+            return;
+        }
+
+        clearTrackedLight(server, uuid);
+        if (placeLight(serverLevel, desired)) {
+            SUIT_LIGHTS.put(uuid, new TrackedLight(serverLevel.dimension(), desired));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Player player = event.getEntity();
+        if (player.level() instanceof ServerLevel sl) {
+            clearTrackedLight(sl.getServer(), player.getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangeDim(PlayerEvent.PlayerChangedDimensionEvent event) {
+        Player player = event.getEntity();
+        if (player.level() instanceof ServerLevel sl) {
+            clearTrackedLight(sl.getServer(), player.getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        MinecraftServer server = event.getServer();
+        for (UUID id : ListCopyOfKeys()) {
+            clearTrackedLight(server, id);
+        }
+        SUIT_LIGHTS.clear();
+    }
+
+    private static java.util.List<UUID> ListCopyOfKeys() {
+        return java.util.List.copyOf(SUIT_LIGHTS.keySet());
+    }
+
+    private static BlockPos resolveAirLightPos(ServerLevel level, BlockPos feetPos) {
+        BlockPos headPos = feetPos.above();
+        if (isPlaceableLightSpot(level, headPos)) {
+            return headPos;
+        }
+        if (isPlaceableLightSpot(level, feetPos)) {
+            return feetPos;
+        }
+        return null;
+    }
+
+    private static boolean isPlaceableLightSpot(ServerLevel level, BlockPos pos) {
+        return !level.isOutsideBuildHeight(pos)
+                && level.isLoaded(pos)
+                && (level.getBlockState(pos).isAir() || level.getBlockState(pos).is(Blocks.LIGHT));
+    }
+
+    private static boolean placeLight(ServerLevel level, BlockPos pos) {
+        if (!isPlaceableLightSpot(level, pos)) {
+            return false;
+        }
+        return level.setBlock(
+                pos,
+                Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, SUIT_LIGHT_LEVEL),
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
+        );
+    }
+
+    private static void clearTrackedLight(MinecraftServer server, UUID uuid) {
+        TrackedLight tracked = SUIT_LIGHTS.remove(uuid);
+        if (tracked == null || server == null) {
+            return;
+        }
+        ServerLevel oldLevel = server.getLevel(tracked.dimension());
+        if (oldLevel != null && oldLevel.isLoaded(tracked.pos())
+                && oldLevel.getBlockState(tracked.pos()).is(Blocks.LIGHT)) {
+            oldLevel.setBlock(
+                    tracked.pos(),
+                    Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
+            );
         }
     }
 

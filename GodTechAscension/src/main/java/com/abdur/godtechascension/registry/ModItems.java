@@ -104,6 +104,7 @@ public final class ModItems {
             () -> new GodPickaxeItem(
                     GOD_TIER,
                     new Item.Properties()
+                            .stacksTo(1)
                             .rarity(Rarity.EPIC)
                             .fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
@@ -116,6 +117,7 @@ public final class ModItems {
             () -> new GodSwordItem(
                     GOD_TIER,
                     new Item.Properties()
+                            .stacksTo(1)
                             .rarity(Rarity.EPIC)
                             .fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
@@ -144,13 +146,13 @@ public final class ModItems {
             )
     );
 
-    // Ascension Exosuit Armor + Jetpack (Unbreakable & Fire/Lava-Proof)
+    // Ascension Exosuit Armor + Jetpack (Unbreakable & Fire/Lava-Proof, strictly 1 per slot)
     public static final DeferredItem<ArmorItem> ASCENSION_HELMET = ITEMS.register(
             "ascension_helmet",
             () -> new AscensionArmorItem(
                     ModArmorMaterials.ASCENSION,
                     ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
             )
     );
@@ -160,7 +162,7 @@ public final class ModItems {
             () -> new AscensionArmorItem(
                     ModArmorMaterials.ASCENSION,
                     ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
             )
     );
@@ -170,7 +172,7 @@ public final class ModItems {
             () -> new AscensionArmorItem(
                     ModArmorMaterials.ASCENSION,
                     ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
             )
     );
@@ -180,7 +182,7 @@ public final class ModItems {
             () -> new AscensionArmorItem(
                     ModArmorMaterials.ASCENSION,
                     ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
             )
     );
@@ -189,7 +191,7 @@ public final class ModItems {
             "ascension_jetpack",
             () -> new AscensionJetpackItem(
                     ModArmorMaterials.ASCENSION_JETPACK,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
             )
     );

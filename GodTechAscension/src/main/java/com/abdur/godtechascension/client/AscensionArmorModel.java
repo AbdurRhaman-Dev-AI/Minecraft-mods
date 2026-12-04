@@ -18,7 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
  * 3D CNC-carved obsidian-steel & brushed-silver armor model for the Ascension Exosuit.
  * Uses 2x-density child sculpt parts (0.5F scale) under standard HumanoidModel bones so every
  * beveled ridge, recessed cyan visor cavity, stepped pauldron, knee core, and armored boot cuff
- * stays aligned pixel-perfect with the 256x256 (Layer 1) and 128x128 (Layer 2) textures.
+ * stays aligned pixel-perfect with the 256x256 (Layer 1) and 128x128 (Layer 2) textures
+ * without any coplanar waist/boot z-fighting.
  */
 public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
 
@@ -32,24 +33,28 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
             "inner"
     );
 
-    private static final float SCULPT_SCALE = 0.5F;
+    public static final float SCULPT_SCALE = 0.5F;
 
     public AscensionArmorModel(ModelPart root) {
         super(root);
-        applyHalfScale(this.head);
-        applyHalfScale(this.body);
-        applyHalfScale(this.rightArm);
-        applyHalfScale(this.leftArm);
-        applyHalfScale(this.rightLeg);
-        applyHalfScale(this.leftLeg);
+        setSculptScale(SCULPT_SCALE);
     }
 
-    private static void applyHalfScale(ModelPart limb) {
+    public void setSculptScale(float scale) {
+        applyScale(this.head, scale);
+        applyScale(this.body, scale);
+        applyScale(this.rightArm, scale);
+        applyScale(this.leftArm, scale);
+        applyScale(this.rightLeg, scale);
+        applyScale(this.leftLeg, scale);
+    }
+
+    private static void applyScale(ModelPart limb, float scale) {
         if (limb.hasChild("sculpt")) {
             ModelPart sculpt = limb.getChild("sculpt");
-            sculpt.xScale = SCULPT_SCALE;
-            sculpt.yScale = SCULPT_SCALE;
-            sculpt.zScale = SCULPT_SCALE;
+            sculpt.xScale = scale;
+            sculpt.yScale = scale;
+            sculpt.zScale = scale;
         }
     }
 
@@ -113,16 +118,16 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
                 PartPose.ZERO
         );
 
-        // BODY -> Chestplate (Layer 1: 256x256)
+        // BODY -> Chestplate (Layer 1: 256x256, ends cleanly at y=17 to avoid waist z-fighting)
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
         body.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(94, 37).addBox(-9F, 0F, -5F, 18, 24, 10, CubeDeformation.NONE)
+                        .texOffs(94, 37).addBox(-9F, 0F, -5F, 18, 17, 10, CubeDeformation.NONE)
                         .texOffs(151, 37).addBox(-8F, -1F, -6F, 4, 10, 12, CubeDeformation.NONE)
                         .texOffs(184, 37).addBox(4F, -1F, -6F, 4, 10, 12, CubeDeformation.NONE)
                         .texOffs(217, 37).addBox(-4F, 4F, -6F, 8, 8, 2, CubeDeformation.NONE)
-                        .texOffs(0, 72).addBox(-6F, 13F, -6F, 12, 5, 2, CubeDeformation.NONE)
-                        .texOffs(29, 72).addBox(-5F, 3F, 4F, 10, 14, 2, CubeDeformation.NONE),
+                        .texOffs(0, 65).addBox(-6F, 13F, -6F, 12, 5, 2, CubeDeformation.NONE)
+                        .texOffs(29, 65).addBox(-5F, 3F, 4F, 10, 14, 2, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -130,10 +135,10 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
         PartDefinition rightArm = root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, 2.0F, 0.0F));
         rightArm.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(54, 72).addBox(-7F, -4F, -5F, 10, 24, 10, CubeDeformation.NONE)
-                        .texOffs(95, 72).addBox(-9F, -5F, -6F, 12, 8, 12, CubeDeformation.NONE)
-                        .texOffs(144, 72).addBox(-10F, -4F, -5F, 2, 5, 10, CubeDeformation.NONE)
-                        .texOffs(169, 72).addBox(-8F, 12F, -6F, 11, 8, 12, CubeDeformation.NONE),
+                        .texOffs(54, 65).addBox(-7F, -4F, -5F, 10, 24, 10, CubeDeformation.NONE)
+                        .texOffs(95, 65).addBox(-9F, -5F, -6F, 12, 8, 12, CubeDeformation.NONE)
+                        .texOffs(144, 65).addBox(-10F, -4F, -5F, 2, 5, 10, CubeDeformation.NONE)
+                        .texOffs(169, 65).addBox(-8F, 12F, -6F, 11, 8, 12, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -141,10 +146,10 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
         PartDefinition leftArm = root.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(5.0F, 2.0F, 0.0F));
         leftArm.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(216, 72).addBox(-3F, -4F, -5F, 10, 24, 10, CubeDeformation.NONE)
-                        .texOffs(0, 107).addBox(-3F, -5F, -6F, 12, 8, 12, CubeDeformation.NONE)
-                        .texOffs(49, 107).addBox(8F, -4F, -5F, 2, 5, 10, CubeDeformation.NONE)
-                        .texOffs(74, 107).addBox(-3F, 12F, -6F, 11, 8, 12, CubeDeformation.NONE),
+                        .texOffs(216, 65).addBox(-3F, -4F, -5F, 10, 24, 10, CubeDeformation.NONE)
+                        .texOffs(0, 100).addBox(-3F, -5F, -6F, 12, 8, 12, CubeDeformation.NONE)
+                        .texOffs(49, 100).addBox(8F, -4F, -5F, 2, 5, 10, CubeDeformation.NONE)
+                        .texOffs(74, 100).addBox(-3F, 12F, -6F, 11, 8, 12, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -152,11 +157,11 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
         PartDefinition rightLeg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-1.9F, 12.0F, 0.0F));
         rightLeg.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(121, 107).addBox(-5F, 15F, -5F, 10, 10, 10, CubeDeformation.NONE)
-                        .texOffs(162, 107).addBox(-6F, 15F, -6F, 12, 3, 12, CubeDeformation.NONE)
-                        .texOffs(211, 107).addBox(-2F, 17F, -6F, 4, 4, 2, CubeDeformation.NONE)
-                        .texOffs(224, 107).addBox(-6F, 19F, -4F, 2, 5, 8, CubeDeformation.NONE)
-                        .texOffs(0, 128).addBox(-5F, 20F, -7F, 10, 5, 3, CubeDeformation.NONE),
+                        .texOffs(121, 100).addBox(-5F, 15F, -5F, 10, 10, 10, new CubeDeformation(0.2F))
+                        .texOffs(162, 100).addBox(-6F, 15F, -6F, 12, 3, 12, CubeDeformation.NONE)
+                        .texOffs(211, 100).addBox(-2F, 17F, -6F, 4, 4, 2, CubeDeformation.NONE)
+                        .texOffs(224, 100).addBox(-6F, 19F, -4F, 2, 5, 8, CubeDeformation.NONE)
+                        .texOffs(0, 121).addBox(-5F, 20F, -7F, 10, 5, 3, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -164,11 +169,11 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
         PartDefinition leftLeg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.9F, 12.0F, 0.0F));
         leftLeg.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(27, 128).addBox(-5F, 15F, -5F, 10, 10, 10, CubeDeformation.NONE)
-                        .texOffs(68, 128).addBox(-6F, 15F, -6F, 12, 3, 12, CubeDeformation.NONE)
-                        .texOffs(117, 128).addBox(-2F, 17F, -6F, 4, 4, 2, CubeDeformation.NONE)
-                        .texOffs(130, 128).addBox(4F, 19F, -4F, 2, 5, 8, CubeDeformation.NONE)
-                        .texOffs(151, 128).addBox(-5F, 20F, -7F, 10, 5, 3, CubeDeformation.NONE),
+                        .texOffs(27, 121).addBox(-5F, 15F, -5F, 10, 10, 10, new CubeDeformation(0.2F))
+                        .texOffs(68, 121).addBox(-6F, 15F, -6F, 12, 3, 12, CubeDeformation.NONE)
+                        .texOffs(117, 121).addBox(-2F, 17F, -6F, 4, 4, 2, CubeDeformation.NONE)
+                        .texOffs(130, 121).addBox(4F, 19F, -4F, 2, 5, 8, CubeDeformation.NONE)
+                        .texOffs(151, 121).addBox(-5F, 20F, -7F, 10, 5, 3, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -183,22 +188,22 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
         root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, 2.0F, 0.0F));
         root.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(5.0F, 2.0F, 0.0F));
 
-        // BODY -> Waist Belt & Core Buckle (Layer 2: 128x128)
+        // BODY -> Waist Belt & Core Buckle (Layer 2: 128x128, slight 0.2F wrap around cuirass rim)
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
         body.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-9F, 17F, -5F, 18, 7, 10, CubeDeformation.NONE)
+                        .texOffs(0, 0).addBox(-9F, 17F, -5F, 18, 7, 10, new CubeDeformation(0.2F))
                         .texOffs(57, 0).addBox(-3F, 18F, -6F, 6, 6, 2, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
-        // RIGHT LEG -> Right Thigh & Knee Core
+        // RIGHT LEG -> Right Thigh & Knee Core (ends cleanly at y=16 right above boots)
         PartDefinition rightLeg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-1.9F, 12.0F, 0.0F));
         rightLeg.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(74, 0).addBox(-5F, 0F, -5F, 10, 21, 10, CubeDeformation.NONE)
-                        .texOffs(0, 32).addBox(-6F, 2F, -6F, 4, 9, 11, CubeDeformation.NONE)
-                        .texOffs(31, 32).addBox(-3F, 8F, -6F, 6, 6, 2, CubeDeformation.NONE),
+                        .texOffs(74, 0).addBox(-5F, 0F, -5F, 10, 16, 10, CubeDeformation.NONE)
+                        .texOffs(0, 27).addBox(-6F, 2F, -6F, 4, 9, 11, CubeDeformation.NONE)
+                        .texOffs(31, 27).addBox(-3F, 8F, -6F, 6, 6, 2, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -206,9 +211,9 @@ public class AscensionArmorModel extends HumanoidModel<LivingEntity> {
         PartDefinition leftLeg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.9F, 12.0F, 0.0F));
         leftLeg.addOrReplaceChild("sculpt",
                 CubeListBuilder.create()
-                        .texOffs(48, 32).addBox(-5F, 0F, -5F, 10, 21, 10, CubeDeformation.NONE)
-                        .texOffs(89, 32).addBox(2F, 2F, -6F, 4, 9, 11, CubeDeformation.NONE)
-                        .texOffs(0, 64).addBox(-3F, 8F, -6F, 6, 6, 2, CubeDeformation.NONE),
+                        .texOffs(48, 27).addBox(-5F, 0F, -5F, 10, 16, 10, CubeDeformation.NONE)
+                        .texOffs(89, 27).addBox(2F, 2F, -6F, 4, 9, 11, CubeDeformation.NONE)
+                        .texOffs(0, 54).addBox(-3F, 8F, -6F, 6, 6, 2, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
