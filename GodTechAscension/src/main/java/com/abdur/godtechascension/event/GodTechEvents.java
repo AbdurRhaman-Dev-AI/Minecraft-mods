@@ -4,6 +4,7 @@ import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.block.MkvReactorFallbackBlockEntity;
 import com.abdur.godtechascension.compat.create.CreateCompat;
 import com.abdur.godtechascension.item.AscensionArmorItem;
+import com.abdur.godtechascension.item.GodPickaxeItem;
 import com.abdur.godtechascension.network.GodTechNetwork;
 import com.abdur.godtechascension.registry.ModBlockEntities;
 import com.abdur.godtechascension.registry.ModItems;
@@ -26,9 +27,11 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -63,6 +66,23 @@ public final class GodTechEvents {
     }
 
     @SubscribeEvent
+    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START) {
+            return;
+        }
+        Player player = event.getEntity();
+        if (!player.getMainHandItem().is(ModItems.GOD_PICKAXE.get())) {
+            return;
+        }
+        var face = event.getFace() != null ? event.getFace() : net.minecraft.core.Direction.UP;
+        if (event.getLevel().isClientSide()) {
+            GodPickaxeItem.spawnMiningSparksClient(event.getLevel(), Vec3.atCenterOf(event.getPos()), face, 8);
+        } else if (event.getLevel() instanceof ServerLevel sl) {
+            GodPickaxeItem.spawnMiningSparksServer(sl, Vec3.atCenterOf(event.getPos()), face, 8);
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerTickPost(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (!(player.level() instanceof ServerLevel serverLevel)) {
@@ -71,7 +91,12 @@ public final class GodTechEvents {
         MinecraftServer server = serverLevel.getServer();
         UUID uuid = player.getUUID();
 
-        if (!player.isAlive() || player.isSpectator() || !AscensionArmorItem.isWearingFullSet(player)) {
+        boolean fullArmor = AscensionArmorItem.isWearingFullSet(player);
+        boolean holdingSword = player.getMainHandItem().is(ModItems.GOD_SWORD.get())
+                || player.getOffhandItem().is(ModItems.GOD_SWORD.get());
+        int desiredLightLevel = fullArmor ? SUIT_LIGHT_LEVEL : (holdingSword ? 9 : 0);
+
+        if (!player.isAlive() || player.isSpectator() || desiredLightLevel <= 0) {
             clearTrackedLight(server, uuid);
             return;
         }
@@ -84,14 +109,15 @@ public final class GodTechEvents {
         }
 
         if (current != null && current.dimension().equals(serverLevel.dimension()) && current.pos().equals(desired)) {
-            if (!serverLevel.getBlockState(desired).is(Blocks.LIGHT)) {
-                placeLight(serverLevel, desired);
+            var existing = serverLevel.getBlockState(desired);
+            if (!existing.is(Blocks.LIGHT) || existing.getValue(LightBlock.LEVEL) != desiredLightLevel) {
+                placeLight(serverLevel, desired, desiredLightLevel);
             }
             return;
         }
 
         clearTrackedLight(server, uuid);
-        if (placeLight(serverLevel, desired)) {
+        if (placeLight(serverLevel, desired, desiredLightLevel)) {
             SUIT_LIGHTS.put(uuid, new TrackedLight(serverLevel.dimension(), desired));
         }
     }
@@ -142,13 +168,13 @@ public final class GodTechEvents {
                 && (level.getBlockState(pos).isAir() || level.getBlockState(pos).is(Blocks.LIGHT));
     }
 
-    private static boolean placeLight(ServerLevel level, BlockPos pos) {
+    private static boolean placeLight(ServerLevel level, BlockPos pos, int lightLevel) {
         if (!isPlaceableLightSpot(level, pos)) {
             return false;
         }
         return level.setBlock(
                 pos,
-                Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, SUIT_LIGHT_LEVEL),
+                Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, lightLevel),
                 Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
         );
     }

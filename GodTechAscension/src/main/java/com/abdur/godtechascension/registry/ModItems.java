@@ -10,7 +10,11 @@ import com.abdur.godtechascension.item.QuantumMagnetRingItem;
 import com.abdur.godtechascension.item.QuantumWarpLinkerItem;
 import com.abdur.godtechascension.item.VerticalCarpetItem;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -121,7 +125,16 @@ public final class ModItems {
                             .rarity(Rarity.EPIC)
                             .fireResistant()
                             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
-                            .attributes(SwordItem.createAttributes(GOD_TIER, 19, -2.0F))
+                            .attributes(SwordItem.createAttributes(GOD_TIER, 19, -2.0F)
+                                    .withModifierAdded(
+                                            Attributes.ENTITY_INTERACTION_RANGE,
+                                            new AttributeModifier(
+                                                    ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "god_sword_reach"),
+                                                    1.5D,
+                                                    AttributeModifier.Operation.ADD_VALUE
+                                            ),
+                                            EquipmentSlotGroup.MAINHAND
+                                    ))
             )
     );
 

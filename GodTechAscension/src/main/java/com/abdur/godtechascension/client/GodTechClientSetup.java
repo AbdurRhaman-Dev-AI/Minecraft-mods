@@ -6,6 +6,7 @@ import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.compat.create.CreateClientCompat;
 import com.abdur.godtechascension.entity.VerticalCarpetEntity;
 import com.abdur.godtechascension.item.AscensionArmorItem;
+import com.abdur.godtechascension.item.GodPickaxeItem;
 import com.abdur.godtechascension.network.GodTechNetwork;
 import com.abdur.godtechascension.oil.OilScannerHelper;
 import com.abdur.godtechascension.registry.ModBlockEntities;
@@ -20,12 +21,16 @@ import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import org.joml.Vector3f;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -33,8 +38,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.joml.Vector3f;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -78,6 +85,9 @@ public final class GodTechClientSetup {
     private static final DustParticleOptions SUIT_BLUE_GLOW_PARTICLE =
             new DustParticleOptions(new Vector3f(0.08F, 0.78F, 1.0F), 0.55F);
 
+    private static BlockPos activeBedrockPos;
+    private static int bedrockBreakTicks;
+
     private GodTechClientSetup() {
     }
 
@@ -91,16 +101,71 @@ public final class GodTechClientSetup {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             OilGuidanceState.tickClient();
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null && mc.level != null && !mc.isPaused()
-                    && (mc.player.tickCount % 3 == 0)
-                    && AscensionArmorItem.isWearingFullSet(mc.player)) {
-                int localLight = mc.level.getMaxLocalRawBrightness(mc.player.blockPosition().above());
-                if (localLight <= 11) {
-                    var rng = mc.level.getRandom();
-                    double px = mc.player.getX() + (rng.nextDouble() - 0.5D) * 0.85D;
-                    double py = mc.player.getY() + 0.25D + rng.nextDouble() * 1.45D;
-                    double pz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 0.85D;
-                    mc.level.addParticle(SUIT_BLUE_GLOW_PARTICLE, px, py, pz, 0.0D, 0.015D, 0.0D);
+            if (mc.player != null && mc.level != null && !mc.isPaused()) {
+                var rng = mc.level.getRandom();
+                // Full Armor Set electric blue plasma aura in dim areas
+                if ((mc.player.tickCount % 3 == 0) && AscensionArmorItem.isWearingFullSet(mc.player)) {
+                    int localLight = mc.level.getMaxLocalRawBrightness(mc.player.blockPosition().above());
+                    if (localLight <= 11) {
+                        double px = mc.player.getX() + (rng.nextDouble() - 0.5D) * 0.85D;
+                        double py = mc.player.getY() + 0.25D + rng.nextDouble() * 1.45D;
+                        double pz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 0.85D;
+                        mc.level.addParticle(SUIT_BLUE_GLOW_PARTICLE, px, py, pz, 0.0D, 0.015D, 0.0D);
+                    }
+                }
+                // God Sword moving / swinging Charged Creeper electric sparks
+                boolean holdingSword = mc.player.getMainHandItem().is(ModItems.GOD_SWORD.get())
+                        || mc.player.getOffhandItem().is(ModItems.GOD_SWORD.get());
+                if (holdingSword && (mc.player.swinging || mc.player.getDeltaMovement().horizontalDistanceSqr() > 0.0012D)) {
+                    if (mc.player.tickCount % 2 == 0) {
+                        double sx = mc.player.getX() + (rng.nextDouble() - 0.5D) * 0.75D;
+                        double sy = mc.player.getY() + 0.75D + rng.nextDouble() * 0.75D;
+                        double sz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 0.75D;
+                        mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, sx, sy, sz, 0.0D, 0.02D, 0.0D);
+                    }
+                }
+                // God Pickaxe Bedrock mining & blue sparks whenever striking ground/blocks
+                if (mc.player.getMainHandItem().is(ModItems.GOD_PICKAXE.get())
+                        && mc.options.keyAttack.isDown()
+                        && mc.hitResult instanceof BlockHitResult bhr
+                        && bhr.getType() == HitResult.Type.BLOCK) {
+                    BlockPos hitPos = bhr.getBlockPos();
+                    if (mc.player.tickCount % 2 == 0) {
+                        GodPickaxeItem.spawnMiningSparksClient(mc.level, bhr.getLocation(), bhr.getDirection(), 5);
+                    }
+                    if (mc.level.getBlockState(hitPos).is(Blocks.BEDROCK)) {
+                        if (!hitPos.equals(activeBedrockPos)) {
+                            if (activeBedrockPos != null) {
+                                mc.level.destroyBlockProgress(mc.player.getId(), activeBedrockPos, -1);
+                            }
+                            activeBedrockPos = hitPos;
+                            bedrockBreakTicks = 0;
+                        }
+                        bedrockBreakTicks++;
+                        int stage = Math.min(9, (bedrockBreakTicks * 10) / GodPickaxeItem.BEDROCK_BREAK_TICKS);
+                        mc.level.destroyBlockProgress(mc.player.getId(), hitPos, stage);
+                        if (bedrockBreakTicks % 4 == 1) {
+                            mc.player.swing(InteractionHand.MAIN_HAND);
+                            mc.level.playLocalSound(
+                                    hitPos.getX() + 0.5D, hitPos.getY() + 0.5D, hitPos.getZ() + 0.5D,
+                                    SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.7F, 1.3F, false
+                            );
+                        }
+                        if (bedrockBreakTicks >= GodPickaxeItem.BEDROCK_BREAK_TICKS) {
+                            mc.level.destroyBlockProgress(mc.player.getId(), hitPos, -1);
+                            PacketDistributor.sendToServer(new GodTechNetwork.BreakBedrockPayload(hitPos));
+                            activeBedrockPos = null;
+                            bedrockBreakTicks = 0;
+                        }
+                    } else if (activeBedrockPos != null) {
+                        mc.level.destroyBlockProgress(mc.player.getId(), activeBedrockPos, -1);
+                        activeBedrockPos = null;
+                        bedrockBreakTicks = 0;
+                    }
+                } else if (activeBedrockPos != null) {
+                    mc.level.destroyBlockProgress(mc.player.getId(), activeBedrockPos, -1);
+                    activeBedrockPos = null;
+                    bedrockBreakTicks = 0;
                 }
             }
             while (KEY_OPEN_JETPACK_STORAGE.consumeClick()) {
@@ -138,13 +203,23 @@ public final class GodTechClientSetup {
                 );
             }
         });
-        // Allow placing/interacting with blocks straight through any Vertical Carpet under the crosshair
+        // Plasma Pistol Left-Click shot + passing Right-Click straight through Vertical Carpets
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, e -> {
-            if (!e.isUseItem()) {
-                return;
-            }
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.gameMode == null || mc.level == null) {
+                return;
+            }
+            if (e.isAttack() && mc.player.getMainHandItem().is(ModItems.PLASMA_RAILGUN.get())) {
+                if (!mc.player.getCooldowns().isOnCooldown(ModItems.PLASMA_RAILGUN.get())) {
+                    PacketDistributor.sendToServer(new GodTechNetwork.FirePlasmaPistolPayload());
+                    e.setSwingHand(true);
+                } else {
+                    e.setSwingHand(false);
+                }
+                e.setCanceled(true);
+                return;
+            }
+            if (!e.isUseItem()) {
                 return;
             }
             if (!(mc.hitResult instanceof EntityHitResult ehr)
@@ -244,6 +319,19 @@ public final class GodTechClientSetup {
                 ModItems.ASCENSION_CHESTPLATE.get(),
                 ModItems.ASCENSION_LEGGINGS.get(),
                 ModItems.ASCENSION_BOOTS.get()
+        );
+
+        IClientItemExtensions weapon3dExt = new IClientItemExtensions() {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return GodWeaponItemRenderer.getInstance();
+            }
+        };
+        event.registerItem(
+                weapon3dExt,
+                ModItems.GOD_SWORD.get(),
+                ModItems.GOD_PICKAXE.get(),
+                ModItems.PLASMA_RAILGUN.get()
         );
     }
 

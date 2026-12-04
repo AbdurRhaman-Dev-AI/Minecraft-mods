@@ -186,21 +186,21 @@ public final class GodTechGuideData {
         map.put(ModItems.GOD_PICKAXE.get(), new GuideEntry(
                 "Tier 4 - Ascension Tool",
                 "Crafted from Titanium Alloy, God Core, Reinforced Mechanism, and Void Shard.",
-                "Unbreakable & lava-proof. Mines 10x faster than Efficiency V in a 3x3 area (hold Sneak for 1x1).",
+                "Unbreakable & lava-proof Ice Pickaxe. Can mine Bedrock cleanly, erupts with blue sparks when hitting blocks, and mines 3x3 (hold Sneak for 1x1).",
                 List.of(ModItems.GOD_CORE.get(), ModItems.REINFORCED_MECHANISM.get(), ModItems.QUANTUM_MAGNET_RING.get())
         ));
 
         map.put(ModItems.GOD_SWORD.get(), new GuideEntry(
                 "Tier 4 - Ascension Weapon",
                 "Crafted from Titanium Alloy, God Core, and Void Shard.",
-                "Unbreakable, lava-proof, 25 Attack Damage! Right-click for a 5-block AoE Energy Slash (3s cooldown).",
+                "Unbreakable greatsword glowing with Charged Creeper lightning! Inflicts 8s Freeze on hit, shines moving light, and Right-click unleashes a 5-block AoE Slash.",
                 List.of(ModItems.GOD_CORE.get(), ModItems.PLASMA_RAILGUN.get(), ModItems.ASCENSION_CHESTPLATE.get())
         ));
 
         map.put(ModItems.PLASMA_RAILGUN.get(), new GuideEntry(
                 "Tier 4 - Sci-Fi Weapon",
                 "Crafted from Titanium Alloy, Quantum Circuit, Singularity Shard, and God Core.",
-                "Lava-proof railgun. Right-click to fire a piercing 30-block cyan plasma beam (28 damage, 1.5s cooldown).",
+                "Left-Click fires a piercing 36-block blue plasma attack (30 damage). Right-Click someone (up to 30 blocks) to inflict 10s Blindness.",
                 List.of(ModItems.SINGULARITY_SHARD.get(), ModItems.GOD_CORE.get(), ModItems.GOD_SWORD.get())
         ));
 

@@ -93,6 +93,14 @@ public class GodTechServerTest {
         assertTrue(pick.has(DataComponents.FIRE_RESISTANT), "God Pickaxe must be fire/lava resistant");
         assertTrue(pick.getDestroySpeed(Blocks.OBSIDIAN.defaultBlockState()) >= 180.0F,
                 "God Pickaxe mining speed must be at least 180.0F");
+        assertTrue(pick.isCorrectToolForDrops(Blocks.BEDROCK.defaultBlockState()),
+                "God Pickaxe must be able to mine Bedrock");
+        assertTrue(pick.getDestroySpeed(Blocks.BEDROCK.defaultBlockState()) >= 180.0F,
+                "God Pickaxe Bedrock mining speed must be >= 180.0F");
+
+        assertEquals(30.0F, com.abdur.godtechascension.item.PlasmaRailgunItem.PLASMA_DAMAGE);
+        assertEquals(200, com.abdur.godtechascension.item.PlasmaRailgunItem.BLINDNESS_TICKS);
+        assertEquals(160, com.abdur.godtechascension.item.GodSwordItem.FREEZE_TICKS);
 
         for (ItemStack gear : List.of(
                 new ItemStack(ModItems.ASCENSION_HELMET.get()),
@@ -134,12 +142,22 @@ public class GodTechServerTest {
                 "assets/godtechascension/textures/item/ascension_helmet.png",
                 "assets/godtechascension/textures/item/ascension_chestplate.png",
                 "assets/godtechascension/textures/item/ascension_leggings.png",
-                "assets/godtechascension/textures/item/ascension_boots.png"
+                "assets/godtechascension/textures/item/ascension_boots.png",
+                "assets/godtechascension/models/item/god_sword_mesh.bin",
+                "assets/godtechascension/models/item/god_pickaxe_mesh.bin",
+                "assets/godtechascension/models/item/plasma_railgun_mesh.bin",
+                "assets/godtechascension/textures/item/god_sword_3d.png",
+                "assets/godtechascension/textures/item/god_pickaxe_3d.png",
+                "assets/godtechascension/textures/item/plasma_railgun_3d.png",
+                "assets/godtechascension/textures/item/plasma_railgun_3d_emissive.png"
         )) {
             assertNotNull(cl.getResource(texPath), "Missing armor asset: " + texPath);
         }
         assertNotNull(com.abdur.godtechascension.client.AscensionArmorModel.createOuterLayer().bakeRoot());
         assertNotNull(com.abdur.godtechascension.client.AscensionArmorModel.createInnerLayer().bakeRoot());
+        assertTrue(com.abdur.godtechascension.client.WeaponModelData.get("models/item/god_sword_mesh.bin").triangleCount() > 1000);
+        assertTrue(com.abdur.godtechascension.client.WeaponModelData.get("models/item/god_pickaxe_mesh.bin").triangleCount() > 100);
+        assertTrue(com.abdur.godtechascension.client.WeaponModelData.get("models/item/plasma_railgun_mesh.bin").triangleCount() > 1000);
     }
 
     @Test

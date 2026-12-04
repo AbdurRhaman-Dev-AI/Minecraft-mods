@@ -2,19 +2,24 @@ package com.abdur.godtechascension.network;
 
 import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.item.AscensionJetpackItem;
+import com.abdur.godtechascension.item.GodPickaxeItem;
+import com.abdur.godtechascension.item.PlasmaRailgunItem;
 import com.abdur.godtechascension.registry.ModItems;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * Registers network payloads for GodTech: Ascension (such as opening worn Jetpack 64-slot storage).
+ * Registers network payloads for GodTech: Ascension (Jetpack storage, Plasma Pistol firing, Bedrock breaking).
  */
 public final class GodTechNetwork {
 
@@ -32,6 +37,30 @@ public final class GodTechNetwork {
         }
     }
 
+    public record FirePlasmaPistolPayload() implements CustomPacketPayload {
+        public static final Type<FirePlasmaPistolPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "fire_plasma_pistol"));
+        public static final StreamCodec<ByteBuf, FirePlasmaPistolPayload> STREAM_CODEC =
+                StreamCodec.unit(new FirePlasmaPistolPayload());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record BreakBedrockPayload(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<BreakBedrockPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "break_bedrock"));
+        public static final StreamCodec<ByteBuf, BreakBedrockPayload> STREAM_CODEC =
+                BlockPos.STREAM_CODEC.map(BreakBedrockPayload::new, BreakBedrockPayload::pos);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     private GodTechNetwork() {
     }
 
@@ -41,6 +70,16 @@ public final class GodTechNetwork {
                 OpenJetpackStoragePayload.TYPE,
                 OpenJetpackStoragePayload.STREAM_CODEC,
                 GodTechNetwork::handleOpenJetpackStorage
+        );
+        registrar.playToServer(
+                FirePlasmaPistolPayload.TYPE,
+                FirePlasmaPistolPayload.STREAM_CODEC,
+                GodTechNetwork::handleFirePlasmaPistol
+        );
+        registrar.playToServer(
+                BreakBedrockPayload.TYPE,
+                BreakBedrockPayload.STREAM_CODEC,
+                GodTechNetwork::handleBreakBedrock
         );
     }
 
@@ -56,6 +95,32 @@ public final class GodTechNetwork {
             int heldSlot = AscensionJetpackItem.findJetpackSlot(serverPlayer);
             if (heldSlot >= 0) {
                 AscensionJetpackItem.openStorageMenu(serverPlayer, heldSlot);
+            }
+        });
+    }
+
+    private static void handleFirePlasmaPistol(FirePlasmaPistolPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer serverPlayer)) {
+                return;
+            }
+            ItemStack main = serverPlayer.getMainHandItem();
+            if (main.is(ModItems.PLASMA_RAILGUN.get())) {
+                PlasmaRailgunItem.firePlasmaAttack(serverPlayer, main);
+            }
+        });
+    }
+
+    private static void handleBreakBedrock(BreakBedrockPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer serverPlayer)) {
+                return;
+            }
+            if (!serverPlayer.getMainHandItem().is(ModItems.GOD_PICKAXE.get())) {
+                return;
+            }
+            if (serverPlayer.level() instanceof ServerLevel sl) {
+                GodPickaxeItem.breakBedrock(serverPlayer, sl, payload.pos());
             }
         });
     }
