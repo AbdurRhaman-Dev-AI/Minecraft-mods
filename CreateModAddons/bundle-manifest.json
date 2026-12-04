@@ -5,7 +5,7 @@
     "minecraft": "1.21.1",
     "neoforge": "21.1.267",
     "modCount": 26,
-    "totalBytes": 156846155,
+    "totalBytes": 156863099,
     "mods": [
         {
             "fileName": "aeroworks-1.5.0.jar",
@@ -116,8 +116,8 @@
             "modId": "godtechascension",
             "displayName": "GodTech: Ascension",
             "version": "3.0.0",
-            "sizeBytes": 985351,
-            "sha256": "cbb09423b2a34e222a103f3bb623b7fe2d49c708a870b3585962ed521603596d"
+            "sizeBytes": 1002295,
+            "sha256": "0b2f64c7c850c3488e6a5527b91f6582c7860538ac81fd57dca845b0a1d7a318"
         },
         {
             "fileName": "godtrades5050-2.0.0.jar",

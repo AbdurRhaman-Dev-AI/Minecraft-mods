@@ -106,6 +106,24 @@ public class GodTechServerTest {
         )) {
             assertTrue(gear.has(DataComponents.FIRE_RESISTANT), gear.getHoverName().getString() + " must be fire resistant");
         }
+
+        // Verify carved 3D armor textures, emissive overlays, and upgraded icons exist in packaged assets
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        for (String texPath : List.of(
+                "assets/godtechascension/textures/models/armor/ascension_layer_1.png",
+                "assets/godtechascension/textures/models/armor/ascension_layer_1_emissive.png",
+                "assets/godtechascension/textures/models/armor/ascension_layer_2.png",
+                "assets/godtechascension/textures/models/armor/ascension_layer_2_emissive.png",
+                "assets/godtechascension/textures/models/armor/ascension_jetpack_layer_1.png",
+                "assets/godtechascension/textures/item/ascension_helmet.png",
+                "assets/godtechascension/textures/item/ascension_chestplate.png",
+                "assets/godtechascension/textures/item/ascension_leggings.png",
+                "assets/godtechascension/textures/item/ascension_boots.png"
+        )) {
+            assertNotNull(cl.getResource(texPath), "Missing armor asset: " + texPath);
+        }
+        assertNotNull(com.abdur.godtechascension.client.AscensionArmorModel.createOuterLayer().bakeRoot());
+        assertNotNull(com.abdur.godtechascension.client.AscensionArmorModel.createInnerLayer().bakeRoot());
     }
 
     @Test
