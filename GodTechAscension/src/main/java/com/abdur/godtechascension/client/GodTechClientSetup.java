@@ -30,6 +30,9 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -63,6 +66,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -363,6 +367,20 @@ public final class GodTechClientSetup {
             var standRenderer = (LivingEntityRenderer<ArmorStand, ArmorStandArmorModel>) living;
             standRenderer.addLayer(new JetpackBackLayer<>(standRenderer, event.getEntityModels()));
             standRenderer.addLayer(new AscensionArmorEmissiveLayer<>(standRenderer, event.getEntityModels()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAddPackFinders(AddPackFindersEvent event) {
+        if (event.getPackType() == PackType.CLIENT_RESOURCES) {
+            event.addPackFinders(
+                    ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "resourcepacks/clean_glass"),
+                    PackType.CLIENT_RESOURCES,
+                    Component.literal("GodTech: Clean Seamless Glass"),
+                    PackSource.BUILT_IN,
+                    true,
+                    Pack.Position.TOP
+            );
         }
     }
 
