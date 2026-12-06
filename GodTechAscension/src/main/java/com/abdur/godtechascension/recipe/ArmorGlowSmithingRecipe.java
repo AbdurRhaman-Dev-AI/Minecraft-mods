@@ -23,6 +23,8 @@ import java.util.OptionalInt;
  */
 public class ArmorGlowSmithingRecipe implements SmithingRecipe {
 
+    public static final ArmorGlowSmithingRecipe INSTANCE = new ArmorGlowSmithingRecipe();
+
     @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
         if (!input.template().isEmpty() || !isBaseIngredient(input.base())) {
@@ -70,9 +72,9 @@ public class ArmorGlowSmithingRecipe implements SmithingRecipe {
 
     public static final class Serializer implements RecipeSerializer<ArmorGlowSmithingRecipe> {
         private static final MapCodec<ArmorGlowSmithingRecipe> CODEC =
-                MapCodec.unit(ArmorGlowSmithingRecipe::new);
+                MapCodec.unit(ArmorGlowSmithingRecipe.INSTANCE);
         private static final StreamCodec<RegistryFriendlyByteBuf, ArmorGlowSmithingRecipe> STREAM_CODEC =
-                StreamCodec.unit(new ArmorGlowSmithingRecipe());
+                StreamCodec.unit(ArmorGlowSmithingRecipe.INSTANCE);
 
         @Override
         public MapCodec<ArmorGlowSmithingRecipe> codec() {

@@ -795,7 +795,16 @@ public class GodTechServerTest {
         assertTrue(mat.toughness() > netheriteMat.toughness());
         assertTrue(mat.knockbackResistance() > netheriteMat.knockbackResistance());
 
-        var smithing = new com.abdur.godtechascension.recipe.ArmorGlowSmithingRecipe();
+        var codec = com.abdur.godtechascension.registry.ModRecipes.ARMOR_GLOW_SMITHING_SERIALIZER.get().codec();
+        var decodedFromJson = codec.codec().parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.mojang.serialization.JsonOps.INSTANCE.emptyMap()).getOrThrow();
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(
+                io.netty.buffer.Unpooled.buffer(), net.minecraft.core.RegistryAccess.EMPTY,
+                net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+        com.abdur.godtechascension.registry.ModRecipes.ARMOR_GLOW_SMITHING_SERIALIZER.get()
+                .streamCodec().encode(buf, decodedFromJson);
+        var smithing = com.abdur.godtechascension.registry.ModRecipes.ARMOR_GLOW_SMITHING_SERIALIZER.get()
+                .streamCodec().decode(buf);
         ItemStack chest = new ItemStack(ModItems.ASCENSION_CHESTPLATE.get());
         chest.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("God Suit"));
 
