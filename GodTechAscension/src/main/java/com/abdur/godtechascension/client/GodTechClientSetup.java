@@ -5,6 +5,7 @@ import com.abdur.godtechascension.block.ArcReactorBlockEntity;
 import com.abdur.godtechascension.block.ArcReactorClientHooks;
 import com.abdur.godtechascension.compat.create.CreateClientCompat;
 import com.abdur.godtechascension.entity.VerticalCarpetEntity;
+import com.abdur.godtechascension.item.ArmorGlowColor;
 import com.abdur.godtechascension.item.AscensionArmorItem;
 import com.abdur.godtechascension.item.GodPickaxeItem;
 import com.abdur.godtechascension.network.GodTechNetwork;
@@ -56,6 +57,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -362,6 +364,17 @@ public final class GodTechClientSetup {
             standRenderer.addLayer(new JetpackBackLayer<>(standRenderer, event.getEntityModels()));
             standRenderer.addLayer(new AscensionArmorEmissiveLayer<>(standRenderer, event.getEntityModels()));
         }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(
+                (stack, tintIndex) -> tintIndex == 1 ? ArmorGlowColor.getItemTintArgb(stack) : -1,
+                ModItems.ASCENSION_HELMET.get(),
+                ModItems.ASCENSION_CHESTPLATE.get(),
+                ModItems.ASCENSION_LEGGINGS.get(),
+                ModItems.ASCENSION_BOOTS.get()
+        );
     }
 
     @SubscribeEvent

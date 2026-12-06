@@ -26,20 +26,20 @@ public final class ModArmorMaterials {
             "ascension",
             () -> new ArmorMaterial(
                     Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-                        map.put(ArmorItem.Type.BOOTS, 4);
-                        map.put(ArmorItem.Type.LEGGINGS, 7);
-                        map.put(ArmorItem.Type.CHESTPLATE, 9);
-                        map.put(ArmorItem.Type.HELMET, 4);
-                        map.put(ArmorItem.Type.BODY, 11);
+                        map.put(ArmorItem.Type.BOOTS, 6);
+                        map.put(ArmorItem.Type.LEGGINGS, 9);
+                        map.put(ArmorItem.Type.CHESTPLATE, 12);
+                        map.put(ArmorItem.Type.HELMET, 6);
+                        map.put(ArmorItem.Type.BODY, 14);
                     }),
-                    22,
+                    25,
                     SoundEvents.ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.of(ModItems.TITANIUM_ALLOY.get()),
                     List.of(new ArmorMaterial.Layer(
                             ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "ascension")
                     )),
-                    4.0F,
-                    0.2F
+                    6.0F,
+                    0.25F
             )
     );
 

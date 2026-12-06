@@ -1,1 +1,7 @@
-﻿{ "parent": "minecraft:item/generated", "textures": { "layer0": "godtechascension:item/ascension_helmet" } }
+﻿{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "godtechascension:item/ascension_helmet",
+    "layer1": "godtechascension:item/ascension_helmet_overlay"
+  }
+}

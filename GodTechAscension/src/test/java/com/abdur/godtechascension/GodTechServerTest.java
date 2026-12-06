@@ -785,4 +785,44 @@ public class GodTechServerTest {
             assertTrue(propJson.contains("\"sable:mass\": 0.25"));
         }
     }
+
+    @Test
+    void testAscensionArmorOpStatsAndDynamicGlowRecoloring() {
+        var mat = com.abdur.godtechascension.registry.ModArmorMaterials.ASCENSION.value();
+        var netheriteMat = net.minecraft.world.item.ArmorMaterials.NETHERITE.value();
+        assertTrue(mat.getDefense(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE)
+                > netheriteMat.getDefense(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+        assertTrue(mat.toughness() > netheriteMat.toughness());
+        assertTrue(mat.knockbackResistance() > netheriteMat.knockbackResistance());
+
+        var smithing = new com.abdur.godtechascension.recipe.ArmorGlowSmithingRecipe();
+        ItemStack chest = new ItemStack(ModItems.ASCENSION_CHESTPLATE.get());
+        chest.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("God Suit"));
+
+        var emeraldInput = new net.minecraft.world.item.crafting.SmithingRecipeInput(
+                ItemStack.EMPTY, chest, new ItemStack(Items.EMERALD));
+        assertTrue(smithing.matches(emeraldInput, null));
+        ItemStack greenChest = smithing.assemble(emeraldInput, null);
+        assertEquals(0x24FF6A, com.abdur.godtechascension.item.ArmorGlowColor.getRgb(greenChest));
+        assertEquals("God Suit", greenChest.getHoverName().getString());
+
+        var templateBlocked = new net.minecraft.world.item.crafting.SmithingRecipeInput(
+                new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), chest, new ItemStack(Items.REDSTONE));
+        assertFalse(smithing.matches(templateBlocked, null), "Template slot must be empty");
+
+        var crafting = new com.abdur.godtechascension.recipe.ArmorGlowCraftingRecipe(
+                net.minecraft.world.item.crafting.CraftingBookCategory.EQUIPMENT);
+        ItemStack helm = new ItemStack(ModItems.ASCENSION_HELMET.get());
+        var craftInput = net.minecraft.world.item.crafting.CraftingInput.of(
+                2, 1, List.of(helm, new ItemStack(Items.RED_DYE)));
+        assertTrue(crafting.matches(craftInput, null));
+        ItemStack redHelm = crafting.assemble(craftInput, null);
+        assertEquals(0xFF3636, com.abdur.godtechascension.item.ArmorGlowColor.getRgb(redHelm));
+
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        for (String piece : List.of("helmet", "chestplate", "leggings", "boots")) {
+            assertNotNull(cl.getResource("assets/godtechascension/textures/item/ascension_" + piece + "_overlay.png"),
+                    "Missing overlay texture for " + piece);
+        }
+    }
 }

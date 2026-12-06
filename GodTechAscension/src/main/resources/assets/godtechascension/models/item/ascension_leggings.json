@@ -1,1 +1,7 @@
-﻿{ "parent": "minecraft:item/generated", "textures": { "layer0": "godtechascension:item/ascension_leggings" } }
+﻿{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "godtechascension:item/ascension_leggings",
+    "layer1": "godtechascension:item/ascension_leggings_overlay"
+  }
+}

@@ -84,6 +84,7 @@ public class AscensionArmorItem extends ArmorItem {
         if (key != null) {
             tooltip.add(Component.translatable(key).withStyle(ChatFormatting.AQUA));
         }
+        tooltip.add(ArmorGlowColor.getTooltipLine(stack));
         tooltip.add(Component.translatable("tooltip.godtechascension.ascension_full_set_glow")
                 .withStyle(ChatFormatting.BLUE));
         super.appendHoverText(stack, context, tooltip, flag);

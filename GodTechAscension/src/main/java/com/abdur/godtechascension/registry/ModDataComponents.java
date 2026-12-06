@@ -72,6 +72,12 @@ public final class ModDataComponents {
                             .networkSynchronized(ItemContainerContents.STREAM_CODEC)
             );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ARMOR_GLOW_COLOR =
+            DATA_COMPONENTS.registerComponentType(
+                    "armor_glow_color",
+                    builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT)
+            );
+
     private ModDataComponents() {
     }
 }

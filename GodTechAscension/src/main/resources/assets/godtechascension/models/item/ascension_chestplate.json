@@ -1,1 +1,7 @@
-﻿{ "parent": "minecraft:item/generated", "textures": { "layer0": "godtechascension:item/ascension_chestplate" } }
+﻿{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "godtechascension:item/ascension_chestplate",
+    "layer1": "godtechascension:item/ascension_chestplate_overlay"
+  }
+}

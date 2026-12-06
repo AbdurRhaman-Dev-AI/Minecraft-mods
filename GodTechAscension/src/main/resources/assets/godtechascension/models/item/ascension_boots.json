@@ -1,1 +1,7 @@
-﻿{ "parent": "minecraft:item/generated", "textures": { "layer0": "godtechascension:item/ascension_boots" } }
+﻿{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "godtechascension:item/ascension_boots",
+    "layer1": "godtechascension:item/ascension_boots_overlay"
+  }
+}

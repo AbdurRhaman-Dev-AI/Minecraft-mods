@@ -1,6 +1,7 @@
 package com.abdur.godtechascension.client;
 
 import com.abdur.godtechascension.GodTechAscension;
+import com.abdur.godtechascension.item.ArmorGlowColor;
 import com.abdur.godtechascension.item.AscensionArmorItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -13,7 +14,6 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,31 +67,31 @@ public class AscensionArmorEmissiveLayer<T extends LivingEntity, M extends Human
         boolean fullSet = AscensionArmorItem.isWearingFullSet(entity);
 
         float pulse = 0.90F + 0.10F * Mth.sin((entity.tickCount + partialTick) * 0.14F);
-        int coreColor = FastColor.ARGB32.color(Math.round(pulse * 255.0F), 220, 248, 255);
 
-        // Soft blue glow halo intensifies automatically in darkness and with the full suit
+        // Soft colored glow halo intensifies automatically in darkness and with the full suit
         float auraAlphaF = fullSet
-                ? (0.28F + 0.55F * darkness) * pulse
-                : (0.14F + 0.30F * darkness) * pulse;
-        int auraColor = FastColor.ARGB32.color(Mth.clamp(Math.round(auraAlphaF * 255.0F), 0, 255), 56, 204, 255);
+                ? (0.30F + 0.58F * darkness) * pulse
+                : (0.16F + 0.34F * darkness) * pulse;
 
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = entity.getItemBySlot(slot);
             if (!(stack.getItem() instanceof AscensionArmorItem armorItem) || armorItem.getEquipmentSlot() != slot) {
                 continue;
             }
+            int coreColor = ArmorGlowColor.getCoreArgb(stack, pulse);
+            int auraColor = ArmorGlowColor.getAuraArgb(stack, auraAlphaF);
             boolean isLegs = slot == EquipmentSlot.LEGS;
             AscensionArmorModel model = isLegs ? innerModel : outerModel;
             ResourceLocation tex = isLegs ? LAYER_2_EMISSIVE : LAYER_1_EMISSIVE;
 
             model.syncFrom(this.getParentModel(), slot);
 
-            // Pass 1: crisp fullbright carved blue plasma lines slightly proud of base mesh (zero z-fight)
+            // Pass 1: crisp fullbright carved plasma lines slightly proud of base mesh (zero z-fight)
             model.setSculptScale(AscensionArmorModel.SCULPT_SCALE + 0.002F);
             VertexConsumer coreConsumer = bufferSource.getBuffer(RenderType.armorCutoutNoCull(tex));
             model.renderToBuffer(poseStack, coreConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, coreColor);
 
-            // Pass 2: soft additive blue light aura in the dark
+            // Pass 2: soft additive colored light aura in the dark matching each piece's color
             if (auraAlphaF > 0.05F) {
                 model.setSculptScale(AscensionArmorModel.SCULPT_SCALE + 0.009F);
                 VertexConsumer haloConsumer = bufferSource.getBuffer(RenderType.eyes(tex));

@@ -1,6 +1,7 @@
 package com.abdur.godtechascension.client;
 
 import com.abdur.godtechascension.GodTechAscension;
+import com.abdur.godtechascension.item.ArmorGlowColor;
 import com.abdur.godtechascension.registry.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -190,8 +191,9 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             playerRenderer.renderRightHand(poseStack, bufferSource, packedLight, clientPlayer);
         }
 
-        // If wearing the Ascension Chestplate, also render its carved 3D armored gauntlet & cyan emissives on the forearm
-        if (clientPlayer.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ASCENSION_CHESTPLATE.get())) {
+        // If wearing the Ascension Chestplate, also render its carved 3D armored gauntlet & colored emissives on the forearm
+        ItemStack chestStack = clientPlayer.getItemBySlot(EquipmentSlot.CHEST);
+        if (chestStack.is(ModItems.ASCENSION_CHESTPLATE.get())) {
             if (firstPersonChestArmor == null) {
                 firstPersonChestArmor = new AscensionArmorModel(
                         mc.getEntityModels().bakeLayer(AscensionArmorModel.OUTER_LAYER)
@@ -202,8 +204,9 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             armPart.resetPose();
             VertexConsumer armorConsumer = bufferSource.getBuffer(RenderType.armorCutoutNoCull(ASCENSION_ARMOR_TEX));
             armPart.render(poseStack, armorConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+            int glowArgb = ArmorGlowColor.getCoreArgb(chestStack, 1.0F);
             VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(ASCENSION_ARMOR_EMISSIVE, false));
-            armPart.render(poseStack, emConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            armPart.render(poseStack, emConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowArgb);
         }
 
         poseStack.popPose();
