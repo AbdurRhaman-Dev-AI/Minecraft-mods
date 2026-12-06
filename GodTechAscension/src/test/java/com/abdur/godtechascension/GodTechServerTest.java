@@ -812,7 +812,7 @@ public class GodTechServerTest {
                 ItemStack.EMPTY, chest, new ItemStack(Items.EMERALD));
         assertTrue(smithing.matches(emeraldInput, null));
         ItemStack greenChest = smithing.assemble(emeraldInput, null);
-        assertEquals(0x24FF6A, com.abdur.godtechascension.item.ArmorGlowColor.getRgb(greenChest));
+        assertEquals(0x00D838, com.abdur.godtechascension.item.ArmorGlowColor.getRgb(greenChest));
         assertEquals("God Suit", greenChest.getHoverName().getString());
 
         var templateBlocked = new net.minecraft.world.item.crafting.SmithingRecipeInput(
@@ -826,7 +826,7 @@ public class GodTechServerTest {
                 2, 1, List.of(helm, new ItemStack(Items.RED_DYE)));
         assertTrue(crafting.matches(craftInput, null));
         ItemStack redHelm = crafting.assemble(craftInput, null);
-        assertEquals(0xFF3636, com.abdur.godtechascension.item.ArmorGlowColor.getRgb(redHelm));
+        assertEquals(0xE80A0A, com.abdur.godtechascension.item.ArmorGlowColor.getRgb(redHelm));
 
         ClassLoader cl = GodTechAscension.class.getClassLoader();
         for (String piece : List.of("helmet", "chestplate", "leggings", "boots")) {

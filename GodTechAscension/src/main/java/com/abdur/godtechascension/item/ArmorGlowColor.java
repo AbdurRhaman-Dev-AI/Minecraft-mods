@@ -21,41 +21,41 @@ import java.util.OptionalInt;
  */
 public final class ArmorGlowColor {
 
-    public static final int DEFAULT_RGB = 0x38D4FF;
+    public static final int DEFAULT_RGB = 0x00BFFF;
 
     private static final Map<Item, NamedColor> ITEM_COLORS = Map.ofEntries(
-            Map.entry(Items.REDSTONE, new NamedColor(0xFF3636, "Crimson Red")),
-            Map.entry(Items.REDSTONE_BLOCK, new NamedColor(0xFF2222, "Crimson Red")),
-            Map.entry(Items.EMERALD, new NamedColor(0x24FF6A, "Emerald Green")),
-            Map.entry(Items.EMERALD_BLOCK, new NamedColor(0x18FF5E, "Emerald Green")),
-            Map.entry(Items.GOLD_INGOT, new NamedColor(0xFFD22A, "Solar Gold")),
-            Map.entry(Items.GOLD_NUGGET, new NamedColor(0xFFD22A, "Solar Gold")),
-            Map.entry(Items.DIAMOND, new NamedColor(0x38F2FF, "Diamond Cyan")),
-            Map.entry(Items.AMETHYST_SHARD, new NamedColor(0xC248FF, "Void Purple")),
-            Map.entry(Items.LAPIS_LAZULI, new NamedColor(0x3668FF, "Cobalt Blue")),
-            Map.entry(Items.COPPER_INGOT, new NamedColor(0xFF7B24, "Plasma Orange")),
-            Map.entry(Items.QUARTZ, new NamedColor(0xF2F9FF, "Arctic White")),
-            Map.entry(Items.GLOWSTONE_DUST, new NamedColor(0xFFE95C, "Radiant Amber")),
-            Map.entry(Items.NETHER_STAR, new NamedColor(0xFF66EE, "Astral Magenta"))
+            Map.entry(Items.REDSTONE, new NamedColor(0xE80A0A, "Deep Crimson")),
+            Map.entry(Items.REDSTONE_BLOCK, new NamedColor(0xC80000, "Deep Crimson")),
+            Map.entry(Items.EMERALD, new NamedColor(0x00D838, "Deep Emerald")),
+            Map.entry(Items.EMERALD_BLOCK, new NamedColor(0x00B828, "Deep Emerald")),
+            Map.entry(Items.GOLD_INGOT, new NamedColor(0xF5A800, "Deep Gold")),
+            Map.entry(Items.GOLD_NUGGET, new NamedColor(0xF5A800, "Deep Gold")),
+            Map.entry(Items.DIAMOND, new NamedColor(0x00D0FF, "Deep Cyan")),
+            Map.entry(Items.AMETHYST_SHARD, new NamedColor(0x8E00FF, "Deep Void Purple")),
+            Map.entry(Items.LAPIS_LAZULI, new NamedColor(0x1040FF, "Deep Cobalt Blue")),
+            Map.entry(Items.COPPER_INGOT, new NamedColor(0xFF5500, "Deep Plasma Orange")),
+            Map.entry(Items.QUARTZ, new NamedColor(0xDCEBFF, "Arctic White")),
+            Map.entry(Items.GLOWSTONE_DUST, new NamedColor(0xFFB800, "Deep Amber")),
+            Map.entry(Items.NETHER_STAR, new NamedColor(0xE000B8, "Deep Magenta"))
     );
 
     private static final Map<DyeColor, NamedColor> DYE_COLORS = Map.ofEntries(
-            Map.entry(DyeColor.WHITE, new NamedColor(0xF2F9FF, "Arctic White")),
-            Map.entry(DyeColor.ORANGE, new NamedColor(0xFF7B24, "Plasma Orange")),
-            Map.entry(DyeColor.MAGENTA, new NamedColor(0xFF4CE0, "Neon Magenta")),
-            Map.entry(DyeColor.LIGHT_BLUE, new NamedColor(0x52C8FF, "Sky Plasma")),
-            Map.entry(DyeColor.YELLOW, new NamedColor(0xFFE636, "Solar Yellow")),
-            Map.entry(DyeColor.LIME, new NamedColor(0x6BFF30, "Neon Lime")),
-            Map.entry(DyeColor.PINK, new NamedColor(0xFF6BB5, "Plasma Pink")),
-            Map.entry(DyeColor.GRAY, new NamedColor(0x8894A4, "Titanium Silver")),
-            Map.entry(DyeColor.LIGHT_GRAY, new NamedColor(0xC4CED8, "Brushed Silver")),
-            Map.entry(DyeColor.CYAN, new NamedColor(DEFAULT_RGB, "Electric Cyan")),
-            Map.entry(DyeColor.PURPLE, new NamedColor(0xB442FF, "Void Purple")),
-            Map.entry(DyeColor.BLUE, new NamedColor(0x3464FF, "Cobalt Blue")),
-            Map.entry(DyeColor.BROWN, new NamedColor(0xC47434, "Bronze Amber")),
-            Map.entry(DyeColor.GREEN, new NamedColor(0x22FF66, "Emerald Green")),
-            Map.entry(DyeColor.RED, new NamedColor(0xFF3636, "Crimson Red")),
-            Map.entry(DyeColor.BLACK, new NamedColor(0x465264, "Obsidian Shadow"))
+            Map.entry(DyeColor.WHITE, new NamedColor(0xDCEBFF, "Arctic White")),
+            Map.entry(DyeColor.ORANGE, new NamedColor(0xFF5500, "Deep Plasma Orange")),
+            Map.entry(DyeColor.MAGENTA, new NamedColor(0xE000B8, "Deep Magenta")),
+            Map.entry(DyeColor.LIGHT_BLUE, new NamedColor(0x1888FF, "Deep Sky Blue")),
+            Map.entry(DyeColor.YELLOW, new NamedColor(0xFFD000, "Deep Solar Yellow")),
+            Map.entry(DyeColor.LIME, new NamedColor(0x38E800, "Deep Neon Lime")),
+            Map.entry(DyeColor.PINK, new NamedColor(0xFF1478, "Deep Neon Pink")),
+            Map.entry(DyeColor.GRAY, new NamedColor(0x5E6A7A, "Dark Steel")),
+            Map.entry(DyeColor.LIGHT_GRAY, new NamedColor(0xA4B0C0, "Brushed Silver")),
+            Map.entry(DyeColor.CYAN, new NamedColor(DEFAULT_RGB, "Deep Electric Cyan")),
+            Map.entry(DyeColor.PURPLE, new NamedColor(0x8E00FF, "Deep Void Purple")),
+            Map.entry(DyeColor.BLUE, new NamedColor(0x1040FF, "Deep Cobalt Blue")),
+            Map.entry(DyeColor.BROWN, new NamedColor(0x9E4A0A, "Deep Bronze")),
+            Map.entry(DyeColor.GREEN, new NamedColor(0x00D838, "Deep Emerald")),
+            Map.entry(DyeColor.RED, new NamedColor(0xE80A0A, "Deep Crimson")),
+            Map.entry(DyeColor.BLACK, new NamedColor(0x2D3542, "Obsidian Shadow"))
     );
 
     private record NamedColor(int rgb, String displayName) {
@@ -100,30 +100,27 @@ public final class ArmorGlowColor {
     }
 
     /**
-     * Slightly brightens the core plasma color toward white (24%) so conduit lines
-     * look hot and luminous, matching the intensity of the original electric cyan.
+     * Pure deep saturated plasma color with zero white washout so every color stays
+     * rich and vibrant while glowing fullbright.
      */
     public static int getCoreArgb(ItemStack armorStack, float pulse) {
         int rgb = getRgb(armorStack);
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8) & 0xFF;
         int b = rgb & 0xFF;
-        int cr = Mth.clamp(Math.round(r + (255 - r) * 0.24F), 0, 255);
-        int cg = Mth.clamp(Math.round(g + (255 - g) * 0.24F), 0, 255);
-        int cb = Mth.clamp(Math.round(b + (255 - b) * 0.24F), 0, 255);
         int alpha = Mth.clamp(Math.round(pulse * 255.0F), 0, 255);
-        return FastColor.ARGB32.color(alpha, cr, cg, cb);
+        return FastColor.ARGB32.color(alpha, r, g, b);
     }
 
     /**
-     * Full saturated glow halo color used in RenderType.eyes so the armor radiates
-     * colored light in the dark matching the chosen color.
+     * Deep saturated glow halo color used in RenderType.eyes so the armor radiates
+     * rich colored light in the dark without washing out to pastel/white.
      */
     public static int getAuraArgb(ItemStack armorStack, float alphaF) {
         int rgb = getRgb(armorStack);
-        int r = (rgb >> 16) & 0xFF;
-        int g = (rgb >> 8) & 0xFF;
-        int b = rgb & 0xFF;
+        int r = Math.round(((rgb >> 16) & 0xFF) * 0.85F);
+        int g = Math.round(((rgb >> 8) & 0xFF) * 0.85F);
+        int b = Math.round((rgb & 0xFF) * 0.85F);
         int alpha = Mth.clamp(Math.round(alphaF * 255.0F), 0, 255);
         return FastColor.ARGB32.color(alpha, r, g, b);
     }
