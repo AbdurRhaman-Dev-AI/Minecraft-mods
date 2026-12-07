@@ -4,8 +4,8 @@
     "version": "1.0.0",
     "minecraft": "1.21.1",
     "neoforge": "21.1.267",
-    "modCount": 29,
-    "totalBytes": 164172756,
+    "modCount": 32,
+    "totalBytes": 166187467,
     "mods": [
         {
             "fileName": "aeroworks-1.5.0.jar",
@@ -128,6 +128,22 @@
             "sha256": "2598d248c4820d58c5fb7e19ddf2106960d758b6ff7c419aa4bc57e176b2540b"
         },
         {
+            "fileName": "entityculling-neoforge-1.12.2-mc1.21.1.jar",
+            "modId": "entityculling",
+            "displayName": "EntityCulling",
+            "version": "1.12.2",
+            "sizeBytes": 1524256,
+            "sha256": "9b4cf7678e8d3e5ee6a2110ca56d5be247c89bce28269804723f2c16c4c2f914"
+        },
+        {
+            "fileName": "ferritecore-7.0.3-neoforge.jar",
+            "modId": "ferritecore",
+            "displayName": "Ferrite Core",
+            "version": "7.0.3",
+            "sizeBytes": 121559,
+            "sha256": "d87ea28262715ebff45b8a82d493e6b468e7a4521bc021df5d88302196d030a8"
+        },
+        {
             "fileName": "geckolib-neoforge-1.21.1-4.9.6.jar",
             "modId": "geckolib",
             "displayName": "GeckoLib 4",
@@ -142,6 +158,14 @@
             "version": "3.0.0",
             "sizeBytes": 2077061,
             "sha256": "6aba0f55c568834d98cac767283f98a8d41df34ad91f8d515839d062729ada6a"
+        },
+        {
+            "fileName": "ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+            "modId": "immediatelyfast",
+            "displayName": "ImmediatelyFast",
+            "version": "1.6.15+1.21.1",
+            "sizeBytes": 368896,
+            "sha256": "7d7b1d7b9f71d5303e42b2fa45f222a5ab06e0ef5982abb6da5dd9cc449b3702"
         },
         {
             "fileName": "jei-1.21.1-neoforge-19.70.0.469.jar",

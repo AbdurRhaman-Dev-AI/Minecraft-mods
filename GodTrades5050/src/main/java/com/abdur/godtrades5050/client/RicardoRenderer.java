@@ -76,6 +76,9 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
 
     @Override
     public boolean shouldRender(RicardoEntity entity, Frustum frustum, double camX, double camY, double camZ) {
+        if (entity.distanceToSqr(camX, camY, camZ) > 48.0D * 48.0D) {
+            return false;
+        }
         return super.shouldRender(entity, frustum, camX, camY, camZ)
                 || frustum.isVisible(entity.getBoundingBoxForCulling().inflate(1.5D, 0.25D, 1.5D));
     }
@@ -89,6 +92,9 @@ public class RicardoRenderer extends EntityRenderer<RicardoEntity> {
             MultiBufferSource bufferSource,
             int packedLight
     ) {
+        if (animStates.size() > 32) {
+            animStates.clear();
+        }
         List<RicardoModelData.MeshPart> parts = RicardoModelData.getParts();
         if (parts.isEmpty()) {
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);

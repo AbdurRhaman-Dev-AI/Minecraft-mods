@@ -62,9 +62,10 @@ class BundleVerificationTest {
             }
         }
 
-        assertEquals(34, entryCount, "Expected 34 JarInJar archives (28 mods + Sodium split into 6 entries)");
+        assertEquals(37, entryCount, "Expected 37 JarInJar archives (32 mods + Sodium split into 6 entries)");
         for (String requiredMod : List.of(
                 "create", "aeronautics_bundled", "sable", "sodium",
+                "ferritecore", "entityculling", "immediatelyfast",
                 "godtechascension", "simulatedcoasters", "tfmg", "jei", "xaerominimap",
                 "geckolib", "create_flight_control", "aeronautics_utility_objects"
         )) {
