@@ -129,6 +129,9 @@ public final class GodTechEvents {
         if (!(player.level() instanceof ServerLevel serverLevel)) {
             return;
         }
+        if (player.tickCount % 4 != 0) {
+            return;
+        }
         MinecraftServer server = serverLevel.getServer();
         UUID uuid = player.getUUID();
 

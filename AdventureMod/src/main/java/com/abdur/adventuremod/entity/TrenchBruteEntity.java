@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -53,7 +54,14 @@ public class TrenchBruteEntity extends WaterAnimal {
             BlockPos pos,
             RandomSource random
     ) {
-        return pos.getY() <= 30 && level.getFluidState(pos).isSource();
+        return level.getDifficulty() != Difficulty.PEACEFUL
+                && pos.getY() <= 30
+                && level.getFluidState(pos).isSource();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.isPersistenceRequired();
     }
 
     @Override
@@ -78,7 +86,10 @@ public class TrenchBruteEntity extends WaterAnimal {
     }
 
     public static boolean isDeepTrenchTarget(LivingEntity target) {
-        return target != null && target.isInWaterOrBubble() && target.getY() <= AGGRO_DEPTH_Y;
+        return target != null
+                && target.level().getDifficulty() != Difficulty.PEACEFUL
+                && target.isInWaterOrBubble()
+                && target.getY() <= AGGRO_DEPTH_Y;
     }
 
     @Override
