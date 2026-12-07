@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  C",
+    " S ",
+    "I  "
+  ],
+  "key": {
+    "C": {
+      "item": "adventuremod:abyssal_core"
+    },
+    "S": {
+      "item": "adventuremod:abyssal_scale"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "adventuremod:abyssal_spear",
+    "count": 1
+  }
+}

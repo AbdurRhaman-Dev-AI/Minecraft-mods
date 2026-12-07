@@ -1,0 +1,108 @@
+package com.abdur.adventuremod.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+
+/**
+ * Fast, bioluminescent deep-ocean predator that attacks players who dive deep underwater (Y <= 44).
+ */
+public class AbyssalStalkerEntity extends WaterAnimal {
+
+    public static final double AGGRO_DEPTH_Y = 44.0D;
+
+    public AbyssalStalkerEntity(EntityType<? extends WaterAnimal> type, Level level) {
+        super(type, level);
+        this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.03F, 0.1F, true);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return WaterAnimal.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 26.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.95D)
+                .add(Attributes.ATTACK_DAMAGE, 6.0D)
+                .add(Attributes.FOLLOW_RANGE, 28.0D);
+    }
+
+    public static boolean checkDeepOceanSpawnRules(
+            EntityType<AbyssalStalkerEntity> type,
+            ServerLevelAccessor level,
+            MobSpawnType reason,
+            BlockPos pos,
+            RandomSource random
+    ) {
+        return pos.getY() <= 40 && WaterAnimal.checkSurfaceWaterAnimalSpawnRules(type, level, reason, pos, random)
+                || (pos.getY() <= 40 && level.getFluidState(pos).isSource());
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new WaterBoundPathNavigation(this, level);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.35D, true));
+        this.goalSelector.addGoal(2, new RandomSwimmingGoal(this, 1.0D, 30));
+
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(
+                this,
+                Player.class,
+                10,
+                true,
+                false,
+                target -> isDeepWaterTarget(target)
+        ));
+    }
+
+    public static boolean isDeepWaterTarget(LivingEntity target) {
+        return target != null && target.isInWaterOrBubble() && target.getY() <= AGGRO_DEPTH_Y;
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit && target instanceof LivingEntity living) {
+            living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
+            living.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0, false, true));
+        }
+        return hit;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.GUARDIAN_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.GUARDIAN_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.GUARDIAN_DEATH;
+    }
+}
