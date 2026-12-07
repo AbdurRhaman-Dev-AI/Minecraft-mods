@@ -5,7 +5,7 @@
     "minecraft": "1.21.1",
     "neoforge": "21.1.267",
     "modCount": 29,
-    "totalBytes": 165412742,
+    "totalBytes": 164172756,
     "mods": [
         {
             "fileName": "aeroworks-1.5.0.jar",
@@ -144,14 +144,6 @@
             "sha256": "6aba0f55c568834d98cac767283f98a8d41df34ad91f8d515839d062729ada6a"
         },
         {
-            "fileName": "godtrades5050-2.0.0.jar",
-            "modId": "godtrades5050",
-            "displayName": "GodTrades5050",
-            "version": "2.0.0",
-            "sizeBytes": 3147759,
-            "sha256": "3924053f8601d13734d283f95785c0596f8d1a1ba56ad9613acae9bf759fc570"
-        },
-        {
             "fileName": "jei-1.21.1-neoforge-19.70.0.469.jar",
             "modId": "jei",
             "displayName": "Just Enough Items",
@@ -198,6 +190,14 @@
             "version": "1.4.0",
             "sizeBytes": 153307,
             "sha256": "c33de4c321fc228f709d459f3b40e23217356a554dd5aae586fd5e2bd4743db3"
+        },
+        {
+            "fileName": "simulatedcoasters-0.1.6.jar",
+            "modId": "simulatedcoasters",
+            "displayName": "Create: Coasters Simulated",
+            "version": "0.1.6",
+            "sizeBytes": 1907773,
+            "sha256": "197c667ec57ff6d231b7fd81b270d96f4ba8109b02e706a6830d580e9d609cc5"
         },
         {
             "fileName": "sodium-neoforge-0.8.13+mc1.21.1.jar",

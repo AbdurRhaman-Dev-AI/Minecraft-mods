@@ -65,7 +65,7 @@ class BundleVerificationTest {
         assertEquals(34, entryCount, "Expected 34 JarInJar archives (28 mods + Sodium split into 6 entries)");
         for (String requiredMod : List.of(
                 "create", "aeronautics_bundled", "sable", "sodium",
-                "godtechascension", "godtrades5050", "tfmg", "jei", "xaerominimap",
+                "godtechascension", "simulatedcoasters", "tfmg", "jei", "xaerominimap",
                 "geckolib", "create_flight_control", "aeronautics_utility_objects"
         )) {
             assertNotNull(modIdOwners.get(requiredMod), "Expected embedded modId: " + requiredMod);
