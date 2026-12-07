@@ -837,4 +837,46 @@ public class GodTechServerTest {
         assertNotNull(cl.getResource("resourcepacks/clean_glass/assets/minecraft/textures/block/glass.png"));
         assertNotNull(cl.getResource("resourcepacks/clean_glass/assets/create/textures/block/palettes/framed_glass_connected.png"));
     }
+
+    @Test
+    void testRenameEnchantingTagsAndPlayerTracker() throws Exception {
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        try (var tomlStream = cl.getResourceAsStream("META-INF/neoforge.mods.toml")) {
+            assertNotNull(tomlStream);
+            String toml = new String(tomlStream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(toml.contains("displayName = \"Create: Godtech\""));
+        }
+
+        for (String tag : List.of("sword", "sharp_weapon", "fire_aspect", "weapon",
+                "mining", "mining_loot", "head_armor", "chest_armor", "leg_armor", "foot_armor", "armor")) {
+            assertNotNull(cl.getResource("data/minecraft/tags/item/enchantable/" + tag + ".json"),
+                    "Missing enchantable tag: " + tag);
+        }
+
+        com.abdur.godtechascension.client.PlayerTrackerState.clear();
+        assertEquals(com.abdur.godtechascension.client.PlayerTrackerState.Mode.OFF,
+                com.abdur.godtechascension.client.PlayerTrackerState.getMode());
+        assertEquals(com.abdur.godtechascension.client.PlayerTrackerState.Mode.NAMES_AND_ARROWS,
+                com.abdur.godtechascension.client.PlayerTrackerState.cycleMode());
+        assertEquals(com.abdur.godtechascension.client.PlayerTrackerState.Mode.ARROWS_ONLY,
+                com.abdur.godtechascension.client.PlayerTrackerState.cycleMode());
+        assertEquals(com.abdur.godtechascension.client.PlayerTrackerState.Mode.OFF,
+                com.abdur.godtechascension.client.PlayerTrackerState.cycleMode());
+
+        // Bearing directly ahead (viewer yaw=0 faces +Z, target at (0, +20))
+        double relAhead = com.abdur.godtechascension.client.PlayerTrackerState.relativeYawDegrees(0.0F, 0.0, 0.0, 0.0, 20.0);
+        assertEquals(0.0D, relAhead, 0.01D);
+
+        var payload = new com.abdur.godtechascension.network.GodTechNetwork.PlayerLocationsPayload(List.of(
+                new com.abdur.godtechascension.network.GodTechNetwork.TrackedPlayerEntry(
+                        java.util.UUID.randomUUID(), "Alex", 10.5, 64.0, -25.25, "minecraft:overworld")
+        ));
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(
+                io.netty.buffer.Unpooled.buffer(), net.minecraft.core.RegistryAccess.EMPTY,
+                net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+        com.abdur.godtechascension.network.GodTechNetwork.PlayerLocationsPayload.STREAM_CODEC.encode(buf, payload);
+        var decoded = com.abdur.godtechascension.network.GodTechNetwork.PlayerLocationsPayload.STREAM_CODEC.decode(buf);
+        assertEquals(1, decoded.players().size());
+        assertEquals("Alex", decoded.players().get(0).name());
+    }
 }

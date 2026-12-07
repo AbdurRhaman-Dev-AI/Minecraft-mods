@@ -5,7 +5,7 @@ license = "MIT"
 [[mods]]
 modId = "godtechascension"
 version = "3.0.0"
-displayName = "GodTech: Ascension"
+displayName = "Create: Godtech"
 authors = "Abdur"
 description = '''
 Endgame sci-fi & Create kinetic industrial progression mod with 1-block and 4x2x2 MK-V Arc Reactors (1,474,560 su + 100,000 FE/t), Alloy Synthesizer, Ascension Exosuit (with built-in Engineer's Goggles), Blaze Powder Jetpack, Plasma Railgun, Warp Beacons, JEI support, and Hold [W] animated guides.

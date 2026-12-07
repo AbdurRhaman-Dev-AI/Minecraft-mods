@@ -1,12 +1,15 @@
 package com.abdur.godtechascension.network;
 
 import com.abdur.godtechascension.GodTechAscension;
+import com.abdur.godtechascension.client.PlayerTrackerState;
 import com.abdur.godtechascension.item.AscensionJetpackItem;
 import com.abdur.godtechascension.item.GodPickaxeItem;
 import com.abdur.godtechascension.item.PlasmaRailgunItem;
 import com.abdur.godtechascension.registry.ModItems;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +20,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Registers network payloads for GodTech: Ascension (Jetpack storage, Plasma Pistol firing, Bedrock breaking).
@@ -61,6 +68,31 @@ public final class GodTechNetwork {
         }
     }
 
+    public record TrackedPlayerEntry(UUID id, String name, double x, double y, double z, String dimension) {
+        public static final StreamCodec<ByteBuf, TrackedPlayerEntry> STREAM_CODEC = StreamCodec.composite(
+                UUIDUtil.STREAM_CODEC, TrackedPlayerEntry::id,
+                ByteBufCodecs.STRING_UTF8, TrackedPlayerEntry::name,
+                ByteBufCodecs.DOUBLE, TrackedPlayerEntry::x,
+                ByteBufCodecs.DOUBLE, TrackedPlayerEntry::y,
+                ByteBufCodecs.DOUBLE, TrackedPlayerEntry::z,
+                ByteBufCodecs.STRING_UTF8, TrackedPlayerEntry::dimension,
+                TrackedPlayerEntry::new
+        );
+    }
+
+    public record PlayerLocationsPayload(List<TrackedPlayerEntry> players) implements CustomPacketPayload {
+        public static final Type<PlayerLocationsPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "player_locations"));
+        public static final StreamCodec<ByteBuf, PlayerLocationsPayload> STREAM_CODEC =
+                TrackedPlayerEntry.STREAM_CODEC.apply(ByteBufCodecs.list())
+                        .map(PlayerLocationsPayload::new, PlayerLocationsPayload::players);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     private GodTechNetwork() {
     }
 
@@ -80,6 +112,11 @@ public final class GodTechNetwork {
                 BreakBedrockPayload.TYPE,
                 BreakBedrockPayload.STREAM_CODEC,
                 GodTechNetwork::handleBreakBedrock
+        );
+        registrar.playToClient(
+                PlayerLocationsPayload.TYPE,
+                PlayerLocationsPayload.STREAM_CODEC,
+                GodTechNetwork::handlePlayerLocations
         );
     }
 
@@ -123,5 +160,9 @@ public final class GodTechNetwork {
                 GodPickaxeItem.breakBedrock(serverPlayer, sl, payload.pos());
             }
         });
+    }
+
+    private static void handlePlayerLocations(PlayerLocationsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> PlayerTrackerState.updatePlayers(payload.players()));
     }
 }

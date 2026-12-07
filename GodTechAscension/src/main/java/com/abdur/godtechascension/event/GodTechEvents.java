@@ -30,9 +30,13 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,6 +56,43 @@ public final class GodTechEvents {
     private static final Map<UUID, TrackedLight> SUIT_LIGHTS = new ConcurrentHashMap<>();
 
     private GodTechEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
+            broadcastPlayerLocations(sp.getServer());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTickPost(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 10 == 0) {
+            broadcastPlayerLocations(server);
+        }
+    }
+
+    private static void broadcastPlayerLocations(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        var players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) {
+            return;
+        }
+        List<GodTechNetwork.TrackedPlayerEntry> entries = new ArrayList<>(players.size());
+        for (var sp : players) {
+            entries.add(new GodTechNetwork.TrackedPlayerEntry(
+                    sp.getUUID(),
+                    sp.getGameProfile().getName(),
+                    sp.getX(),
+                    sp.getY(),
+                    sp.getZ(),
+                    sp.level().dimension().location().toString()
+            ));
+        }
+        PacketDistributor.sendToAllPlayers(new GodTechNetwork.PlayerLocationsPayload(entries));
     }
 
     @SubscribeEvent

@@ -88,6 +88,13 @@ public final class GodTechClientSetup {
             "key.categories.godtechascension"
     );
 
+    public static final KeyMapping KEY_PLAYER_TRACKER = new KeyMapping(
+            "key.godtechascension.player_tracker",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_TAB,
+            "key.categories.godtechascension"
+    );
+
     private static final DustParticleOptions SUIT_BLUE_GLOW_PARTICLE =
             new DustParticleOptions(new Vector3f(0.08F, 0.78F, 1.0F), 0.55F);
 
@@ -103,6 +110,22 @@ public final class GodTechClientSetup {
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             ArcReactorSoundManager.stopAll();
             OilGuidanceState.clearAll();
+            PlayerTrackerState.clear();
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.screen != null || e.getAction() != GLFW.GLFW_PRESS) {
+                return;
+            }
+            if (KEY_PLAYER_TRACKER.matches(e.getKey(), e.getScanCode())) {
+                PlayerTrackerState.Mode mode = PlayerTrackerState.cycleMode();
+                ChatFormatting fmt = switch (mode) {
+                    case NAMES_AND_ARROWS -> ChatFormatting.AQUA;
+                    case ARROWS_ONLY -> ChatFormatting.GOLD;
+                    case OFF -> ChatFormatting.GRAY;
+                };
+                mc.player.displayClientMessage(Component.literal(mode.label()).withStyle(fmt), true);
+            }
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             OilGuidanceState.tickClient();
@@ -259,6 +282,7 @@ public final class GodTechClientSetup {
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(KEY_OPEN_JETPACK_STORAGE);
+        event.register(KEY_PLAYER_TRACKER);
     }
 
     @SubscribeEvent
@@ -406,6 +430,11 @@ public final class GodTechClientSetup {
                 VanillaGuiLayers.HOTBAR,
                 ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "oil_guidance_hud"),
                 OilGuidanceHudOverlay::render
+        );
+        event.registerAbove(
+                VanillaGuiLayers.HOTBAR,
+                ResourceLocation.fromNamespaceAndPath(GodTechAscension.MODID, "player_tracker_hud"),
+                PlayerTrackerOverlay::render
         );
     }
 }

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "godtechascension:ascension_helmet",
+    "godtechascension:ascension_chestplate",
+    "godtechascension:ascension_leggings",
+    "godtechascension:ascension_boots",
+    "godtechascension:ascension_jetpack"
+  ]
+}
