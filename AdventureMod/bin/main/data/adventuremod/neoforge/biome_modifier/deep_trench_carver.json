@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_deep_ocean",
+  "features": "adventuremod:deep_trench_carver",
+  "step": "lakes"
+}

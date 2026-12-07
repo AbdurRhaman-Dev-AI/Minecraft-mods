@@ -39,7 +39,7 @@ import java.util.EnumSet;
 /**
  * Ricardo Milos: peaceful 100-heart (200 HP) Wandering Trader variant that follows nearby
  * players, plays looping DotA music audible within 25 blocks until death/despawn, sells the
- * DotA Music Disc, Red Head Bandana, and USA Flag Shorts, and despawns 10 minutes after trading.
+ * DotA Music Disc, Red Head Bandana, and USA Flag Shorts, and despawns 10 minutes after spawning.
  */
 public class RicardoEntity extends PathfinderMob implements Merchant {
 
@@ -51,7 +51,7 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
 
     private @Nullable Player tradingPlayer;
     private @Nullable MerchantOffers offers;
-    private int postTradeDespawnTicks = -1;
+    private int postTradeDespawnTicks = POST_TRADE_DESPAWN_TICKS;
 
     public RicardoEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -246,16 +246,6 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
         if (this.tradingPlayer != null && offer.shouldRewardExp() && offer.getXp() > 0) {
             this.tradingPlayer.giveExperiencePoints(offer.getXp());
         }
-        if (this.postTradeDespawnTicks < 0) {
-            this.postTradeDespawnTicks = POST_TRADE_DESPAWN_TICKS;
-            if (this.tradingPlayer != null) {
-                this.tradingPlayer.displayClientMessage(
-                        Component.literal("Ricardo will vanish in 10 minutes! Enjoy your items!")
-                                .withStyle(ChatFormatting.GOLD),
-                        true
-                );
-            }
-        }
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(
                     ParticleTypes.NOTE,
@@ -309,7 +299,8 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains(NBT_DESPAWN_TIMER)) {
-            this.postTradeDespawnTicks = tag.getInt(NBT_DESPAWN_TIMER);
+            int loadedTimer = tag.getInt(NBT_DESPAWN_TIMER);
+            this.postTradeDespawnTicks = loadedTimer > 0 ? loadedTimer : POST_TRADE_DESPAWN_TICKS;
         }
         if (tag.contains(NBT_OFFERS)) {
             MerchantOffers loaded = MobMerchant.decodeOffers(this.registryAccess(), tag.get(NBT_OFFERS));

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "simulated"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": { "item": "create:steam_whistle" },
+    "C": { "item": "create:rotation_speed_controller" },
+    "E": { "item": "create:steam_engine" },
+    "R": { "item": "godtechascension:reactor_core" },
+    "O": { "item": "minecraft:oxidized_copper" }
+  },
+  "pattern": [
+    "WCW",
+    "ERE",
+    "EOE"
+  ],
+  "result": { "id": "godtechascension:arc_reactor", "count": 1 }
+}

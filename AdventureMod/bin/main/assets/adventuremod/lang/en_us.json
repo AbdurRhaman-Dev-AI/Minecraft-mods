@@ -1,0 +1,23 @@
+{
+  "itemGroup.adventuremod": "Adventure Mod",
+  "block.adventuremod.abyssal_stone": "Abyssal Stone",
+  "block.adventuremod.abyssal_vent_crystal": "Abyssal Vent Crystal",
+  "block.adventuremod.explorer_lantern": "Explorer Lantern",
+  "block.adventuremod.climbing_rope": "Climbing Rope",
+  "block.adventuremod.adventure_crate": "Adventure Crate",
+  "item.adventuremod.abyssal_scale": "Abyssal Scale",
+  "item.adventuremod.abyssal_core": "Abyssal Core",
+  "item.adventuremod.abyssal_spear": "Abyssal Spear",
+  "item.adventuremod.abyssal_stalker_spawn_egg": "Abyssal Stalker Spawn Egg",
+  "item.adventuremod.trench_brute_spawn_egg": "Trench Brute Spawn Egg",
+  "item.adventuremod.sky_falcon_spawn_egg": "Sky Falcon Spawn Egg",
+  "item.adventuremod.forest_stag_spawn_egg": "Forest Stag Spawn Egg",
+  "entity.adventuremod.abyssal_stalker": "Abyssal Stalker",
+  "entity.adventuremod.trench_brute": "Trench Brute",
+  "entity.adventuremod.sky_falcon": "Sky Falcon",
+  "entity.adventuremod.forest_stag": "Forest Stag",
+  "biome.adventuremod.abyssal_trench": "Abyssal Trench",
+  "biome.adventuremod.emerald_highlands": "Emerald Highlands",
+  "biome.adventuremod.mystic_grove": "Mystic Grove",
+  "tooltip.adventuremod.abyssal_spear": "Deals +4 bonus damage underwater and grants Dolphin's Grace."
+}

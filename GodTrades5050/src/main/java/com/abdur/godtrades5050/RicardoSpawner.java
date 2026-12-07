@@ -23,12 +23,14 @@ import java.util.List;
  */
 public final class RicardoSpawner {
 
-    private static final int CHECK_INTERVAL_TICKS = 1200; // check every 60s
+    public static final int CHECK_INTERVAL_TICKS = 2400; // check every 2 minutes
+    public static final int SPAWN_CHANCE_DENOMINATOR = 25; // 4% chance per check (low spawn rate)
+    public static final int POST_SPAWN_COOLDOWN_TICKS = 24000; // 20 min cooldown after a spawn
     private static final double MIN_SPAWN_DIST = 10.0D;
     private static final double MAX_SPAWN_DIST = 22.0D;
     private static final double NO_DUPLICATE_RADIUS = 96.0D;
 
-    private static int spawnCountdown = 6000; // initial 5 min wait before first random roll
+    private static int spawnCountdown = 12000; // initial 10 min wait before first random roll
 
     private RicardoSpawner() {
     }
@@ -66,8 +68,8 @@ public final class RicardoSpawner {
         spawnCountdown = CHECK_INTERVAL_TICKS;
 
         RandomSource random = overworld.random;
-        // Wandering Trader-style ~10% roll per minute check when no Ricardo is nearby
-        if (random.nextInt(10) != 0) {
+        // Low spawn rate: 4% chance every 2 minutes when no Ricardo is nearby
+        if (random.nextInt(SPAWN_CHANCE_DENOMINATOR) != 0) {
             return;
         }
 
@@ -105,7 +107,7 @@ public final class RicardoSpawner {
                             true
                     );
                 }
-                spawnCountdown = 12000; // cool down 10 min after a successful spawn
+                spawnCountdown = POST_SPAWN_COOLDOWN_TICKS; // cool down 20 min after a successful spawn
                 return;
             }
         }

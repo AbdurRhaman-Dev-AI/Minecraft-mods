@@ -1,0 +1,11 @@
+{
+  "ricardo_dota": {
+    "subtitle": "subtitles.godtrades5050.ricardo_dota",
+    "sounds": [
+      {
+        "name": "godtrades5050:ricardo_dota",
+        "stream": true
+      }
+    ]
+  }
+}

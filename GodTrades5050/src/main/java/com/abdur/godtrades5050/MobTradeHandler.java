@@ -11,13 +11,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -75,8 +79,8 @@ public final class MobTradeHandler {
 
     /**
      * Shift+Right-Click opens trades on any mob. Plain Right-Click also opens trades
-     * on hostile mobs, or on non-rideable/non-tameable mobs when empty-handed, so
-     * normal breeding/milking/shearing/riding still works naturally.
+     * on hostile mobs, on Cows and Sheep (unless milking/shearing/dyeing/leading/naming),
+     * or on non-rideable/non-tameable mobs when empty-handed.
      */
     public static boolean shouldOpenMobTrade(Player player, Mob mob, ItemStack held) {
         if (player.isShiftKeyDown()) {
@@ -84,6 +88,14 @@ public final class MobTradeHandler {
         }
         if (mob instanceof Enemy) {
             return true;
+        }
+        if (mob instanceof Cow || mob instanceof Sheep) {
+            return !held.is(Items.BUCKET)
+                    && !held.is(Items.BOWL)
+                    && !held.is(Items.SHEARS)
+                    && !held.is(Items.LEAD)
+                    && !held.is(Items.NAME_TAG)
+                    && !(held.getItem() instanceof DyeItem);
         }
         if (held.isEmpty()
                 && !(mob instanceof TamableAnimal)
