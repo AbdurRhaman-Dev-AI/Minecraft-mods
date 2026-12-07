@@ -418,8 +418,8 @@ public class GodTechServerTest {
             double ratio = (double) boostCount / (double) Math.max(1, origCount);
             ratios.put(check.placedFeatureId(), origCount + " -> " + boostCount + " (" + String.format("%.2fx", ratio) + ")");
 
-            assertTrue(ratio >= 8.5 && ratio <= 11.5,
-                    "Expected ~10x vein placement multiplier for " + check.placedFeatureId() + ", got " + ratios.get(check.placedFeatureId()));
+            assertTrue(ratio >= 4.2 && ratio <= 6.2,
+                    "Expected ~5x vein placement multiplier for " + check.placedFeatureId() + ", got " + ratios.get(check.placedFeatureId()));
         }
 
         System.out.println("ORE_MULTIPLIER_VERIFICATION_2000_CHUNKS=" + ratios);

@@ -20,14 +20,14 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Multiplies spawn frequency by 10x for all vanilla ores (including Iron, Gold, Copper,
+ * Multiplies spawn frequency by 5x for all vanilla ores (including Iron, Gold, Copper,
  * Diamond, Emerald, Redstone, Lapis, Coal, Quartz, and Ancient Debris) and all modded
  * ores/oil reservoirs (Titanium, Zinc, Uranium, Thorium, Lead, Lithium, Nickel, Nitrate,
  * and TFMG Oil Deposits/Wells) without inflating vanilla dirt/gravel/stone pockets.
  */
 public final class BoostAllOresBiomeModifier implements BiomeModifier {
 
-    public static final int ORE_MULTIPLIER = 10;
+    public static final int ORE_MULTIPLIER = 5;
     public static final MapCodec<BoostAllOresBiomeModifier> CODEC = MapCodec.unit(BoostAllOresBiomeModifier::new);
 
     private static final Set<String> EXCLUDED_MINECRAFT_ORES = Set.of(
