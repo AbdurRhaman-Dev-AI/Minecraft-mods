@@ -1,11 +1,11 @@
 {
-    "bundleName": "Create Mod Addons",
+    "bundleName": "Create Mod",
     "bundleId": "createmodaddons",
     "version": "1.0.0",
     "minecraft": "1.21.1",
     "neoforge": "21.1.267",
-    "modCount": 26,
-    "totalBytes": 157874738,
+    "modCount": 29,
+    "totalBytes": 165410827,
     "mods": [
         {
             "fileName": "aeroworks-1.5.0.jar",
@@ -56,12 +56,28 @@
             "sha256": "8760fa997cadb324dbfdf2106b3035b8360e5fc6889b8f43a54f24171b31267f"
         },
         {
+            "fileName": "create_aeronautics_transmission_linkage-0.2.9.jar",
+            "modId": "aeronautics_utility_objects",
+            "displayName": "Create Aeronautics: Transmission & Linkage",
+            "version": "0.2.9",
+            "sizeBytes": 736565,
+            "sha256": "2b1015c61e66e6e9df0e74e819e2797882b9ca246afc431984858fce95752c41"
+        },
+        {
             "fileName": "create_connected-1.3.3-mc1.21.1.jar",
             "modId": "create_connected",
             "displayName": "Create: Connected",
             "version": "1.3.3-mc1.21.1",
             "sizeBytes": 6786784,
             "sha256": "89d2404d2d5bc696b1813e39b9d1616a41888f74a648771152b0b0323a490265"
+        },
+        {
+            "fileName": "create_flight_control-neoforge-0.8.5.jar",
+            "modId": "create_flight_control",
+            "displayName": "Create: Flight Control",
+            "version": "0.8.5",
+            "sizeBytes": 6099288,
+            "sha256": "d8bb4d474ae798b4fd12eb5e5e4f34e7d4b63d451a236d37516f73f194cf5cc4"
         },
         {
             "fileName": "create_submarine-3.4.8.jar",
@@ -112,12 +128,20 @@
             "sha256": "2598d248c4820d58c5fb7e19ddf2106960d758b6ff7c419aa4bc57e176b2540b"
         },
         {
+            "fileName": "geckolib-neoforge-1.21.1-4.9.6.jar",
+            "modId": "geckolib",
+            "displayName": "GeckoLib 4",
+            "version": "4.9.6",
+            "sizeBytes": 639024,
+            "sha256": "f1d8bb6beb736d566e1ef5f9cf53ffe32d820668c79ca4599c856c61f4aed9ee"
+        },
+        {
             "fileName": "godtechascension-3.0.0.jar",
             "modId": "godtechascension",
-            "displayName": "GodTech: Ascension",
+            "displayName": "Create: Godtech",
             "version": "3.0.0",
-            "sizeBytes": 2013934,
-            "sha256": "ee6f3ac056d320d8deb84b4ae566d1815328fb32f096d90cf185673ba6f76447"
+            "sizeBytes": 2075146,
+            "sha256": "ae31fc40f1b6cf3998f46932185bd939ea2957c03199586ba37622fa0a9f66e5"
         },
         {
             "fileName": "godtrades5050-2.0.0.jar",
