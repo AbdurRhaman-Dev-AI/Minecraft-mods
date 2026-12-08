@@ -126,8 +126,8 @@ public class NecromancyServerTest {
                 assertNotNull(is, "Missing " + path);
                 BufferedImage img = ImageIO.read(is);
                 assertNotNull(img);
-                assertEquals(32, img.getWidth());
-                assertEquals(32, img.getHeight());
+                assertEquals(16, img.getWidth());
+                assertEquals(16, img.getHeight());
             }
         }
 

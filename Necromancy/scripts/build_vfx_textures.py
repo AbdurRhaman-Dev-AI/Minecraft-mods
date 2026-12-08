@@ -19,59 +19,62 @@ PREVIEW_PATH = Path(
 
 
 def build_smoke_frames() -> list[Image.Image]:
-    """Generates 8 32x32 RGBA billowing curling purple smoke sprites (evolving 0 -> 7)."""
+    """Generates 8 crisp 16x16 Minecraft-style pixel-art curling glowing purple smoke sprites (0 -> 7)."""
     PARTICLE_DIR.mkdir(parents=True, exist_ok=True)
-    S = 32
-    y, x = np.mgrid[0:S, 0:S].astype(np.float32)
-    nx = (x - (S - 1) * 0.5) / ((S - 1) * 0.45)
-    ny = (y - (S - 1) * 0.5) / ((S - 1) * 0.45)
-
+    S = 16
     frames: list[Image.Image] = []
-    rng = np.random.default_rng(2026)
+    rng = np.random.default_rng(777)
+
+    # Pixel-art puff templates across 8 evolution frames (multi-cluster blocks that expand & split into wisps)
+    clusters_by_frame = [
+        [(8.0, 9.0, 3.6, 1.0), (6.2, 7.5, 2.5, 0.85), (10.0, 8.0, 2.4, 0.82)],
+        [(7.8, 8.2, 4.1, 1.0), (5.5, 6.8, 2.8, 0.85), (10.5, 7.2, 2.6, 0.82), (8.2, 5.4, 2.1, 0.72)],
+        [(7.6, 7.6, 4.4, 0.95), (4.8, 6.2, 3.0, 0.82), (10.8, 6.8, 2.9, 0.80), (8.5, 4.4, 2.4, 0.72)],
+        [(7.5, 7.2, 4.2, 0.85), (4.2, 5.5, 3.1, 0.78), (11.2, 6.0, 3.0, 0.75), (8.8, 3.8, 2.5, 0.68), (6.5, 10.2, 2.0, 0.55)],
+        [(7.5, 6.8, 3.6, 0.72), (3.8, 4.8, 2.9, 0.72), (11.5, 5.2, 2.9, 0.70), (9.0, 3.2, 2.4, 0.65), (5.5, 10.0, 2.1, 0.50)],
+        [(7.4, 6.4, 2.9, 0.58), (3.4, 4.3, 2.6, 0.62), (11.8, 4.6, 2.6, 0.60), (9.2, 2.8, 2.2, 0.55), (4.8, 9.8, 1.9, 0.42)],
+        [(7.2, 6.0, 2.2, 0.44), (3.1, 3.9, 2.2, 0.48), (12.0, 4.2, 2.2, 0.46), (9.4, 2.5, 1.9, 0.44), (4.3, 9.6, 1.5, 0.30)],
+        [(7.0, 5.6, 1.7, 0.30), (3.0, 3.6, 1.8, 0.34), (12.2, 3.8, 1.8, 0.32), (9.6, 2.2, 1.5, 0.30)],
+    ]
+
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
 
     for f in range(8):
-        t = f / 7.0
-        # Rising curling center shift
-        cx = 0.08 * np.sin(t * 2.2 * np.pi)
-        cy = 0.14 - t * 0.28
+        density = np.zeros((S, S), dtype=np.float32)
+        for cx, cy, rad, w in clusters_by_frame[f]:
+            # Slightly squarish Chebyshev + Euclidean hybrid distance gives authentic crisp Minecraft pixel clouds
+            dx = np.abs(xx - cx)
+            dy = np.abs(yy - cy)
+            dist = 0.65 * np.sqrt(dx * dx + dy * dy) + 0.35 * np.maximum(dx, dy)
+            val = np.clip(1.0 - dist / rad, 0.0, 1.0) * w
+            density = np.maximum(density, val)
 
-        # Swirling turbulent lobes (non-circular curling smoke wisps!)
-        ang = t * 1.45 + np.arctan2(ny - cy, nx - cx) * 2.0
-        curl_x = nx + 0.14 * np.sin(ny * 3.8 + t * 3.2)
-        curl_y = ny + 0.12 * np.cos(nx * 3.5 - t * 2.8)
+        # Subtle crisp pixel-level dither variation (quantized, NOT blurry)
+        dither = rng.uniform(-0.08, 0.08, (S, S)).astype(np.float32)
+        d = np.clip(density + dither * (density > 0.12), 0.0, 1.0)
 
-        scale = 0.58 + 0.48 * (t ** 0.7)
-        d_main = np.sqrt(((curl_x - cx) / scale) ** 2 + ((curl_y - cy) / scale) ** 2)
+        # Hard/crisp pixel-art palette bands: outer shadow purple rim -> mid neon violet -> bright magenta-white core
+        rgba = np.zeros((S, S, 4), dtype=np.uint8)
+        fade_a = max(0.32, 1.0 - 0.10 * f)
 
-        # Secondary curling tendrils that split as smoke dissipates
-        spread = 0.22 + 0.36 * t
-        l1 = np.exp(-(((nx - (cx - spread)) / (0.42 + 0.22 * t)) ** 2 + ((ny - (cy + 0.18 * spread)) / (0.44 + 0.22 * t)) ** 2))
-        l2 = np.exp(-(((nx - (cx + spread * 0.9)) / (0.40 + 0.20 * t)) ** 2 + ((ny - (cy - 0.28 * spread)) / (0.42 + 0.22 * t)) ** 2))
-        l3 = np.exp(-(((nx - cx * 0.5) / (0.46 + 0.25 * t)) ** 2 + ((ny - (cy - 0.38 * spread)) / (0.38 + 0.20 * t)) ** 2))
+        m_rim = d >= 0.18
+        m_mid = d >= 0.40
+        m_bright = d >= 0.62
+        m_core = d >= 0.80
 
-        noise = rng.normal(0.0, 1.0, (S, S)).astype(np.float32)
-        noise = ndimage.gaussian_filter(noise, sigma=1.6)
-        noise = (noise - noise.min()) / max(noise.max() - noise.min(), 1e-5)
+        rgba[m_rim] = [68, 12, 118, int(round(205 * fade_a))]       # Deep shadow purple smoke rim
+        rgba[m_mid] = [132, 24, 214, int(round(230 * fade_a))]      # Rich purple smoke body
+        rgba[m_bright] = [210, 56, 255, int(round(245 * fade_a))]   # Neon violet inner glow
+        rgba[m_core] = [255, 168, 255, int(round(255 * fade_a))]    # Incandescent white-magenta core
 
-        density = np.exp(-(d_main ** 2) * 1.45) * 0.75 + 0.42 * l1 + 0.42 * l2 + 0.35 * l3
-        density *= (0.72 + 0.50 * noise)
-        # Cut thin wispy holes as frames 5..7 dissipate cleanly while keeping bold early glow
-        cut = 0.14 + 0.30 * (t ** 1.45)
-        edge_vignette = np.clip(1.0 - (np.sqrt(nx ** 2 + ny ** 2) / 1.05) ** 4.0, 0.0, 1.0)
-        alpha = np.clip((density - cut) / 0.52, 0.0, 1.0) * edge_vignette * (1.0 - 0.38 * (t ** 1.8))
+        # Clear outer 1px border so particle atlas bleed stays spotless
+        rgba[0, :, :] = 0
+        rgba[-1, :, :] = 0
+        rgba[:, 0, :] = 0
+        rgba[:, -1, :] = 0
 
-        # Vivid glowing neon-violet/magenta inner core surrounded by rich deep purple smoke curls
-        glow = np.clip((density - (cut + 0.08)) / 0.55, 0.0, 1.0) * (1.0 - 0.28 * t)
-        hot = np.clip((density - (cut + 0.28)) / 0.45, 0.0, 1.0) * (1.0 - 0.38 * t)
-
-        r = np.clip(82 + (216 - 82) * glow + (255 - 216) * hot, 0, 255)
-        g = np.clip(14 + (64 - 14) * (glow ** 1.2) + (210 - 64) * (hot ** 1.15), 0, 255)
-        b = np.clip(138 + (255 - 138) * (glow ** 0.65), 0, 255)
-        a = np.clip(alpha * 255.0, 0, 255)
-
-        img = Image.fromarray(np.dstack([r, g, b, a]).astype(np.uint8), mode="RGBA")
-        out_path = PARTICLE_DIR / f"purple_smoke_{f}.png"
-        img.save(out_path, optimize=True)
+        img = Image.fromarray(rgba, mode="RGBA")
+        img.save(PARTICLE_DIR / f"purple_smoke_{f}.png", optimize=True)
         frames.append(img)
 
     return frames

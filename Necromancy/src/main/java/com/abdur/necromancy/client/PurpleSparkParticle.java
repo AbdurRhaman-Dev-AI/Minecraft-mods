@@ -35,9 +35,9 @@ public class PurpleSparkParticle extends TextureSheetParticle {
         this.zd = zd;
         this.hasPhysics = false;
         this.gravity = 0.0F;
-        this.friction = 0.93F;
-        this.lifetime = 14 + this.random.nextInt(9);
-        this.baseSize = 0.15F + this.random.nextFloat() * 0.08F;
+        this.friction = 0.92F;
+        this.lifetime = 12 + this.random.nextInt(8);
+        this.baseSize = 0.08F + this.random.nextFloat() * 0.045F;
         this.quadSize = this.baseSize;
         this.rCol = 1.0F;
         this.gCol = 1.0F;
@@ -56,7 +56,7 @@ public class PurpleSparkParticle extends TextureSheetParticle {
             return;
         }
         float progress = this.age / (float) this.lifetime;
-        this.yd += 0.0032D;
+        this.yd += 0.0024D;
         this.move(this.xd, this.yd, this.zd);
         this.xd *= this.friction;
         this.yd *= 0.95F;

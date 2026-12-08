@@ -44,7 +44,7 @@ public final class ScytheVfxHandler {
             NecromancyMod.MODID, "textures/misc/purple_slash_glow.png");
 
     public static final int SMOKE_PULSE_INTERVAL_TICKS = 20; // bold smoke plume every 1 second (20 ticks)
-    private static final long SLASH_DURATION_MS = 320L;
+    private static final long SLASH_DURATION_MS = 280L;
     private static final int MAX_ACTIVE_SLASHES = 16;
     private static final double EFFECT_RADIUS_SQ = 36.0D * 36.0D;
 
@@ -126,114 +126,140 @@ public final class ScytheVfxHandler {
         float handSign = mainHand ? 1.0F : -1.0F;
 
         boolean pulseEverySecond = (gameTime % SMOKE_PULSE_INTERVAL_TICKS == 0);
+        boolean isLocalFirstPerson = player == mc.player && mc.options.getCameraType().isFirstPerson();
 
-        // First-person view: bold high-rising glowing purple smoke & sparks right off the blade (1s plume + moving stream)
-        if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
+        if (isLocalFirstPerson) {
+            // Anchor cleanly right off the on-screen scythe blade on the right (never blocking the crosshair)
             Vec3 eye = player.getEyePosition(1.0F);
             Vec3 look = player.getViewVector(1.0F).normalize();
             Vec3 worldUp = Math.abs(look.y) > 0.94D ? new Vec3(0.0D, 0.0D, 1.0D) : new Vec3(0.0D, 1.0D, 0.0D);
             Vec3 right = look.cross(worldUp).normalize();
             Vec3 up = right.cross(look).normalize();
 
+            // Continuous smooth curling wisp while holding
+            if (gameTime % 3 == 0) {
+                double fDist = 1.08D + rand.nextDouble() * 0.24D;
+                double rDist = (0.42D + rand.nextDouble() * 0.20D) * handSign;
+                double uDist = 0.06D + rand.nextDouble() * 0.28D;
+                Vec3 p = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
+                spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), p.x, p.y, p.z,
+                        dx * 0.18D + (rand.nextDouble() - 0.5D) * 0.012D,
+                        0.032D + rand.nextDouble() * 0.016D,
+                        dz * 0.18D + (rand.nextDouble() - 0.5D) * 0.012D);
+            }
+
+            // Clean rhythmic 1-second plume rising off the blade tip & halo hub
             if (pulseEverySecond) {
-                for (int i = 0; i < 10; i++) {
-                    double fDist = 1.35D + rand.nextDouble() * 0.70D;
-                    double rDist = (0.10D + rand.nextDouble() * 0.68D) * handSign;
-                    double uDist = 0.05D + rand.nextDouble() * 0.53D;
+                for (int i = 0; i < 4; i++) {
+                    double fDist = 1.05D + rand.nextDouble() * 0.30D;
+                    double rDist = (0.40D + rand.nextDouble() * 0.24D) * handSign;
+                    double uDist = 0.06D + rand.nextDouble() * 0.32D;
                     Vec3 p = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
-
                     spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), p.x, p.y, p.z,
-                            dx * 0.12D + (rand.nextDouble() - 0.5D) * 0.025D,
-                            0.045D + rand.nextDouble() * 0.035D,
-                            dz * 0.12D + (rand.nextDouble() - 0.5D) * 0.025D);
+                            dx * 0.15D + (rand.nextDouble() - 0.5D) * 0.018D,
+                            0.042D + rand.nextDouble() * 0.022D,
+                            dz * 0.15D + (rand.nextDouble() - 0.5D) * 0.018D);
                 }
-                for (int i = 0; i < 8; i++) {
-                    double fDist = 1.30D + rand.nextDouble() * 0.72D;
-                    double rDist = (0.12D + rand.nextDouble() * 0.64D) * handSign;
-                    double uDist = 0.06D + rand.nextDouble() * 0.55D;
+                for (int i = 0; i < 3; i++) {
+                    double fDist = 1.06D + rand.nextDouble() * 0.28D;
+                    double rDist = (0.40D + rand.nextDouble() * 0.24D) * handSign;
+                    double uDist = 0.08D + rand.nextDouble() * 0.30D;
                     Vec3 sp = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
-
                     spawnParticle(player, ModParticles.PURPLE_SPARK.get(), sp.x, sp.y, sp.z,
-                            (rand.nextDouble() - 0.5D) * 0.03D,
-                            0.040D + rand.nextDouble() * 0.035D,
-                            (rand.nextDouble() - 0.5D) * 0.03D);
+                            (rand.nextDouble() - 0.5D) * 0.020D,
+                            0.038D + rand.nextDouble() * 0.022D,
+                            (rand.nextDouble() - 0.5D) * 0.020D);
+                }
+            }
+
+            // Moving / Running / Sprinting: flowing purple smoke off blade + behind-player wake
+            if (moving || sprinting) {
+                int fpMove = sprinting ? 2 : 1;
+                for (int i = 0; i < fpMove; i++) {
+                    double fDist = 1.05D + rand.nextDouble() * 0.28D;
+                    double rDist = (0.42D + rand.nextDouble() * 0.22D) * handSign;
+                    double uDist = 0.04D + rand.nextDouble() * 0.30D;
+                    Vec3 p = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
+                    spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), p.x, p.y, p.z,
+                            dx * 0.12D + (rand.nextDouble() - 0.5D) * 0.014D,
+                            0.035D + rand.nextDouble() * 0.020D,
+                            dz * 0.12D + (rand.nextDouble() - 0.5D) * 0.014D);
+                }
+                if (gameTime % 2 == 0) {
+                    double fDist = 1.08D + rand.nextDouble() * 0.24D;
+                    double rDist = (0.44D + rand.nextDouble() * 0.20D) * handSign;
+                    double uDist = 0.06D + rand.nextDouble() * 0.28D;
+                    Vec3 sp = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
+                    spawnParticle(player, ModParticles.PURPLE_SPARK.get(), sp.x, sp.y, sp.z,
+                            (rand.nextDouble() - 0.5D) * 0.018D, 0.035D, (rand.nextDouble() - 0.5D) * 0.018D);
+                }
+                // Trailing wake behind player (stays behind camera view cleanly)
+                double wakeX = player.getX() - dx * 2.2D + (rand.nextDouble() - 0.5D) * 0.50D;
+                double wakeY = player.getY() + 0.55D + rand.nextDouble() * 0.85D;
+                double wakeZ = player.getZ() - dz * 2.2D + (rand.nextDouble() - 0.5D) * 0.50D;
+                spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), wakeX, wakeY, wakeZ,
+                        -dx * 0.22D, 0.032D + rand.nextDouble() * 0.020D, -dz * 0.22D);
+            }
+        } else {
+            // World/Third-Person aura, 1-second plume, & moving trail (F5 and other players)
+            double bodyYawRad = Math.toRadians(player.yBodyRot);
+            double sideX = -Math.cos(bodyYawRad) * 0.48D * handSign;
+            double sideZ = -Math.sin(bodyYawRad) * 0.48D * handSign;
+            double fwdX = -Math.sin(bodyYawRad) * 0.44D;
+            double fwdZ = Math.cos(bodyYawRad) * 0.44D;
+
+            double scytheX = player.getX() + sideX + fwdX;
+            double scytheY = player.getY() + 1.55D + (moving ? 0.12D : 0.0D);
+            double scytheZ = player.getZ() + sideZ + fwdZ;
+
+            if (gameTime % 3 == 0) {
+                spawnParticle(player, ModParticles.PURPLE_SMOKE.get(),
+                        scytheX + (rand.nextDouble() - 0.5D) * 0.34D,
+                        scytheY + (rand.nextDouble() - 0.5D) * 0.42D,
+                        scytheZ + (rand.nextDouble() - 0.5D) * 0.34D,
+                        -dx * 0.18D, 0.034D, -dz * 0.18D);
+            }
+
+            if (pulseEverySecond) {
+                for (int i = 0; i < 5; i++) {
+                    spawnParticle(player, ModParticles.PURPLE_SMOKE.get(),
+                            scytheX + (rand.nextDouble() - 0.5D) * 0.50D,
+                            player.getY() + 1.20D + rand.nextDouble() * 1.00D,
+                            scytheZ + (rand.nextDouble() - 0.5D) * 0.50D,
+                            -dx * 0.18D + (rand.nextDouble() - 0.5D) * 0.018D,
+                            0.044D + rand.nextDouble() * 0.025D,
+                            -dz * 0.18D + (rand.nextDouble() - 0.5D) * 0.018D);
+                }
+                for (int i = 0; i < 4; i++) {
+                    spawnParticle(player, ModParticles.PURPLE_SPARK.get(),
+                            scytheX + (rand.nextDouble() - 0.5D) * 0.50D,
+                            player.getY() + 1.25D + rand.nextDouble() * 0.95D,
+                            scytheZ + (rand.nextDouble() - 0.5D) * 0.50D,
+                            (rand.nextDouble() - 0.5D) * 0.022D,
+                            0.040D + rand.nextDouble() * 0.025D,
+                            (rand.nextDouble() - 0.5D) * 0.022D);
                 }
             }
 
             if (moving || sprinting) {
-                int moveCount = sprinting ? 3 : 2;
-                for (int i = 0; i < moveCount; i++) {
-                    double fDist = 1.35D + rand.nextDouble() * 0.58D;
-                    double rDist = (0.16D + rand.nextDouble() * 0.56D) * handSign;
-                    double uDist = 0.02D + rand.nextDouble() * 0.48D;
-                    Vec3 p = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
+                int count = sprinting ? 3 : 2;
+                for (int i = 0; i < count; i++) {
+                    double trailFrac = 0.55D + i * 0.55D;
+                    double px = player.getX() + sideX * 0.5D - dx * trailFrac + (rand.nextDouble() - 0.5D) * 0.50D;
+                    double py = player.getY() + 0.50D + rand.nextDouble() * 1.20D;
+                    double pz = player.getZ() + sideZ * 0.5D - dz * trailFrac + (rand.nextDouble() - 0.5D) * 0.50D;
 
-                    spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), p.x, p.y, p.z,
-                            dx * 0.15D + (rand.nextDouble() - 0.5D) * 0.018D,
-                            0.038D + rand.nextDouble() * 0.028D,
-                            dz * 0.15D + (rand.nextDouble() - 0.5D) * 0.018D);
+                    spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), px, py, pz,
+                            -dx * 0.24D + (rand.nextDouble() - 0.5D) * 0.016D,
+                            0.032D + rand.nextDouble() * 0.022D,
+                            -dz * 0.24D + (rand.nextDouble() - 0.5D) * 0.016D);
                 }
-                if (gameTime % 2 == 0) {
-                    double fDist = 1.38D + rand.nextDouble() * 0.52D;
-                    double rDist = (0.20D + rand.nextDouble() * 0.50D) * handSign;
-                    double uDist = 0.05D + rand.nextDouble() * 0.45D;
-                    Vec3 sp = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
-                    spawnParticle(player, ModParticles.PURPLE_SPARK.get(), sp.x, sp.y, sp.z,
-                            (rand.nextDouble() - 0.5D) * 0.02D, 0.035D + rand.nextDouble() * 0.025D, (rand.nextDouble() - 0.5D) * 0.02D);
-                }
+                spawnParticle(player, rand.nextInt(3) == 0 ? ParticleTypes.WITCH : ModParticles.PURPLE_SPARK.get(),
+                        scytheX - dx * 0.7D + (rand.nextDouble() - 0.5D) * 0.38D,
+                        scytheY + (rand.nextDouble() - 0.5D) * 0.40D,
+                        scytheZ - dz * 0.7D + (rand.nextDouble() - 0.5D) * 0.38D,
+                        -dx * 0.18D, 0.036D, -dz * 0.18D);
             }
-        }
-
-        // World/Third-Person aura, 1-second high plume, & moving trail (visible in F5 and to other players)
-        double bodyYawRad = Math.toRadians(player.yBodyRot);
-        double sideX = -Math.cos(bodyYawRad) * 0.48D * handSign;
-        double sideZ = -Math.sin(bodyYawRad) * 0.48D * handSign;
-        double fwdX = -Math.sin(bodyYawRad) * 0.42D;
-        double fwdZ = Math.cos(bodyYawRad) * 0.42D;
-
-        double scytheX = player.getX() + sideX + fwdX;
-        double scytheY = player.getY() + 1.50D + (moving ? 0.12D : 0.0D);
-        double scytheZ = player.getZ() + sideZ + fwdZ;
-
-        if (pulseEverySecond) {
-            for (int i = 0; i < 10; i++) {
-                spawnParticle(player, ModParticles.PURPLE_SMOKE.get(),
-                        scytheX + (rand.nextDouble() - 0.5D) * 0.65D,
-                        player.getY() + 1.10D + rand.nextDouble() * 1.30D,
-                        scytheZ + (rand.nextDouble() - 0.5D) * 0.65D,
-                        -dx * 0.18D + (rand.nextDouble() - 0.5D) * 0.022D,
-                        0.050D + rand.nextDouble() * 0.035D,
-                        -dz * 0.18D + (rand.nextDouble() - 0.5D) * 0.022D);
-            }
-            for (int i = 0; i < 8; i++) {
-                spawnParticle(player, ModParticles.PURPLE_SPARK.get(),
-                        scytheX + (rand.nextDouble() - 0.5D) * 0.65D,
-                        player.getY() + 1.15D + rand.nextDouble() * 1.25D,
-                        scytheZ + (rand.nextDouble() - 0.5D) * 0.65D,
-                        (rand.nextDouble() - 0.5D) * 0.028D,
-                        0.045D + rand.nextDouble() * 0.035D,
-                        (rand.nextDouble() - 0.5D) * 0.028D);
-            }
-        }
-
-        if (moving || sprinting) {
-            int count = sprinting ? 3 : 2;
-            for (int i = 0; i < count; i++) {
-                double trailFrac = 0.45D + i * 0.55D;
-                double px = player.getX() + sideX * 0.5D - dx * trailFrac + (rand.nextDouble() - 0.5D) * 0.58D;
-                double py = player.getY() + 0.45D + rand.nextDouble() * 1.35D;
-                double pz = player.getZ() + sideZ * 0.5D - dz * trailFrac + (rand.nextDouble() - 0.5D) * 0.58D;
-
-                spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), px, py, pz,
-                        -dx * 0.25D + (rand.nextDouble() - 0.5D) * 0.02D,
-                        0.032D + rand.nextDouble() * 0.028D,
-                        -dz * 0.25D + (rand.nextDouble() - 0.5D) * 0.02D);
-            }
-            spawnParticle(player, rand.nextInt(3) == 0 ? ParticleTypes.WITCH : ModParticles.PURPLE_SPARK.get(),
-                    scytheX - dx * 0.7D + (rand.nextDouble() - 0.5D) * 0.42D,
-                    scytheY + (rand.nextDouble() - 0.5D) * 0.45D,
-                    scytheZ - dz * 0.7D + (rand.nextDouble() - 0.5D) * 0.42D,
-                    -dx * 0.18D, 0.038D, -dz * 0.18D);
         }
     }
 
@@ -269,20 +295,20 @@ public final class ScytheVfxHandler {
             ACTIVE_SLASHES.add(new ActiveSlash(origin, look, arcRight, arcUp, Util.getMillis(), SLASH_DURATION_MS));
         }
 
-        // Sweep fullbright curling purple smoke & glowing violet star sparks across the attack arc
+        // Sweep crisp glowing purple smoke & violet star sparks across the attack arc
         RandomSource rand = player.level().random;
-        int steps = 22;
+        int steps = 16;
         double halfArc = Math.toRadians(76.0D);
         for (int i = 0; i < steps; i++) {
             double t = i / (double) (steps - 1);
             double theta = -halfArc + t * (2.0D * halfArc);
             Vec3 radialDir = look.scale(Math.cos(theta)).add(arcRight.scale(Math.sin(theta))).normalize();
-            double radius = 1.75D + (rand.nextDouble() - 0.5D) * 0.38D;
-            Vec3 p = origin.add(radialDir.scale(radius)).add(arcUp.scale((rand.nextDouble() - 0.5D) * 0.28D));
+            double radius = 1.65D + (rand.nextDouble() - 0.5D) * 0.35D;
+            Vec3 p = origin.add(radialDir.scale(radius)).add(arcUp.scale((rand.nextDouble() - 0.5D) * 0.25D));
 
             spawnParticle(player, ModParticles.PURPLE_SMOKE.get(),
                     p.x, p.y, p.z,
-                    radialDir.x * 0.06D, 0.040D + rand.nextDouble() * 0.025D, radialDir.z * 0.06D);
+                    radialDir.x * 0.06D, 0.038D + rand.nextDouble() * 0.022D, radialDir.z * 0.06D);
 
             if (i % 2 == 0) {
                 spawnParticle(player, ModParticles.PURPLE_SPARK.get(),
@@ -290,7 +316,7 @@ public final class ScytheVfxHandler {
                         radialDir.x * 0.08D, 0.035D, radialDir.z * 0.08D);
             }
             if (i % 4 == 0) {
-                spawnParticle(player, ParticleTypes.WITCH, p.x, p.y, p.z, 0.0D, 0.05D, 0.0D);
+                spawnParticle(player, ParticleTypes.WITCH, p.x, p.y, p.z, 0.0D, 0.045D, 0.0D);
             }
         }
     }
@@ -343,7 +369,7 @@ public final class ScytheVfxHandler {
         }
         int color = FastColor.ARGB32.color(alpha, 255, 220, 255);
 
-        float outerRadius = 1.75F + progress * 0.90F;
+        float outerRadius = 1.65F + progress * 0.75F;
         float width = 0.78F * (1.0F - 0.30F * progress);
         float innerRadius = Math.max(0.50F, outerRadius - width);
         float wallHalfHeight = 0.28F * (1.0F - 0.25F * progress);
