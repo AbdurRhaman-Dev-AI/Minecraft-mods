@@ -107,5 +107,14 @@ public class NecromancyServerTest {
             assertEquals(256, slashImg.getWidth());
             assertEquals(128, slashImg.getHeight());
         }
+
+        try (InputStream is = NecromancyMod.class.getClassLoader()
+                .getResourceAsStream("assets/necromancy/textures/misc/purple_smoke_puff.png")) {
+            assertNotNull(is, "Missing purple_smoke_puff.png");
+            BufferedImage smokeImg = ImageIO.read(is);
+            assertNotNull(smokeImg);
+            assertEquals(128, smokeImg.getWidth());
+            assertEquals(128, smokeImg.getHeight());
+        }
     }
 }

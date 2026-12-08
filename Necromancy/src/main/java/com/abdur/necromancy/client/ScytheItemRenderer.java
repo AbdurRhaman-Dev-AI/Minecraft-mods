@@ -35,6 +35,8 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
             NecromancyMod.MODID, "textures/item/necromancy_scythe_3d_emissive.png");
     private static final ResourceLocation ENERGY_SWIRL_TEX =
             ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
+    private static final ResourceLocation PURPLE_SMOKE_TEX = ResourceLocation.fromNamespaceAndPath(
+            NecromancyMod.MODID, "textures/misc/purple_smoke_puff.png");
     private static final String SCYTHE_MESH = "models/item/necromancy_scythe_mesh.bin";
 
     private static ScytheItemRenderer instance;
@@ -101,7 +103,9 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
                 || displayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
                 || displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
         if (heldInHand && mc.player != null) {
-            horizSpeed = (float) Math.hypot(mc.player.getX() - mc.player.xo, mc.player.getZ() - mc.player.zo);
+            double posSpd = Math.hypot(mc.player.getX() - mc.player.xo, mc.player.getZ() - mc.player.zo);
+            double velSpd = Math.hypot(mc.player.getDeltaMovement().x, mc.player.getDeltaMovement().z);
+            horizSpeed = (float) Math.max(posSpd, velSpd);
             sprinting = mc.player.isSprinting();
             if (mc.player.swinging) {
                 swingProgress = Mth.sin(mc.player.getAttackAnim(0.0F) * (float) Math.PI);
@@ -143,7 +147,74 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
         drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, swirlTint, true);
         poseStack.popPose();
 
+        // Pass 4: Animated 3D glowing purple smoke wisps drifting directly off the blade & hub when held
+        if (heldInHand) {
+            renderBladeSmokeWisps(poseStack.last(), bufferSource, timeSec, energyActivity, swingProgress);
+        }
+
         poseStack.popPose();
+    }
+
+    private void renderBladeSmokeWisps(
+            PoseStack.Pose pose,
+            MultiBufferSource bufferSource,
+            float timeSec,
+            float energyActivity,
+            float swingProgress
+    ) {
+        VertexConsumer smokeConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(PURPLE_SMOKE_TEX));
+        Matrix4f mat = pose.pose();
+        Matrix3f normMat = pose.normal();
+
+        // Anchor wisps along the crescent blade tip, middle edge, and glowing spiked hub
+        final float[] baseY = {0.72F, 0.90F, 1.06F, 1.12F, 0.98F, 0.84F, 1.02F, 0.78F, 0.56F, 0.35F};
+        final float[] baseZ = {-0.64F, -0.45F, -0.24F, 0.02F, 0.24F, 0.34F, -0.10F, -0.52F, -0.10F, 0.06F};
+
+        float driftRate = 0.75F + energyActivity * 1.15F;
+        for (int i = 0; i < baseY.length; i++) {
+            float life = (timeSec * driftRate + i * 0.137F) % 1.0F;
+            float fade = Mth.sin(life * (float) Math.PI);
+            int alpha = Mth.clamp(Math.round(fade * (165.0F + energyActivity * 75.0F)), 0, 255);
+            if (alpha <= 6) {
+                continue;
+            }
+            int col = swingProgress > 0.1F
+                    ? FastColor.ARGB32.color(alpha, 255, 195, 255)
+                    : FastColor.ARGB32.color(alpha, 232, 130, 255);
+
+            float px = 0.04F * Mth.sin(life * 5.0F + i * 1.9F);
+            float py = baseY[i] + life * (0.34F + energyActivity * 0.22F);
+            float pz = baseZ[i] + life * (0.16F + energyActivity * 0.42F);
+            float r = (0.14F + life * 0.16F) * (1.0F + swingProgress * 0.55F + energyActivity * 0.25F);
+
+            // Crossed quad 1 (XY plane) + Quad 2 (YZ plane) so puffs read volumetrically from every camera angle
+            emitSmokeQuadXY(mat, normMat, smokeConsumer, px, py, pz, r, col);
+            emitSmokeQuadYZ(mat, normMat, smokeConsumer, px, py, pz, r, col);
+        }
+    }
+
+    private static void emitSmokeQuadXY(Matrix4f mat, Matrix3f normMat, VertexConsumer c, float cx, float cy, float cz, float r, int col) {
+        c.addVertex(mat, cx - r, cy - r, cz).setColor(col).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+        c.addVertex(mat, cx + r, cy - r, cz).setColor(col).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+        c.addVertex(mat, cx + r, cy + r, cz).setColor(col).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+        c.addVertex(mat, cx - r, cy + r, cz).setColor(col).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+
+        c.addVertex(mat, cx - r, cy + r, cz).setColor(col).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, -1.0F);
+        c.addVertex(mat, cx + r, cy + r, cz).setColor(col).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, -1.0F);
+        c.addVertex(mat, cx + r, cy - r, cz).setColor(col).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, -1.0F);
+        c.addVertex(mat, cx - r, cy - r, cz).setColor(col).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, -1.0F);
+    }
+
+    private static void emitSmokeQuadYZ(Matrix4f mat, Matrix3f normMat, VertexConsumer c, float cx, float cy, float cz, float r, int col) {
+        c.addVertex(mat, cx, cy - r, cz - r).setColor(col).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(1.0F, 0.0F, 0.0F);
+        c.addVertex(mat, cx, cy - r, cz + r).setColor(col).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(1.0F, 0.0F, 0.0F);
+        c.addVertex(mat, cx, cy + r, cz + r).setColor(col).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(1.0F, 0.0F, 0.0F);
+        c.addVertex(mat, cx, cy + r, cz - r).setColor(col).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(1.0F, 0.0F, 0.0F);
+
+        c.addVertex(mat, cx, cy + r, cz - r).setColor(col).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(-1.0F, 0.0F, 0.0F);
+        c.addVertex(mat, cx, cy + r, cz + r).setColor(col).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(-1.0F, 0.0F, 0.0F);
+        c.addVertex(mat, cx, cy - r, cz + r).setColor(col).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(-1.0F, 0.0F, 0.0F);
+        c.addVertex(mat, cx, cy - r, cz - r).setColor(col).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(-1.0F, 0.0F, 0.0F);
     }
 
     private void renderFirstPersonHand(
