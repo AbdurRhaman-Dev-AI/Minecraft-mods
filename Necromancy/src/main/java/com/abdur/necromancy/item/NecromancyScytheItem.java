@@ -19,13 +19,13 @@ import org.joml.Vector3f;
 import java.util.List;
 
 /**
- * Shadow-forged Necromancy Scythe: 7 Attack Damage, inflicts Wither III (3x Wither Skeleton),
+ * Shadow-forged Necromancy Scythe: 7 Attack Damage, inflicts Wither IV (4x Wither Skeleton),
  * and bursts with glowing purple light & dark purple smoke on hit.
  */
 public class NecromancyScytheItem extends SwordItem {
 
     public static final int WITHER_DURATION_TICKS = 200; // 10 seconds (matches Wither Skeleton)
-    public static final int WITHER_AMPLIFIER = 2; // Wither III (3x stronger than Wither Skeleton's Wither I)
+    public static final int WITHER_AMPLIFIER = 3; // Wither IV (4x stronger than Wither Skeleton's Wither I)
 
     private static final DustColorTransitionOptions HIT_LIGHT_DUST = new DustColorTransitionOptions(
             new Vector3f(0.96F, 0.76F, 1.0F),

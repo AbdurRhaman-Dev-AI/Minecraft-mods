@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class NecromancyServerTest {
 
     @Test
-    void testScytheRegistrationPropertiesAndCreativeTab(MinecraftServer server) {
+    void testScytheRegistrationPropertiesAndCreativeTab(MinecraftServer server) throws Exception {
         assertTrue(ModItems.NECROMANCY_SCYTHE.isBound(), "necromancy:necromancy_scythe must be registered");
         assertInstanceOf(NecromancyScytheItem.class, ModItems.NECROMANCY_SCYTHE.get());
         assertTrue(ModCreativeTabs.NECROMANCY_TAB.isBound(), "Necromancy creative tab must be registered");
@@ -38,14 +39,24 @@ public class NecromancyServerTest {
         ItemAttributeModifiers attrs = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
         assertNotNull(attrs);
         double bonusDamage = attrs.modifiers().stream()
-                .filter(e -> e.attribute().is(Attributes.ATTACK_DAMAGE))
+                .filter(e -> e.attribute().equals(Attributes.ATTACK_DAMAGE))
                 .mapToDouble(e -> e.modifier().amount())
                 .sum();
         assertEquals(7.0D, 1.0D + bonusDamage, 0.001D, "Scythe total attack damage must equal 7");
 
-        // Wither III (amplifier=2) for 200 ticks (10s) = 3x Wither Skeleton's Wither I
+        // Wither IV (amplifier=3) for 200 ticks (10s) = 4x Wither Skeleton's Wither I
         assertEquals(200, NecromancyScytheItem.WITHER_DURATION_TICKS);
-        assertEquals(2, NecromancyScytheItem.WITHER_AMPLIFIER);
+        assertEquals(3, NecromancyScytheItem.WITHER_AMPLIFIER);
+
+        try (InputStream is = NecromancyMod.class.getClassLoader()
+                .getResourceAsStream("data/necromancy/recipe/necromancy_scythe.json")) {
+            assertNotNull(is, "Missing necromancy_scythe recipe");
+            String json = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(json.contains("godtechascension:god_core"));
+            assertTrue(json.contains("godtechascension:god_crystal"));
+            assertTrue(json.contains("minecraft:amethyst_shard"));
+            assertTrue(json.contains("minecraft:crying_obsidian"));
+        }
     }
 
     @Test

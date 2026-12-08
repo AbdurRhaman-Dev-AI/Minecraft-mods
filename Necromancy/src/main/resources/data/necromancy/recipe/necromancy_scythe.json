@@ -1,14 +1,20 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "godtechascension"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "NNA",
-    "CS ",
-    "N  "
+    "GAA",
+    "C  ",
+    "Y  "
   ],
   "key": {
-    "N": {
-      "item": "minecraft:netherite_ingot"
+    "G": {
+      "item": "godtechascension:god_core"
     },
     "A": {
       "item": "minecraft:amethyst_shard"
@@ -16,8 +22,8 @@
     "C": {
       "item": "minecraft:crying_obsidian"
     },
-    "S": {
-      "item": "minecraft:nether_star"
+    "Y": {
+      "item": "godtechascension:god_crystal"
     }
   },
   "result": {
