@@ -1,0 +1,72 @@
+package com.abdur.necromancy;
+
+import com.abdur.necromancy.client.ScytheModelData;
+import com.abdur.necromancy.item.NecromancyScytheItem;
+import com.abdur.necromancy.registry.ModCreativeTabs;
+import com.abdur.necromancy.registry.ModItems;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.neoforged.testframework.junit.EphemeralTestServerProvider;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@ExtendWith(EphemeralTestServerProvider.class)
+public class NecromancyServerTest {
+
+    @Test
+    void testScytheRegistrationPropertiesAndCreativeTab(MinecraftServer server) {
+        assertTrue(ModItems.NECROMANCY_SCYTHE.isBound(), "necromancy:necromancy_scythe must be registered");
+        assertInstanceOf(NecromancyScytheItem.class, ModItems.NECROMANCY_SCYTHE.get());
+        assertTrue(ModCreativeTabs.NECROMANCY_TAB.isBound(), "Necromancy creative tab must be registered");
+
+        ItemStack stack = new ItemStack(ModItems.NECROMANCY_SCYTHE.get());
+        assertEquals(3000, stack.getMaxDamage(), "Scythe durability must be 3000");
+        assertEquals(Rarity.EPIC, stack.getRarity(), "Scythe rarity must be EPIC");
+        assertTrue(stack.has(DataComponents.FIRE_RESISTANT), "Scythe must be fire-resistant");
+        assertTrue(stack.has(DataComponents.ATTRIBUTE_MODIFIERS), "Scythe must carry sword attribute modifiers");
+    }
+
+    @Test
+    void testSculpted3DMeshAnd4KTextures(MinecraftServer server) throws Exception {
+        ScytheModelData.BakedMesh mesh = ScytheModelData.get("models/item/necromancy_scythe_mesh.bin");
+        assertNotNull(mesh, "Must load baked binary scythe mesh");
+        assertTrue(mesh.triangleCount() > 5000, "Expected high-detail mesh > 5000 triangles, got " + mesh.triangleCount());
+        assertTrue(mesh.vertexCount() > 3000);
+
+        float minX = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        for (int i = 0; i < mesh.vertexCount(); i++) {
+            assertTrue(Float.isFinite(mesh.posX()[i]) && Float.isFinite(mesh.posY()[i]) && Float.isFinite(mesh.posZ()[i]));
+            assertTrue(Float.isFinite(mesh.normX()[i]) && Float.isFinite(mesh.normY()[i]) && Float.isFinite(mesh.normZ()[i]));
+            assertTrue(Float.isFinite(mesh.u()[i]) && Float.isFinite(mesh.v()[i]));
+            minX = Math.min(minX, mesh.posX()[i]);
+            maxX = Math.max(maxX, mesh.posX()[i]);
+        }
+        assertTrue(maxX - minX > 0.04F, "Expected genuine 3D sculpted depth across X, got " + (maxX - minX));
+
+        for (int idx : mesh.indices()) {
+            assertTrue(idx >= 0 && idx < mesh.vertexCount(), "Vertex index out of bounds: " + idx);
+        }
+
+        for (String texPath : new String[]{
+                "assets/necromancy/textures/item/necromancy_scythe_3d.png",
+                "assets/necromancy/textures/item/necromancy_scythe_3d_emissive.png"
+        }) {
+            try (InputStream is = NecromancyMod.class.getClassLoader().getResourceAsStream(texPath)) {
+                assertNotNull(is, "Missing texture resource: " + texPath);
+                BufferedImage img = ImageIO.read(is);
+                assertNotNull(img, "Unreadable PNG texture: " + texPath);
+                assertEquals(4096, img.getWidth(), texPath + " width must be 4096 (4K)");
+                assertEquals(4096, img.getHeight(), texPath + " height must be 4096 (4K)");
+            }
+        }
+    }
+}

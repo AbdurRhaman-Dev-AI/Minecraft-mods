@@ -4,6 +4,7 @@
 **/run-bundle-test/
 **/.idea/
 **/.vscode/
+**/.eclipse/
 *.iml
 *.ipr
 *.iws
