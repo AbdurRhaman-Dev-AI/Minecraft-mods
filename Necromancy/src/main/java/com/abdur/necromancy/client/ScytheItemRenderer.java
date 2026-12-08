@@ -33,6 +33,8 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
             NecromancyMod.MODID, "textures/item/necromancy_scythe_3d.png");
     private static final ResourceLocation SCYTHE_EMISSIVE = ResourceLocation.fromNamespaceAndPath(
             NecromancyMod.MODID, "textures/item/necromancy_scythe_3d_emissive.png");
+    private static final ResourceLocation ENERGY_SWIRL_TEX =
+            ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
     private static final String SCYTHE_MESH = "models/item/necromancy_scythe_mesh.bin";
 
     private static ScytheItemRenderer instance;
@@ -88,11 +90,31 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         // Base 4K sculpted mesh pass
         VertexConsumer baseConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(SCYTHE_TEX));
-        drawMesh(poseStack.last(), baseConsumer, mesh, packedLight, packedOverlay, -1);
+        drawMesh(poseStack.last(), baseConsumer, mesh, packedLight, packedOverlay, -1, false);
+
+        Minecraft mc = Minecraft.getInstance();
+        float horizSpeed = 0.0F;
+        boolean sprinting = false;
+        float swingProgress = 0.0F;
+        boolean heldInHand = displayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                || displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                || displayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
+                || displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+        if (heldInHand && mc.player != null) {
+            horizSpeed = (float) Math.hypot(mc.player.getX() - mc.player.xo, mc.player.getZ() - mc.player.zo);
+            sprinting = mc.player.isSprinting();
+            if (mc.player.swinging) {
+                swingProgress = Mth.sin(mc.player.getAttackAnim(0.0F) * (float) Math.PI);
+            }
+        }
+        float moveBoost = Mth.clamp(horizSpeed * 3.8F + (sprinting ? 0.35F : 0.0F), 0.0F, 1.0F);
+        float energyActivity = Math.max(moveBoost, swingProgress);
 
         // Fullbright pulsing violet/magenta emissive pass (cutting edge, hub halo, blade voids, runes)
         float timeSec = (Util.getMillis() % 60_000L) / 1000.0F;
-        float pulse = 0.88F + 0.12F * Mth.sin(timeSec * 3.1F);
+        float pulseSpeed = 3.1F + energyActivity * 5.0F;
+        float pulseMin = 0.86F + energyActivity * 0.08F;
+        float pulse = pulseMin + (1.0F - pulseMin) * (0.5F + 0.5F * Mth.sin(timeSec * pulseSpeed));
         int emAlpha = Mth.clamp(Math.round(pulse * 255.0F), 0, 255);
         int emColor = FastColor.ARGB32.color(emAlpha, 255, 255, 255);
 
@@ -101,7 +123,24 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
         poseStack.scale(1.004F, 1.004F, 1.004F);
         poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
         VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(SCYTHE_EMISSIVE, false));
-        drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, emColor);
+        drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, emColor, false);
+        poseStack.popPose();
+
+        // Pass 3: Animated glowing purple light energy swirl crawling over the scythe (intensifies while moving/running/swinging)
+        float swirlRate = 0.28F + energyActivity * 0.72F;
+        float uOff = (timeSec * swirlRate) % 1.0F;
+        float vOff = (timeSec * swirlRate * 0.78F) % 1.0F;
+        int swirlTint = swingProgress > 0.1F
+                ? FastColor.ARGB32.color(255, 255, 168, 255)
+                : (energyActivity > 0.15F
+                        ? FastColor.ARGB32.color(235, 224, 118, 255)
+                        : FastColor.ARGB32.color(205, 198, 76, 255));
+        poseStack.pushPose();
+        poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
+        poseStack.scale(1.012F, 1.012F, 1.012F);
+        poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
+        VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(ENERGY_SWIRL_TEX, uOff, vOff));
+        drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, swirlTint, true);
         poseStack.popPose();
 
         poseStack.popPose();
@@ -144,7 +183,8 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
             ScytheModelData.BakedMesh mesh,
             int packedLight,
             int packedOverlay,
-            int color
+            int color,
+            boolean spatialSwirlUv
     ) {
         Matrix4f mat = pose.pose();
         Matrix3f normMat = pose.normal();
@@ -165,11 +205,11 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
             int i1 = idx[base + 1];
             int i2 = idx[base + 2];
 
-            emitVertex(mat, normMat, consumer, i0, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color);
-            emitVertex(mat, normMat, consumer, i1, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color);
-            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color);
+            emitVertex(mat, normMat, consumer, i0, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
+            emitVertex(mat, normMat, consumer, i1, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
+            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
             // Repeat 3rd vertex as 4th degenerate vertex for QUADS vertex format
-            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color);
+            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
         }
     }
 
@@ -188,13 +228,16 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
             float[] vv,
             int packedLight,
             int packedOverlay,
-            int color
+            int color,
+            boolean spatialSwirlUv
     ) {
         scratchPos.set(px[vi], py[vi], pz[vi]).mulPosition(mat);
         scratchNorm.set(nx[vi], ny[vi], nz[vi]).mul(normMat).normalize();
+        float u = spatialSwirlUv ? (px[vi] + pz[vi]) * 1.4F : uu[vi];
+        float v = spatialSwirlUv ? py[vi] * 0.55F : vv[vi];
         consumer.addVertex(scratchPos.x, scratchPos.y, scratchPos.z)
                 .setColor(color)
-                .setUv(uu[vi], vv[vi])
+                .setUv(u, v)
                 .setOverlay(packedOverlay)
                 .setLight(packedLight)
                 .setNormal(scratchNorm.x, scratchNorm.y, scratchNorm.z);

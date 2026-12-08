@@ -24,7 +24,7 @@ public final class ModItems {
             BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
             3000,
             9.0F,
-            9.0F,
+            3.0F,
             22,
             () -> Ingredient.of(Items.NETHERITE_INGOT)
     );

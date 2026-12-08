@@ -10,16 +10,30 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Registers client item extensions for the custom 4K 3D Necromancy Scythe renderer.
+ * Registers client item extensions and animated purple light/smoke VFX for the Necromancy Scythe.
  */
 @EventBusSubscriber(modid = NecromancyMod.MODID, value = Dist.CLIENT)
 public final class NecromancyClientSetup {
 
     private NecromancyClientSetup() {
+    }
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, ScytheVfxHandler::onInteractionKey);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ScytheVfxHandler::onClientTick);
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, ScytheVfxHandler::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, ScytheVfxHandler::onLogout);
     }
 
     @SubscribeEvent

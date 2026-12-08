@@ -6,8 +6,10 @@ import com.abdur.necromancy.registry.ModCreativeTabs;
 import com.abdur.necromancy.registry.ModItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +34,18 @@ public class NecromancyServerTest {
         assertEquals(Rarity.EPIC, stack.getRarity(), "Scythe rarity must be EPIC");
         assertTrue(stack.has(DataComponents.FIRE_RESISTANT), "Scythe must be fire-resistant");
         assertTrue(stack.has(DataComponents.ATTRIBUTE_MODIFIERS), "Scythe must carry sword attribute modifiers");
+
+        ItemAttributeModifiers attrs = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        assertNotNull(attrs);
+        double bonusDamage = attrs.modifiers().stream()
+                .filter(e -> e.attribute().is(Attributes.ATTACK_DAMAGE))
+                .mapToDouble(e -> e.modifier().amount())
+                .sum();
+        assertEquals(7.0D, 1.0D + bonusDamage, 0.001D, "Scythe total attack damage must equal 7");
+
+        // Wither III (amplifier=2) for 200 ticks (10s) = 3x Wither Skeleton's Wither I
+        assertEquals(200, NecromancyScytheItem.WITHER_DURATION_TICKS);
+        assertEquals(2, NecromancyScytheItem.WITHER_AMPLIFIER);
     }
 
     @Test
@@ -67,6 +81,15 @@ public class NecromancyServerTest {
                 assertEquals(4096, img.getWidth(), texPath + " width must be 4096 (4K)");
                 assertEquals(4096, img.getHeight(), texPath + " height must be 4096 (4K)");
             }
+        }
+
+        try (InputStream is = NecromancyMod.class.getClassLoader()
+                .getResourceAsStream("assets/necromancy/textures/misc/purple_slash_glow.png")) {
+            assertNotNull(is, "Missing purple_slash_glow.png");
+            BufferedImage slashImg = ImageIO.read(is);
+            assertNotNull(slashImg);
+            assertEquals(256, slashImg.getWidth());
+            assertEquals(128, slashImg.getHeight());
         }
     }
 }
