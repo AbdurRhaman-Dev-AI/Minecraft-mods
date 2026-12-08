@@ -2,6 +2,7 @@ package com.abdur.necromancy.client;
 
 import com.abdur.necromancy.NecromancyMod;
 import com.abdur.necromancy.registry.ModItems;
+import com.abdur.necromancy.registry.ModParticles;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.InteractionHand;
@@ -14,6 +15,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -34,6 +36,12 @@ public final class NecromancyClientSetup {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ScytheVfxHandler::onClientTick);
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, ScytheVfxHandler::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, ScytheVfxHandler::onLogout);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.PURPLE_SMOKE.get(), PurpleSmokeParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.PURPLE_SPARK.get(), PurpleSparkParticle.Provider::new);
     }
 
     @SubscribeEvent

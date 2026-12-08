@@ -2,6 +2,7 @@ package com.abdur.necromancy.client;
 
 import com.abdur.necromancy.NecromancyMod;
 import com.abdur.necromancy.registry.ModItems;
+import com.abdur.necromancy.registry.ModParticles;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.Util;
@@ -11,7 +12,6 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +25,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -35,37 +34,16 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handles client-side always-visible purple glowing smoke, glowing purple light aura when
- * holding/moving/running with the Necromancy Scythe, and a volumetric 3D curved purple crescent
- * light slash wave + smoke burst whenever attacking or swinging.
+ * Emits custom fullbright glowing purple smoke and violet star sparks while holding,
+ * moving, or running with the Necromancy Scythe, plus a fullbright additive 3D curved
+ * purple crescent light wave + smoke burst whenever attacking or swinging.
  */
 public final class ScytheVfxHandler {
 
     private static final ResourceLocation PURPLE_SLASH_TEX = ResourceLocation.fromNamespaceAndPath(
             NecromancyMod.MODID, "textures/misc/purple_slash_glow.png");
 
-    private static final DustColorTransitionOptions PURPLE_SMOKE_DARK = new DustColorTransitionOptions(
-            new Vector3f(0.45F, 0.08F, 0.72F),
-            new Vector3f(0.16F, 0.02F, 0.28F),
-            1.85F
-    );
-    private static final DustColorTransitionOptions PURPLE_SMOKE_MID = new DustColorTransitionOptions(
-            new Vector3f(0.72F, 0.20F, 1.0F),
-            new Vector3f(0.32F, 0.05F, 0.48F),
-            1.60F
-    );
-    private static final DustColorTransitionOptions PURPLE_LIGHT_GLOW = new DustColorTransitionOptions(
-            new Vector3f(0.98F, 0.82F, 1.0F),
-            new Vector3f(0.76F, 0.18F, 1.0F),
-            1.35F
-    );
-    private static final DustColorTransitionOptions SLASH_CORE_GLOW = new DustColorTransitionOptions(
-            new Vector3f(1.0F, 0.92F, 1.0F),
-            new Vector3f(0.82F, 0.22F, 1.0F),
-            1.55F
-    );
-
-    private static final long SLASH_DURATION_MS = 340L;
+    private static final long SLASH_DURATION_MS = 320L;
     private static final int MAX_ACTIVE_SLASHES = 16;
     private static final double EFFECT_RADIUS_SQ = 36.0D * 36.0D;
 
@@ -137,18 +115,16 @@ public final class ScytheVfxHandler {
         double posDx = player.getX() - player.xo;
         double posDz = player.getZ() - player.zo;
         Vec3 dm = player.getDeltaMovement();
-        double velDx = dm.x;
-        double velDz = dm.z;
-        double dx = Math.abs(posDx) >= Math.abs(velDx) ? posDx : velDx;
-        double dz = Math.abs(posDz) >= Math.abs(velDz) ? posDz : velDz;
+        double dx = Math.abs(posDx) >= Math.abs(dm.x) ? posDx : dm.x;
+        double dz = Math.abs(posDz) >= Math.abs(dm.z) ? posDz : dm.z;
 
-        double horizSpeed = Math.max(Math.hypot(posDx, posDz), Math.hypot(velDx, velDz));
+        double horizSpeed = Math.max(Math.hypot(posDx, posDz), Math.hypot(dm.x, dm.z));
         boolean moving = horizSpeed > 0.015D || Math.abs(dm.y) > 0.08D;
         boolean sprinting = player.isSprinting();
         boolean mainHand = player.getMainHandItem().is(ModItems.NECROMANCY_SCYTHE.get());
         float handSign = mainHand ? 1.0F : -1.0F;
 
-        // First-person view: emit clearly visible purple glowing smoke & light sparks around the held blade in front of camera
+        // First-person view: emit crisp fullbright curling purple smoke & glowing sparks directly off the held blade
         if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
             Vec3 eye = player.getEyePosition(1.0F);
             Vec3 look = player.getViewVector(1.0F).normalize();
@@ -156,27 +132,25 @@ public final class ScytheVfxHandler {
             Vec3 right = look.cross(worldUp).normalize();
             Vec3 up = right.cross(look).normalize();
 
-            int fpCount = (moving || sprinting) ? (sprinting ? 3 : 2) : (gameTime % 2 == 0 ? 1 : 0);
-            for (int i = 0; i < fpCount; i++) {
-                double fDist = 0.95D + rand.nextDouble() * 0.50D;
-                double rDist = (0.30D + rand.nextDouble() * 0.34D) * handSign;
-                double uDist = -0.10D + rand.nextDouble() * 0.44D;
+            int fpSmoke = (moving || sprinting) ? (sprinting ? 3 : 2) : (gameTime % 2 == 0 ? 1 : 0);
+            for (int i = 0; i < fpSmoke; i++) {
+                double fDist = 1.05D + rand.nextDouble() * 0.42D;
+                double rDist = (0.36D + rand.nextDouble() * 0.30D) * handSign;
+                double uDist = -0.06D + rand.nextDouble() * 0.40D;
                 Vec3 p = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
 
-                ParticleOptions smoke = (i % 2 == 0) ? PURPLE_SMOKE_MID : PURPLE_SMOKE_DARK;
-                spawnParticle(player, smoke, p.x, p.y, p.z,
-                        dx * 0.20D + (rand.nextDouble() - 0.5D) * 0.015D,
-                        0.025D + rand.nextDouble() * 0.025D,
-                        dz * 0.20D + (rand.nextDouble() - 0.5D) * 0.015D);
-
-                if (i == 0) {
-                    ParticleOptions light = rand.nextInt(3) == 0 ? ParticleTypes.DRAGON_BREATH : PURPLE_LIGHT_GLOW;
-                    spawnParticle(player, light,
-                            p.x + (rand.nextDouble() - 0.5D) * 0.14D,
-                            p.y + (rand.nextDouble() - 0.5D) * 0.14D,
-                            p.z + (rand.nextDouble() - 0.5D) * 0.14D,
-                            0.0D, 0.03D, 0.0D);
-                }
+                spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), p.x, p.y, p.z,
+                        dx * 0.16D + (rand.nextDouble() - 0.5D) * 0.014D,
+                        0.022D + rand.nextDouble() * 0.020D,
+                        dz * 0.16D + (rand.nextDouble() - 0.5D) * 0.014D);
+            }
+            if ((moving || sprinting) || gameTime % 3 == 0) {
+                double fDist = 1.08D + rand.nextDouble() * 0.38D;
+                double rDist = (0.38D + rand.nextDouble() * 0.28D) * handSign;
+                double uDist = -0.04D + rand.nextDouble() * 0.42D;
+                Vec3 sp = eye.add(look.scale(fDist)).add(right.scale(rDist)).add(up.scale(uDist));
+                spawnParticle(player, ModParticles.PURPLE_SPARK.get(), sp.x, sp.y, sp.z,
+                        (rand.nextDouble() - 0.5D) * 0.016D, 0.026D + rand.nextDouble() * 0.018D, (rand.nextDouble() - 0.5D) * 0.016D);
             }
         }
 
@@ -188,16 +162,16 @@ public final class ScytheVfxHandler {
         double fwdZ = Math.cos(bodyYawRad) * 0.38D;
 
         double scytheX = player.getX() + sideX + fwdX;
-        double scytheY = player.getY() + 1.35D + (moving ? 0.10D : 0.0D);
+        double scytheY = player.getY() + 1.38D + (moving ? 0.10D : 0.0D);
         double scytheZ = player.getZ() + sideZ + fwdZ;
 
         if (gameTime % 2 == 0) {
-            spawnParticle(player, rand.nextBoolean() ? PURPLE_SMOKE_DARK : PURPLE_SMOKE_MID,
-                    scytheX + (rand.nextDouble() - 0.5D) * 0.35D,
-                    scytheY + (rand.nextDouble() - 0.5D) * 0.40D,
-                    scytheZ + (rand.nextDouble() - 0.5D) * 0.35D,
-                    -dx * 0.35D, 0.03D, -dz * 0.35D);
-            spawnParticle(player, PURPLE_LIGHT_GLOW,
+            spawnParticle(player, ModParticles.PURPLE_SMOKE.get(),
+                    scytheX + (rand.nextDouble() - 0.5D) * 0.34D,
+                    scytheY + (rand.nextDouble() - 0.5D) * 0.38D,
+                    scytheZ + (rand.nextDouble() - 0.5D) * 0.34D,
+                    -dx * 0.22D, 0.028D, -dz * 0.22D);
+            spawnParticle(player, ModParticles.PURPLE_SPARK.get(),
                     scytheX + (rand.nextDouble() - 0.5D) * 0.30D,
                     scytheY + (rand.nextDouble() - 0.5D) * 0.30D,
                     scytheZ + (rand.nextDouble() - 0.5D) * 0.30D,
@@ -205,25 +179,23 @@ public final class ScytheVfxHandler {
         }
 
         if (moving || sprinting) {
-            int count = sprinting ? 4 : 3;
+            int count = sprinting ? 4 : 2;
             for (int i = 0; i < count; i++) {
-                double trailFrac = 0.55D + i * 0.65D;
-                double px = player.getX() + sideX * 0.5D - dx * trailFrac + (rand.nextDouble() - 0.5D) * 0.55D;
+                double trailFrac = 0.50D + i * 0.60D;
+                double px = player.getX() + sideX * 0.5D - dx * trailFrac + (rand.nextDouble() - 0.5D) * 0.52D;
                 double py = player.getY() + 0.35D + rand.nextDouble() * 1.15D;
-                double pz = player.getZ() + sideZ * 0.5D - dz * trailFrac + (rand.nextDouble() - 0.5D) * 0.55D;
+                double pz = player.getZ() + sideZ * 0.5D - dz * trailFrac + (rand.nextDouble() - 0.5D) * 0.52D;
 
-                ParticleOptions trailSmoke = (i == 0) ? ParticleTypes.DRAGON_BREATH
-                        : (i % 2 == 0 ? PURPLE_SMOKE_DARK : PURPLE_SMOKE_MID);
-                spawnParticle(player, trailSmoke, px, py, pz,
-                        -dx * 0.35D + (rand.nextDouble() - 0.5D) * 0.02D,
-                        0.02D + rand.nextDouble() * 0.025D,
-                        -dz * 0.35D + (rand.nextDouble() - 0.5D) * 0.02D);
+                spawnParticle(player, ModParticles.PURPLE_SMOKE.get(), px, py, pz,
+                        -dx * 0.28D + (rand.nextDouble() - 0.5D) * 0.02D,
+                        0.020D + rand.nextDouble() * 0.024D,
+                        -dz * 0.28D + (rand.nextDouble() - 0.5D) * 0.02D);
             }
-            spawnParticle(player, rand.nextInt(3) == 0 ? ParticleTypes.WITCH : PURPLE_LIGHT_GLOW,
-                    scytheX - dx * 0.7D + (rand.nextDouble() - 0.5D) * 0.40D,
-                    scytheY + (rand.nextDouble() - 0.5D) * 0.40D,
-                    scytheZ - dz * 0.7D + (rand.nextDouble() - 0.5D) * 0.40D,
-                    -dx * 0.25D, 0.035D, -dz * 0.25D);
+            spawnParticle(player, rand.nextInt(3) == 0 ? ParticleTypes.WITCH : ModParticles.PURPLE_SPARK.get(),
+                    scytheX - dx * 0.7D + (rand.nextDouble() - 0.5D) * 0.38D,
+                    scytheY + (rand.nextDouble() - 0.5D) * 0.38D,
+                    scytheZ - dz * 0.7D + (rand.nextDouble() - 0.5D) * 0.38D,
+                    -dx * 0.20D, 0.032D, -dz * 0.20D);
         }
     }
 
@@ -259,9 +231,9 @@ public final class ScytheVfxHandler {
             ACTIVE_SLASHES.add(new ActiveSlash(origin, look, arcRight, arcUp, Util.getMillis(), SLASH_DURATION_MS));
         }
 
-        // Burst of always-visible purple smoke & glowing violet light sweeping across the entire attack arc
+        // Sweep fullbright curling purple smoke & glowing violet star sparks across the attack arc
         RandomSource rand = player.level().random;
-        int steps = 24;
+        int steps = 18;
         double halfArc = Math.toRadians(76.0D);
         for (int i = 0; i < steps; i++) {
             double t = i / (double) (steps - 1);
@@ -270,18 +242,17 @@ public final class ScytheVfxHandler {
             double radius = 1.75D + (rand.nextDouble() - 0.5D) * 0.35D;
             Vec3 p = origin.add(radialDir.scale(radius)).add(arcUp.scale((rand.nextDouble() - 0.5D) * 0.25D));
 
-            spawnParticle(player, i % 2 == 0 ? SLASH_CORE_GLOW : PURPLE_LIGHT_GLOW,
+            spawnParticle(player, ModParticles.PURPLE_SMOKE.get(),
                     p.x, p.y, p.z,
-                    radialDir.x * 0.08D, 0.025D, radialDir.z * 0.08D);
+                    radialDir.x * 0.06D, 0.025D + rand.nextDouble() * 0.02D, radialDir.z * 0.06D);
 
-            ParticleOptions arcSmoke = (i % 3 == 0) ? ParticleTypes.DRAGON_BREATH
-                    : (i % 2 == 0 ? PURPLE_SMOKE_DARK : PURPLE_SMOKE_MID);
-            spawnParticle(player, arcSmoke,
-                    p.x, p.y, p.z,
-                    radialDir.x * 0.06D, 0.035D + rand.nextDouble() * 0.02D, radialDir.z * 0.06D);
-
-            if (i % 3 == 0) {
-                spawnParticle(player, ParticleTypes.WITCH, p.x, p.y, p.z, 0.0D, 0.05D, 0.0D);
+            if (i % 2 == 0) {
+                spawnParticle(player, ModParticles.PURPLE_SPARK.get(),
+                        p.x, p.y, p.z,
+                        radialDir.x * 0.08D, 0.022D, radialDir.z * 0.08D);
+            }
+            if (i % 4 == 0) {
+                spawnParticle(player, ParticleTypes.WITCH, p.x, p.y, p.z, 0.0D, 0.045D, 0.0D);
             }
         }
     }
@@ -313,7 +284,8 @@ public final class ScytheVfxHandler {
 
         Matrix4f mat = poseStack.last().pose();
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        RenderType renderType = RenderType.entityTranslucent(PURPLE_SLASH_TEX);
+        // Fullbright additive glow compatible with Sodium, ImmediatelyFast, and Vanilla
+        RenderType renderType = RenderType.eyes(PURPLE_SLASH_TEX);
         VertexConsumer consumer = bufferSource.getBuffer(renderType);
 
         for (ActiveSlash slash : snapshot) {
@@ -331,7 +303,7 @@ public final class ScytheVfxHandler {
         if (alpha <= 4) {
             return;
         }
-        int color = FastColor.ARGB32.color(alpha, 248, 185, 255);
+        int color = FastColor.ARGB32.color(alpha, 255, 220, 255);
 
         float outerRadius = 1.75F + progress * 0.90F;
         float width = 0.78F * (1.0F - 0.30F * progress);
@@ -376,7 +348,6 @@ public final class ScytheVfxHandler {
             double in1y = ox.y + dir1.y * innerRadius;
             double in1z = ox.z + dir1.z * innerRadius;
 
-            // 1. Horizontal crescent blade ribbon (double-sided)
             emitDoubleQuad(mat, consumer,
                     (float) out0x, (float) out0y, (float) out0z, u0, 0.0F,
                     (float) out1x, (float) out1y, (float) out1z, u1, 0.0F,
@@ -384,7 +355,6 @@ public final class ScytheVfxHandler {
                     (float) in0x, (float) in0y, (float) in0z, u0, 1.0F,
                     color, unx, uny, unz);
 
-            // 2. Vertical / camera-facing curved light wave wall along outer arc so it reads boldly straight-on
             double midR = outerRadius - 0.14D;
             double w0x = ox.x + dir0.x * midR;
             double w0y = ox.y + dir0.y * midR;

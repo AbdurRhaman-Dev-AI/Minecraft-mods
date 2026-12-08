@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "godtechascension"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GAA",
+    "C  ",
+    "Y  "
+  ],
+  "key": {
+    "G": {
+      "item": "godtechascension:god_core"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "Y": {
+      "item": "godtechascension:god_crystal"
+    }
+  },
+  "result": {
+    "id": "necromancy:necromancy_scythe",
+    "count": 1
+  }
+}

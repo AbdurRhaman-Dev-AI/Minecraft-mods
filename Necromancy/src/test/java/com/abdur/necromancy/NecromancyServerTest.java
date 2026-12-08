@@ -4,6 +4,7 @@ import com.abdur.necromancy.client.ScytheModelData;
 import com.abdur.necromancy.item.NecromancyScytheItem;
 import com.abdur.necromancy.registry.ModCreativeTabs;
 import com.abdur.necromancy.registry.ModItems;
+import com.abdur.necromancy.registry.ModParticles;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -28,6 +29,8 @@ public class NecromancyServerTest {
     void testScytheRegistrationPropertiesAndCreativeTab(MinecraftServer server) throws Exception {
         assertTrue(ModItems.NECROMANCY_SCYTHE.isBound(), "necromancy:necromancy_scythe must be registered");
         assertInstanceOf(NecromancyScytheItem.class, ModItems.NECROMANCY_SCYTHE.get());
+        assertTrue(ModParticles.PURPLE_SMOKE.isBound(), "necromancy:purple_smoke must be registered");
+        assertTrue(ModParticles.PURPLE_SPARK.isBound(), "necromancy:purple_spark must be registered");
         assertTrue(ModCreativeTabs.NECROMANCY_TAB.isBound(), "Necromancy creative tab must be registered");
 
         ItemStack stack = new ItemStack(ModItems.NECROMANCY_SCYTHE.get());
@@ -109,12 +112,34 @@ public class NecromancyServerTest {
         }
 
         try (InputStream is = NecromancyMod.class.getClassLoader()
-                .getResourceAsStream("assets/necromancy/textures/misc/purple_smoke_puff.png")) {
-            assertNotNull(is, "Missing purple_smoke_puff.png");
-            BufferedImage smokeImg = ImageIO.read(is);
-            assertNotNull(smokeImg);
-            assertEquals(128, smokeImg.getWidth());
-            assertEquals(128, smokeImg.getHeight());
+                .getResourceAsStream("assets/necromancy/textures/misc/purple_energy_swirl.png")) {
+            assertNotNull(is, "Missing purple_energy_swirl.png");
+            BufferedImage swirlImg = ImageIO.read(is);
+            assertNotNull(swirlImg);
+            assertEquals(128, swirlImg.getWidth());
+            assertEquals(128, swirlImg.getHeight());
+        }
+
+        for (int i = 0; i < 8; i++) {
+            String path = "assets/necromancy/textures/particle/purple_smoke_" + i + ".png";
+            try (InputStream is = NecromancyMod.class.getClassLoader().getResourceAsStream(path)) {
+                assertNotNull(is, "Missing " + path);
+                BufferedImage img = ImageIO.read(is);
+                assertNotNull(img);
+                assertEquals(32, img.getWidth());
+                assertEquals(32, img.getHeight());
+            }
+        }
+
+        for (int i = 0; i < 4; i++) {
+            String path = "assets/necromancy/textures/particle/purple_spark_" + i + ".png";
+            try (InputStream is = NecromancyMod.class.getClassLoader().getResourceAsStream(path)) {
+                assertNotNull(is, "Missing " + path);
+                BufferedImage img = ImageIO.read(is);
+                assertNotNull(img);
+                assertEquals(16, img.getWidth());
+                assertEquals(16, img.getHeight());
+            }
         }
     }
 }

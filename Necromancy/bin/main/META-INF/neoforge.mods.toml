@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "necromancy"
+version = "1.0.0"
+displayName = "Necromancy"
+authors = "Abdur"
+description = '''
+Shadow-forged Necromancy mod featuring a sculpted 3D Necromancy Scythe with 4K textures and glowing purple runes.
+'''
+
+[[dependencies.necromancy]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
