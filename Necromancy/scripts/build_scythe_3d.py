@@ -159,8 +159,8 @@ def compute_sculpted_heightfield(rgb_crop: np.ndarray, mask_crop: np.ndarray, sd
     gh, gw = mask_crop.shape
     sdf_pos = np.maximum(sdf_crop, 0.0)
 
-    # Find staff grip X at ny = 0.57 (slender straight handle grip)
-    grip_row = int(round(gh * 0.57))
+    # Find staff grip X at ny = 0.60 (slightly lower on straight shaft so blade sits higher)
+    grip_row = int(round(gh * 0.60))
     row_slice = mask_crop[grip_row - 6 : grip_row + 7, :]
     _, grip_cols = np.where(row_slice)
     grip_x = float(np.median(grip_cols)) if len(grip_cols) > 0 else gw * 0.56
@@ -602,8 +602,8 @@ def main() -> None:
 
     heightfield, grip_x, grip_y = compute_sculpted_heightfield(rgb_grid, mask_grid, sdf_grid)
 
-    # World height = 2.15 blocks from pommel tip to blade apex
-    world_scale = 2.15 / float(max(gh - 1, 1))
+    # Initial world scale, then normalize exact total height to 2.20 blocks
+    world_scale = 2.20 / float(max(gh - 1, 1))
     uv_x0 = bx0 / float(side)
     uv_y0 = by0 / float(side)
     uv_dx = (bx1 - bx0 - 1) / float(side * max(gw - 1, 1))
@@ -612,6 +612,9 @@ def main() -> None:
     pos, norm, uv, tris = build_watertight_mesh(
         sdf_grid, heightfield, uv_x0, uv_y0, uv_dx, uv_dy, grip_x, grip_y, world_scale
     )
+    current_height = float(pos[:, 1].max() - pos[:, 1].min())
+    if current_height > 1e-5:
+        pos *= np.float32(2.20 / current_height)
 
     bin_path = OUT_MODEL_DIR / "necromancy_scythe_mesh.bin"
     write_binary_mesh(bin_path, pos, norm, uv, tris)

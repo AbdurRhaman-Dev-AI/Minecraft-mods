@@ -68,14 +68,19 @@ public class NecromancyServerTest {
 
         float minX = Float.MAX_VALUE;
         float maxX = -Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE;
+        float maxY = -Float.MAX_VALUE;
         for (int i = 0; i < mesh.vertexCount(); i++) {
             assertTrue(Float.isFinite(mesh.posX()[i]) && Float.isFinite(mesh.posY()[i]) && Float.isFinite(mesh.posZ()[i]));
             assertTrue(Float.isFinite(mesh.normX()[i]) && Float.isFinite(mesh.normY()[i]) && Float.isFinite(mesh.normZ()[i]));
             assertTrue(Float.isFinite(mesh.u()[i]) && Float.isFinite(mesh.v()[i]));
             minX = Math.min(minX, mesh.posX()[i]);
             maxX = Math.max(maxX, mesh.posX()[i]);
+            minY = Math.min(minY, mesh.posY()[i]);
+            maxY = Math.max(maxY, mesh.posY()[i]);
         }
         assertTrue(maxX - minX > 0.04F, "Expected genuine 3D sculpted depth across X, got " + (maxX - minX));
+        assertEquals(2.20F, maxY - minY, 0.02F, "Scythe mesh height must be 2.2 blocks");
 
         for (int idx : mesh.indices()) {
             assertTrue(idx >= 0 && idx < mesh.vertexCount(), "Vertex index out of bounds: " + idx);
