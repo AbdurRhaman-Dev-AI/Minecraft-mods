@@ -37,18 +37,18 @@ public class PurpleSmokeParticle extends TextureSheetParticle {
         this.zd = zd;
         this.hasPhysics = false;
         this.gravity = 0.0F;
-        this.friction = 0.94F;
-        this.lifetime = 18 + this.random.nextInt(11);
-        this.baseSize = 0.16F + this.random.nextFloat() * 0.10F;
-        this.quadSize = this.baseSize * 0.7F;
+        this.friction = 0.95F;
+        this.lifetime = 24 + this.random.nextInt(13);
+        this.baseSize = 0.30F + this.random.nextFloat() * 0.16F;
+        this.quadSize = this.baseSize * 0.85F;
         this.roll = this.random.nextFloat() * ((float) Math.PI * 2.0F);
         this.oRoll = this.roll;
-        this.spinSpeed = (this.random.nextFloat() - 0.5F) * 0.12F;
+        this.spinSpeed = (this.random.nextFloat() - 0.5F) * 0.14F;
         this.curlPhase = this.random.nextFloat() * 6.283F;
         this.rCol = 1.0F;
         this.gCol = 1.0F;
         this.bCol = 1.0F;
-        this.alpha = 0.92F;
+        this.alpha = 0.98F;
         this.setSpriteFromAge(sprites);
     }
 
@@ -62,19 +62,19 @@ public class PurpleSmokeParticle extends TextureSheetParticle {
             return;
         }
         float progress = this.age / (float) this.lifetime;
-        // Organic sinusoidal smoke curl + gentle upward buoyancy
-        this.xd += Math.sin(this.age * 0.35D + this.curlPhase) * 0.0022D;
-        this.zd += Math.cos(this.age * 0.32D + this.curlPhase) * 0.0022D;
-        this.yd += 0.0028D;
+        // Strong upward buoyancy + organic curling tendrils rising high into open view
+        this.xd += Math.sin(this.age * 0.35D + this.curlPhase) * 0.0028D;
+        this.zd += Math.cos(this.age * 0.32D + this.curlPhase) * 0.0028D;
+        this.yd += 0.0055D;
         this.move(this.xd, this.yd, this.zd);
         this.xd *= this.friction;
-        this.yd *= 0.96F;
+        this.yd *= 0.97F;
         this.zd *= this.friction;
 
         this.oRoll = this.roll;
         this.roll += this.spinSpeed;
-        this.quadSize = this.baseSize * (0.75F + 0.95F * Mth.sqrt(progress));
-        this.alpha = progress < 0.65F ? 0.92F : Mth.clamp(0.92F * (1.0F - (progress - 0.65F) / 0.35F), 0.0F, 0.92F);
+        this.quadSize = this.baseSize * (0.85F + 1.05F * Mth.sqrt(progress));
+        this.alpha = progress < 0.68F ? 0.98F : Mth.clamp(0.98F * (1.0F - (progress - 0.68F) / 0.32F), 0.0F, 0.98F);
         this.setSpriteFromAge(this.sprites);
     }
 

@@ -55,18 +55,18 @@ def build_smoke_frames() -> list[Image.Image]:
 
         density = np.exp(-(d_main ** 2) * 1.45) * 0.75 + 0.42 * l1 + 0.42 * l2 + 0.35 * l3
         density *= (0.72 + 0.50 * noise)
-        # Cut thin wispy holes as frames 5..7 dissipate
-        cut = 0.20 + 0.34 * (t ** 1.35)
-        edge_vignette = np.clip(1.0 - (np.sqrt(nx ** 2 + ny ** 2) / 1.04) ** 4.0, 0.0, 1.0)
-        alpha = np.clip((density - cut) / 0.65, 0.0, 1.0) * edge_vignette * (1.0 - 0.42 * (t ** 1.8))
+        # Cut thin wispy holes as frames 5..7 dissipate cleanly while keeping bold early glow
+        cut = 0.14 + 0.30 * (t ** 1.45)
+        edge_vignette = np.clip(1.0 - (np.sqrt(nx ** 2 + ny ** 2) / 1.05) ** 4.0, 0.0, 1.0)
+        alpha = np.clip((density - cut) / 0.52, 0.0, 1.0) * edge_vignette * (1.0 - 0.38 * (t ** 1.8))
 
-        # Bright glowing neon-magenta/violet inner wisp fading into rich shadow purple smoke
-        glow = np.clip((density - (cut + 0.16)) / 0.70, 0.0, 1.0) * (1.0 - 0.35 * t)
-        hot = np.clip((density - (cut + 0.42)) / 0.55, 0.0, 1.0) * (1.0 - 0.45 * t)
+        # Vivid glowing neon-violet/magenta inner core surrounded by rich deep purple smoke curls
+        glow = np.clip((density - (cut + 0.08)) / 0.55, 0.0, 1.0) * (1.0 - 0.28 * t)
+        hot = np.clip((density - (cut + 0.28)) / 0.45, 0.0, 1.0) * (1.0 - 0.38 * t)
 
-        r = np.clip(58 + (186 - 58) * glow + (248 - 186) * hot, 0, 255)
-        g = np.clip(10 + (48 - 10) * (glow ** 1.3) + (188 - 48) * (hot ** 1.2), 0, 255)
-        b = np.clip(98 + (255 - 98) * (glow ** 0.75), 0, 255)
+        r = np.clip(82 + (216 - 82) * glow + (255 - 216) * hot, 0, 255)
+        g = np.clip(14 + (64 - 14) * (glow ** 1.2) + (210 - 64) * (hot ** 1.15), 0, 255)
+        b = np.clip(138 + (255 - 138) * (glow ** 0.65), 0, 255)
         a = np.clip(alpha * 255.0, 0, 255)
 
         img = Image.fromarray(np.dstack([r, g, b, a]).astype(np.uint8), mode="RGBA")
@@ -95,8 +95,8 @@ def build_spark_frames() -> list[Image.Image]:
         core = np.exp(-((nx / s) ** 2 + (ny / s) ** 2) * 5.0)
         alpha = np.clip(np.maximum(star, core) * (1.0 - 0.30 * t), 0.0, 1.0)
 
-        r = np.clip(175 + 80 * core, 0, 255)
-        g = np.clip(45 + 195 * (core ** 1.15), 0, 255)
+        r = np.clip(200 + 55 * core, 0, 255)
+        g = np.clip(80 + 175 * (core ** 1.1), 0, 255)
         b = np.clip(255 * np.ones_like(core), 0, 255)
         a = np.clip(alpha * 255.0, 0, 255)
 
