@@ -97,6 +97,14 @@ public final class GodTechClientSetup {
 
     private static final DustParticleOptions SUIT_BLUE_GLOW_PARTICLE =
             new DustParticleOptions(new Vector3f(0.08F, 0.78F, 1.0F), 0.55F);
+    private static final DustParticleOptions DELTA_POISON_GREEN_PARTICLE =
+            new DustParticleOptions(new Vector3f(0.18F, 0.98F, 0.25F), 0.95F);
+    private static final DustParticleOptions DELTA_CYAN_SPARK_PARTICLE =
+            new DustParticleOptions(new Vector3f(0.15F, 0.92F, 1.0F), 0.75F);
+    private static final DustParticleOptions EMPIRE_ICE_PARTICLE =
+            new DustParticleOptions(new Vector3f(0.25F, 0.90F, 1.0F), 0.95F);
+    private static final DustParticleOptions EMPIRE_EMBER_PARTICLE =
+            new DustParticleOptions(new Vector3f(1.0F, 0.36F, 0.08F), 0.95F);
 
     private static BlockPos activeBedrockPos;
     private static int bedrockBreakTicks;
@@ -153,6 +161,7 @@ public final class GodTechClientSetup {
                         mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, sx, sy, sz, 0.0D, 0.02D, 0.0D);
                     }
                 }
+                tickAxeAnimations(mc);
                 // God Pickaxe Bedrock mining & blue sparks whenever striking ground/blocks
                 if (mc.player.getMainHandItem().is(ModItems.GOD_PICKAXE.get())
                         && mc.options.keyAttack.isDown()
@@ -369,8 +378,84 @@ public final class GodTechClientSetup {
                 weapon3dExt,
                 ModItems.GOD_SWORD.get(),
                 ModItems.GOD_PICKAXE.get(),
+                ModItems.DELTA_AXE.get(),
+                ModItems.EMPIRE_AXE.get(),
                 ModItems.PLASMA_RAILGUN.get()
         );
+    }
+
+    private static void tickAxeAnimations(Minecraft mc) {
+        boolean holdingDelta = mc.player.getMainHandItem().is(ModItems.DELTA_AXE.get())
+                || mc.player.getOffhandItem().is(ModItems.DELTA_AXE.get());
+        boolean holdingEmpire = mc.player.getMainHandItem().is(ModItems.EMPIRE_AXE.get())
+                || mc.player.getOffhandItem().is(ModItems.EMPIRE_AXE.get());
+        if (!holdingDelta && !holdingEmpire) {
+            return;
+        }
+        var rng = mc.level.getRandom();
+        boolean moving = mc.player.getDeltaMovement().horizontalDistanceSqr() > 0.0012D;
+        boolean swinging = mc.player.swinging;
+
+        if (holdingDelta && (swinging || moving || mc.player.tickCount % 4 == 0)) {
+            int count = swinging ? 3 : 1;
+            for (int i = 0; i < count; i++) {
+                double px = mc.player.getX() + (rng.nextDouble() - 0.5D) * 0.85D;
+                double py = mc.player.getY() + 0.75D + rng.nextDouble() * 0.85D;
+                double pz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 0.85D;
+                mc.level.addAlwaysVisibleParticle(
+                        rng.nextInt(3) == 0 ? DELTA_CYAN_SPARK_PARTICLE : DELTA_POISON_GREEN_PARTICLE,
+                        true, px, py, pz, 0.0D, 0.025D, 0.0D
+                );
+            }
+            if (swinging && mc.player.swingTime == 1) {
+                spawnAxeSwingArc(mc, true);
+            }
+        }
+        if (holdingEmpire && (swinging || moving || mc.player.tickCount % 4 == 0)) {
+            int count = swinging ? 3 : 1;
+            for (int i = 0; i < count; i++) {
+                double px = mc.player.getX() + (rng.nextDouble() - 0.5D) * 0.85D;
+                double py = mc.player.getY() + 0.75D + rng.nextDouble() * 0.85D;
+                double pz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 0.85D;
+                boolean frost = (mc.player.tickCount + i) % 2 == 0;
+                mc.level.addAlwaysVisibleParticle(
+                        frost ? ParticleTypes.SNOWFLAKE : EMPIRE_EMBER_PARTICLE,
+                        true, px, py, pz, 0.0D, frost ? 0.01D : 0.03D, 0.0D
+                );
+            }
+            if (swinging && mc.player.swingTime == 1) {
+                spawnAxeSwingArc(mc, false);
+            }
+        }
+    }
+
+    private static void spawnAxeSwingArc(Minecraft mc, boolean isDelta) {
+        Vec3 eye = mc.player.getEyePosition(1.0F);
+        Vec3 look = mc.player.getViewVector(1.0F).normalize();
+        Vec3 right = look.cross(new Vec3(0.0D, 1.0D, 0.0D));
+        if (right.lengthSqr() < 1.0E-4D) {
+            right = new Vec3(1.0D, 0.0D, 0.0D);
+        } else {
+            right = right.normalize();
+        }
+        Vec3 up = right.cross(look).normalize();
+        for (int i = 0; i <= 8; i++) {
+            double frac = (i / 8.0D) * 2.0D - 1.0D;
+            Vec3 pos = eye.add(look.scale(1.35D))
+                    .add(right.scale(frac * 0.85D))
+                    .add(up.scale(0.18D - frac * 0.32D));
+            if (isDelta) {
+                mc.level.addAlwaysVisibleParticle(
+                        i % 2 == 0 ? DELTA_POISON_GREEN_PARTICLE : DELTA_CYAN_SPARK_PARTICLE,
+                        true, pos.x, pos.y, pos.z, look.x * 0.04D, 0.02D, look.z * 0.04D
+                );
+            } else {
+                mc.level.addAlwaysVisibleParticle(
+                        i % 2 == 0 ? EMPIRE_ICE_PARTICLE : ParticleTypes.FLAME,
+                        true, pos.x, pos.y, pos.z, look.x * 0.04D, 0.02D, look.z * 0.04D
+                );
+            }
+        }
     }
 
     @SubscribeEvent

@@ -25,6 +25,8 @@
 
   "item.godtechascension.god_pickaxe": "God Pickaxe",
   "item.godtechascension.god_sword": "God Sword",
+  "item.godtechascension.delta_axe": "Delta Axe",
+  "item.godtechascension.empire_axe": "Empire Axe",
   "item.godtechascension.plasma_railgun": "God Plasma Pistol",
   "item.godtechascension.quantum_magnet_ring": "Quantum Magnet Ring",
   "item.godtechascension.quantum_warp_linker": "Quantum Warp Linker",
@@ -37,6 +39,8 @@
 
   "tooltip.godtechascension.god_pickaxe": "Unbreakable & Lava-Proof. Can mine Bedrock, sparks blue on impact, 3x3 mining (Sneak for 1x1).",
   "tooltip.godtechascension.god_sword": "Unbreakable, Lava-Proof & Charged. 25 Damage + 8s Freeze on hit + Moving Glow Light + Right-Click Slash.",
+  "tooltip.godtechascension.delta_axe": "2x Diamond Axe Speed | Efficiency V, Silk Touch & Unbreaking III | 8s Poison on Hit | Repair with Titanium Ingot.",
+  "tooltip.godtechascension.empire_axe": "2x Diamond Axe Speed | Efficiency V, Silk Touch & Unbreaking III | 5s Instant Freeze on Hit | Repair with Titanium Ingot.",
   "tooltip.godtechascension.plasma_railgun": "Left-Click: 30 DMG Blue Plasma Shot | Right-Click: 10s Blindness Flash.",
   "tooltip.godtechascension.quantum_magnet_ring": "Pulls nearby item drops within 8 blocks (hold Sneak to pause).",
   "tooltip.godtechascension.quantum_warp_linker": "Right-Click a Quantum Warp Beacon to bind, then Right-Click to teleport.",
@@ -90,6 +94,8 @@
   "jei.godtechascension.info.god_core": "Endgame Ascension core crafted from God Crystals, Quantum Circuits, and a Nether Star. Lava-proof.",
   "jei.godtechascension.info.god_pickaxe": "Unbreakable, lava-proof Ice Pickaxe that can mine Bedrock, sparks electric blue on ground/block hits, and mines 3x3 (hold Sneak for 1x1).",
   "jei.godtechascension.info.god_sword": "Unbreakable greatsword wreathed in Charged Creeper lightning. Grants 8s Freeze on hit, emits moving light, and unleashes a 5-block AoE Slash on Right-click.",
+  "jei.godtechascension.info.delta_axe": "Animated 3D toxic battle-axe with built-in Efficiency V, Silk Touch, and Unbreaking III. Attacks 2x faster than a Diamond Axe, inflicts 8 seconds of Poison on hit, and repairs with Titanium Ingots.",
+  "jei.godtechascension.info.empire_axe": "Animated 3D volcanic cryo-axe with built-in Efficiency V, Silk Touch, and Unbreaking III. Attacks 2x faster than a Diamond Axe, inflicts 5 seconds of Instant Freeze on hit, and repairs with Titanium Ingots.",
   "jei.godtechascension.info.plasma_railgun": "Left-Click fires a piercing 30-damage blue plasma shot; Right-Click blinds targets for 10 seconds.",
   "jei.godtechascension.info.quantum_magnet_ring": "Pulls all dropped items within 8 blocks straight to you while in your inventory (hold Sneak to pause).",
   "jei.godtechascension.info.quantum_warp_linker": "Right-click a Quantum Warp Beacon to bind, then right-click anywhere to teleport back across dimensions.",

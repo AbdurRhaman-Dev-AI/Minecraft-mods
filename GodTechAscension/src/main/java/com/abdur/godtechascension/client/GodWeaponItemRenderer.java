@@ -37,6 +37,14 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             GodTechAscension.MODID, "textures/item/plasma_railgun_3d.png");
     private static final ResourceLocation PISTOL_EMISSIVE = ResourceLocation.fromNamespaceAndPath(
             GodTechAscension.MODID, "textures/item/plasma_railgun_3d_emissive.png");
+    private static final ResourceLocation DELTA_AXE_TEX = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/delta_axe_3d.png");
+    private static final ResourceLocation DELTA_AXE_EMISSIVE = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/delta_axe_3d_emissive.png");
+    private static final ResourceLocation EMPIRE_AXE_TEX = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/empire_axe_3d.png");
+    private static final ResourceLocation EMPIRE_AXE_EMISSIVE = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/empire_axe_3d_emissive.png");
     private static final ResourceLocation CREEPER_POWER_TEX =
             ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
     private static final ResourceLocation ASCENSION_ARMOR_TEX = ResourceLocation.fromNamespaceAndPath(
@@ -47,6 +55,8 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
     private static final String SWORD_MESH = "models/item/god_sword_mesh.bin";
     private static final String PICKAXE_MESH = "models/item/god_pickaxe_mesh.bin";
     private static final String PISTOL_MESH = "models/item/plasma_railgun_mesh.bin";
+    private static final String DELTA_AXE_MESH = "models/item/delta_axe_mesh.bin";
+    private static final String EMPIRE_AXE_MESH = "models/item/empire_axe_mesh.bin";
 
     private static GodWeaponItemRenderer instance;
 
@@ -79,6 +89,8 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
         boolean isSword = stack.is(ModItems.GOD_SWORD.get());
         boolean isPickaxe = stack.is(ModItems.GOD_PICKAXE.get());
         boolean isPistol = stack.is(ModItems.PLASMA_RAILGUN.get());
+        boolean isDeltaAxe = stack.is(ModItems.DELTA_AXE.get());
+        boolean isEmpireAxe = stack.is(ModItems.EMPIRE_AXE.get());
 
         if (isSword) {
             mesh = WeaponModelData.get(SWORD_MESH);
@@ -89,6 +101,12 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
         } else if (isPistol) {
             mesh = WeaponModelData.get(PISTOL_MESH);
             texture = PISTOL_TEX;
+        } else if (isDeltaAxe) {
+            mesh = WeaponModelData.get(DELTA_AXE_MESH);
+            texture = DELTA_AXE_TEX;
+        } else if (isEmpireAxe) {
+            mesh = WeaponModelData.get(EMPIRE_AXE_MESH);
+            texture = EMPIRE_AXE_TEX;
         } else {
             return;
         }
@@ -141,9 +159,63 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(PISTOL_EMISSIVE, false));
             drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, false);
             poseStack.popPose();
+        } else if (isDeltaAxe) {
+            renderAxeEffects(poseStack, bufferSource, mesh, DELTA_AXE_EMISSIVE, 0xFF38FF52, 0xFFB8FFBE, 0.018F, 0.013F);
+        } else if (isEmpireAxe) {
+            float phase = 0.5F + 0.5F * (float) Math.sin((Util.getMillis() % 60_000L) * 0.0045D);
+            int swirlTint = lerpArgb(0xFFFF6E24, 0xFF5CE6FF, phase);
+            renderAxeEffects(poseStack, bufferSource, mesh, EMPIRE_AXE_EMISSIVE, swirlTint, 0xFFFFE2C0, 0.016F, -0.014F);
         }
 
         poseStack.popPose();
+    }
+
+    private void renderAxeEffects(
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            WeaponModelData.BakedMesh mesh,
+            ResourceLocation emissiveTex,
+            int swirlColor,
+            int pulseBaseColor,
+            float uSpeed,
+            float vSpeed
+    ) {
+        long ms = Util.getMillis() % 60_000L;
+        float timeTicks = ms / 50.0F;
+        float pulse = 0.78F + 0.22F * (float) Math.sin(ms * 0.0055D);
+        int emissiveColor = lerpArgb(pulseBaseColor, 0xFFFFFFFF, pulse);
+
+        poseStack.pushPose();
+        poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
+        poseStack.scale(1.004F, 1.004F, 1.004F);
+        poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
+        VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(emissiveTex, false));
+        drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, emissiveColor, false);
+        poseStack.popPose();
+
+        float swingBoost = 1.0F;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.swinging) {
+            swingBoost = 2.4F;
+        }
+        float uOff = Math.floorMod((long) (timeTicks * uSpeed * swingBoost * 1000.0F), 1000L) / 1000.0F;
+        float vOff = Math.floorMod((long) (timeTicks * vSpeed * swingBoost * 1000.0F), 1000L) / 1000.0F;
+        poseStack.pushPose();
+        poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
+        poseStack.scale(1.030F, 1.014F, 1.030F);
+        poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
+        VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(CREEPER_POWER_TEX, uOff, vOff));
+        drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, swirlColor, true);
+        poseStack.popPose();
+    }
+
+    private static int lerpArgb(int argbA, int argbB, float t) {
+        float c = Math.max(0.0F, Math.min(1.0F, t));
+        int a = Math.round(((argbA >>> 24) & 0xFF) + (((argbB >>> 24) & 0xFF) - ((argbA >>> 24) & 0xFF)) * c);
+        int r = Math.round(((argbA >>> 16) & 0xFF) + (((argbB >>> 16) & 0xFF) - ((argbA >>> 16) & 0xFF)) * c);
+        int g = Math.round(((argbA >>> 8) & 0xFF) + (((argbB >>> 8) & 0xFF) - ((argbA >>> 8) & 0xFF)) * c);
+        int b = Math.round((argbA & 0xFF) + ((argbB & 0xFF) - (argbA & 0xFF)) * c);
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     /**

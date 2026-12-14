@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": { "item": "godtechascension:titanium_alloy" },
+    "C": { "item": "godtechascension:god_crystal" },
+    "E": { "item": "minecraft:emerald" },
+    "T": { "item": "godtechascension:titanium_ingot" }
+  },
+  "pattern": [
+    "AE ",
+    "AC ",
+    " T "
+  ],
+  "result": {
+    "id": "godtechascension:delta_axe",
+    "count": 1,
+    "components": {
+      "minecraft:enchantments": {
+        "levels": {
+          "minecraft:efficiency": 5,
+          "minecraft:silk_touch": 1,
+          "minecraft:unbreaking": 3
+        }
+      },
+      "godtechascension:axe_defaults_applied": true
+    }
+  }
+}

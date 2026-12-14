@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": { "item": "godtechascension:titanium_alloy" },
+    "C": { "item": "godtechascension:god_core" },
+    "I": { "item": "minecraft:blue_ice" },
+    "B": { "item": "minecraft:blaze_rod" },
+    "T": { "item": "godtechascension:titanium_ingot" }
+  },
+  "pattern": [
+    "AI ",
+    "ACB",
+    " T "
+  ],
+  "result": {
+    "id": "godtechascension:empire_axe",
+    "count": 1,
+    "components": {
+      "minecraft:enchantments": {
+        "levels": {
+          "minecraft:efficiency": 5,
+          "minecraft:silk_touch": 1,
+          "minecraft:unbreaking": 3
+        }
+      },
+      "godtechascension:axe_defaults_applied": true
+    }
+  }
+}

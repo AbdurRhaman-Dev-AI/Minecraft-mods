@@ -78,6 +78,12 @@ public final class ModDataComponents {
                     builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT)
             );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> AXE_DEFAULTS_APPLIED =
+            DATA_COMPONENTS.registerComponentType(
+                    "axe_defaults_applied",
+                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
+            );
+
     private ModDataComponents() {
     }
 }

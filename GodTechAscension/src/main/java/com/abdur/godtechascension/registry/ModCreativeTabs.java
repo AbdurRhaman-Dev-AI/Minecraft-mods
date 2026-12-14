@@ -1,6 +1,7 @@
 package com.abdur.godtechascension.registry;
 
 import com.abdur.godtechascension.GodTechAscension;
+import com.abdur.godtechascension.item.GodTechAxeItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -47,6 +48,8 @@ public final class ModCreativeTabs {
 
                         output.accept(ModItems.GOD_PICKAXE.get());
                         output.accept(ModItems.GOD_SWORD.get());
+                        output.accept(GodTechAxeItem.createDefaultEnchantedStack(ModItems.DELTA_AXE.get(), parameters.holders()));
+                        output.accept(GodTechAxeItem.createDefaultEnchantedStack(ModItems.EMPIRE_AXE.get(), parameters.holders()));
                         output.accept(ModItems.PLASMA_RAILGUN.get());
                         output.accept(ModItems.QUANTUM_MAGNET_RING.get());
                         output.accept(ModItems.QUANTUM_WARP_LINKER.get());

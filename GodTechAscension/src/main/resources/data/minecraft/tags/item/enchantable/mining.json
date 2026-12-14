@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "godtechascension:god_pickaxe"
+    "godtechascension:god_pickaxe",
+    "godtechascension:delta_axe",
+    "godtechascension:empire_axe"
   ]
 }

@@ -879,4 +879,203 @@ public class GodTechServerTest {
         assertEquals(1, decoded.players().size());
         assertEquals("Alex", decoded.players().get(0).name());
     }
+
+    @Test
+    void testDeltaAndEmpireAxesStatsEnchantmentsRepairEffectsAndAssets(MinecraftServer server) throws Exception {
+        var overworld = server.overworld();
+        var testLevel = overworld != null ? overworld : createTestLevel(server);
+        var regAccess = server.registryAccess();
+        var enchLookup = regAccess.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var efficiency = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY);
+        var silkTouch = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
+        var unbreaking = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING);
+
+        double diamondAxeSpeed = getMainHandTotalAttribute(new ItemStack(Items.DIAMOND_AXE), Attributes.ATTACK_SPEED, 4.0D);
+        assertEquals(1.0D, diamondAxeSpeed, 0.01D, "Sanity check: Diamond Axe speed is 1.0/s");
+
+        for (var axeHolder : List.of(ModItems.DELTA_AXE, ModItems.EMPIRE_AXE)) {
+            var axe = axeHolder.get();
+            assertInstanceOf(com.abdur.godtechascension.item.GodTechAxeItem.class, axe);
+
+            ItemStack fresh = new ItemStack(axe);
+            assertEquals(1, fresh.getMaxStackSize());
+            assertFalse(fresh.has(DataComponents.UNBREAKABLE), axe + " must have finite durability so Titanium repair applies");
+            assertEquals(2031, fresh.getMaxDamage(), axe + " max damage mismatch");
+            assertTrue(fresh.isDamageableItem(), axe + " must be damageable");
+
+            // Titanium repairability like a normal axe
+            assertTrue(axe.isValidRepairItem(fresh, new ItemStack(ModItems.TITANIUM_INGOT.get())));
+            assertTrue(axe.isValidRepairItem(fresh, new ItemStack(ModItems.TITANIUM_ALLOY.get())));
+            assertFalse(axe.isValidRepairItem(fresh, new ItemStack(Items.DIAMOND)));
+            assertFalse(axe.isValidRepairItem(fresh, new ItemStack(Items.IRON_INGOT)));
+
+            // Attack speed = 2x Diamond Axe (2.0/s vs 1.0/s) & Damage = 10.0
+            double speed = getMainHandTotalAttribute(fresh, Attributes.ATTACK_SPEED, 4.0D);
+            double damage = getMainHandTotalAttribute(fresh, Attributes.ATTACK_DAMAGE, 1.0D);
+            assertEquals(diamondAxeSpeed * 2.0D, speed, 0.01D, axe + " speed must be 2x Diamond Axe");
+            assertEquals(10.0D, damage, 0.01D, axe + " attack damage mismatch");
+
+            // One-time auto-enchant via inventoryTick (handles /give or command stacks)
+            fresh.inventoryTick(testLevel, null, 0, true);
+            assertEquals(5, fresh.getEnchantmentLevel(efficiency), axe + " must have Efficiency V");
+            assertEquals(1, fresh.getEnchantmentLevel(silkTouch), axe + " must have Silk Touch");
+            assertEquals(3, fresh.getEnchantmentLevel(unbreaking), axe + " must have Unbreaking III");
+            assertFalse(com.abdur.godtechascension.item.GodTechAxeItem.ensureDefaultEnchantments(fresh, regAccess),
+                    "Default enchantments must only auto-apply once per axe");
+
+            ItemStack tabStack = com.abdur.godtechascension.item.GodTechAxeItem.createDefaultEnchantedStack(axe, regAccess);
+            assertEquals(5, tabStack.getEnchantmentLevel(efficiency));
+            assertEquals(1, tabStack.getEnchantmentLevel(silkTouch));
+            assertEquals(3, tabStack.getEnchantmentLevel(unbreaking));
+        }
+
+        // Verify crafting recipes produce pre-enchanted Delta & Empire axes
+        var deltaRecipeInput = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, List.of(
+                new ItemStack(ModItems.TITANIUM_ALLOY.get()), new ItemStack(Items.EMERALD), ItemStack.EMPTY,
+                new ItemStack(ModItems.TITANIUM_ALLOY.get()), new ItemStack(ModItems.GOD_CRYSTAL.get()), ItemStack.EMPTY,
+                ItemStack.EMPTY, new ItemStack(ModItems.TITANIUM_INGOT.get()), ItemStack.EMPTY
+        ));
+        var deltaRecipe = server.getRecipeManager().getRecipeFor(
+                net.minecraft.world.item.crafting.RecipeType.CRAFTING, deltaRecipeInput, overworld);
+        assertTrue(deltaRecipe.isPresent(), "Delta Axe crafting recipe must match");
+        ItemStack deltaOut = deltaRecipe.get().value().assemble(deltaRecipeInput, regAccess);
+        assertTrue(deltaOut.is(ModItems.DELTA_AXE.get()));
+        assertEquals(5, deltaOut.getEnchantmentLevel(efficiency));
+        assertEquals(1, deltaOut.getEnchantmentLevel(silkTouch));
+        assertEquals(3, deltaOut.getEnchantmentLevel(unbreaking));
+
+        var empireRecipeInput = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, List.of(
+                new ItemStack(ModItems.TITANIUM_ALLOY.get()), new ItemStack(Items.BLUE_ICE), ItemStack.EMPTY,
+                new ItemStack(ModItems.TITANIUM_ALLOY.get()), new ItemStack(ModItems.GOD_CORE.get()), new ItemStack(Items.BLAZE_ROD),
+                ItemStack.EMPTY, new ItemStack(ModItems.TITANIUM_INGOT.get()), ItemStack.EMPTY
+        ));
+        var empireRecipe = server.getRecipeManager().getRecipeFor(
+                net.minecraft.world.item.crafting.RecipeType.CRAFTING, empireRecipeInput, overworld);
+        assertTrue(empireRecipe.isPresent(), "Empire Axe crafting recipe must match");
+        ItemStack empireOut = empireRecipe.get().value().assemble(empireRecipeInput, regAccess);
+        assertTrue(empireOut.is(ModItems.EMPIRE_AXE.get()));
+        assertEquals(5, empireOut.getEnchantmentLevel(efficiency));
+        assertEquals(1, empireOut.getEnchantmentLevel(silkTouch));
+        assertEquals(3, empireOut.getEnchantmentLevel(unbreaking));
+
+        // Verify Delta Axe 8s Poison (160 ticks) & Empire Axe 5s Instant Freeze (100 ticks)
+        assertEquals(160, com.abdur.godtechascension.item.DeltaAxeItem.POISON_TICKS);
+        assertEquals(100, com.abdur.godtechascension.item.EmpireAxeItem.FREEZE_TICKS);
+
+        var pillagerA = net.minecraft.world.entity.EntityType.PILLAGER.create(testLevel);
+        assertNotNull(pillagerA);
+        com.abdur.godtechascension.item.DeltaAxeItem.applyPoisonEffect(pillagerA);
+        var poisonEffect = pillagerA.getEffect(net.minecraft.world.effect.MobEffects.POISON);
+        assertNotNull(poisonEffect, "Delta Axe must inflict Poison");
+        assertEquals(160, poisonEffect.getDuration(), "Delta Axe Poison duration must be 8 seconds (160 ticks)");
+
+        var zombieB = net.minecraft.world.entity.EntityType.ZOMBIE.create(testLevel);
+        assertNotNull(zombieB);
+        com.abdur.godtechascension.item.EmpireAxeItem.applyInstantFreezeEffect(zombieB);
+        assertTrue(zombieB.getTicksFrozen() >= Math.max(zombieB.getTicksRequiredToFreeze(), 140) + 100,
+                "Empire Axe must instantly freeze target for 5 seconds (100 ticks)");
+        var slowEffect = zombieB.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+        assertNotNull(slowEffect, "Empire Axe must inflict Cryo-Slowdown alongside freeze");
+        assertEquals(100, slowEffect.getDuration(), "Empire Axe Cryo-Slowdown duration must be 5 seconds (100 ticks)");
+
+        // Verify 3D meshes, textures, models, and vanilla tags exist in resources
+        ClassLoader cl = GodTechAscension.class.getClassLoader();
+        for (String path : List.of(
+                "assets/godtechascension/models/item/delta_axe.json",
+                "assets/godtechascension/models/item/empire_axe.json",
+                "assets/godtechascension/models/item/delta_axe_mesh.bin",
+                "assets/godtechascension/models/item/empire_axe_mesh.bin",
+                "assets/godtechascension/textures/item/delta_axe_3d.png",
+                "assets/godtechascension/textures/item/delta_axe_3d_emissive.png",
+                "assets/godtechascension/textures/item/empire_axe_3d.png",
+                "assets/godtechascension/textures/item/empire_axe_3d_emissive.png",
+                "data/minecraft/tags/item/axes.json",
+                "data/minecraft/tags/item/enchantable/durability.json"
+        )) {
+            assertNotNull(cl.getResource(path), "Missing axe resource: " + path);
+        }
+        assertTrue(com.abdur.godtechascension.client.WeaponModelData.get("models/item/delta_axe_mesh.bin").triangleCount() > 1000);
+        assertTrue(com.abdur.godtechascension.client.WeaponModelData.get("models/item/empire_axe_mesh.bin").triangleCount() > 1000);
+    }
+
+    private static net.minecraft.world.level.Level createTestLevel(MinecraftServer server) {
+        var regAccess = server.registryAccess();
+        var dimType = regAccess.registryOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE)
+                .getHolderOrThrow(net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD);
+        var levelData = (net.minecraft.world.level.storage.WritableLevelData) java.lang.reflect.Proxy.newProxyInstance(
+                GodTechServerTest.class.getClassLoader(),
+                new Class<?>[]{net.minecraft.world.level.storage.WritableLevelData.class},
+                (p, m, a) -> switch (m.getName()) {
+                    case "getDifficulty" -> net.minecraft.world.Difficulty.NORMAL;
+                    case "isHardcore" -> false;
+                    case "getDayTime", "getGameTime" -> 0L;
+                    case "getSpawnPos" -> BlockPos.ZERO;
+                    case "getSpawnAngle" -> 0.0F;
+                    case "isRaining", "isThundering", "isDifficultyLocked" -> false;
+                    case "getGameRules" -> server.getGameRules();
+                    default -> null;
+                }
+        );
+        return new net.minecraft.world.level.Level(
+                levelData,
+                net.minecraft.world.level.Level.OVERWORLD,
+                regAccess,
+                dimType,
+                () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE,
+                false,
+                false,
+                0L,
+                1000000
+        ) {
+            private final net.minecraft.world.TickRateManager tickRateManager = new net.minecraft.world.TickRateManager();
+            private final net.minecraft.world.scores.Scoreboard scoreboard = new net.minecraft.world.scores.Scoreboard();
+
+            @Override public void sendBlockUpdated(BlockPos pos, net.minecraft.world.level.block.state.BlockState o, net.minecraft.world.level.block.state.BlockState n, int f) {}
+            @Override public void playSeededSound(net.minecraft.world.entity.player.Player p, double x, double y, double z, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> s, net.minecraft.sounds.SoundSource src, float v, float pitch, long seed) {}
+            @Override public void playSeededSound(net.minecraft.world.entity.player.Player p, net.minecraft.world.entity.Entity e, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> s, net.minecraft.sounds.SoundSource src, float v, float pitch, long seed) {}
+            @Override public String gatherChunkSourceStats() { return ""; }
+            @Override public net.minecraft.world.entity.Entity getEntity(int id) { return null; }
+            @Override public net.minecraft.world.TickRateManager tickRateManager() { return tickRateManager; }
+            @Override public net.minecraft.world.level.saveddata.maps.MapItemSavedData getMapData(net.minecraft.world.level.saveddata.maps.MapId id) { return null; }
+            @Override public void setMapData(net.minecraft.world.level.saveddata.maps.MapId id, net.minecraft.world.level.saveddata.maps.MapItemSavedData d) {}
+            @Override public net.minecraft.world.level.saveddata.maps.MapId getFreeMapId() { return new net.minecraft.world.level.saveddata.maps.MapId(0); }
+            @Override public void destroyBlockProgress(int id, BlockPos pos, int p) {}
+            @Override public net.minecraft.world.scores.Scoreboard getScoreboard() { return scoreboard; }
+            @Override public net.minecraft.world.item.crafting.RecipeManager getRecipeManager() { return server.getRecipeManager(); }
+            @Override protected net.minecraft.world.level.entity.LevelEntityGetter<net.minecraft.world.entity.Entity> getEntities() { return null; }
+            @Override public net.minecraft.world.item.alchemy.PotionBrewing potionBrewing() { return server.potionBrewing(); }
+            @Override public void setDayTimeFraction(float f) {}
+            @Override public float getDayTimeFraction() { return 0.0F; }
+            @Override public float getDayTimePerTick() { return 0.0F; }
+            @Override public void setDayTimePerTick(float f) {}
+            @Override public net.minecraft.world.ticks.LevelTickAccess<net.minecraft.world.level.block.Block> getBlockTicks() { return net.minecraft.world.ticks.BlackholeTickAccess.emptyLevelList(); }
+            @Override public net.minecraft.world.ticks.LevelTickAccess<net.minecraft.world.level.material.Fluid> getFluidTicks() { return net.minecraft.world.ticks.BlackholeTickAccess.emptyLevelList(); }
+            @Override public net.minecraft.world.level.chunk.ChunkSource getChunkSource() { return null; }
+            @Override public void levelEvent(net.minecraft.world.entity.player.Player p, int type, BlockPos pos, int data) {}
+            @Override public void gameEvent(net.minecraft.core.Holder<net.minecraft.world.level.gameevent.GameEvent> e, net.minecraft.world.phys.Vec3 pos, net.minecraft.world.level.gameevent.GameEvent.Context ctx) {}
+            @Override public boolean hasChunk(int x, int z) { return false; }
+            @Override public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getUncachedNoiseBiome(int x, int y, int z) {
+                return regAccess.registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
+            }
+            @Override public net.minecraft.world.flag.FeatureFlagSet enabledFeatures() { return server.getWorldData().enabledFeatures(); }
+            @Override public float getShade(net.minecraft.core.Direction d, boolean b) { return 1.0F; }
+            @Override public int getBlockTint(BlockPos pos, net.minecraft.world.level.ColorResolver r) { return 0; }
+            @Override public List<net.minecraft.world.phys.shapes.VoxelShape> getEntityCollisions(net.minecraft.world.entity.Entity e, net.minecraft.world.phys.AABB aabb) { return List.of(); }
+            @Override public List<? extends net.minecraft.world.entity.player.Player> players() { return List.of(); }
+        };
+    }
+
+    private static double getMainHandTotalAttribute(
+            ItemStack stack,
+            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+            double baseValue
+    ) {
+        AtomicReference<Double> total = new AtomicReference<>(baseValue);
+        stack.getAttributeModifiers().forEach(EquipmentSlotGroup.MAINHAND, (attr, mod) -> {
+            if (attr.equals(attribute)) {
+                total.updateAndGet(v -> v + mod.amount());
+            }
+        });
+        return total.get();
+    }
 }

@@ -76,6 +76,8 @@ public class GodTechJeiPlugin implements IModPlugin {
         addInfo(registration, ModItems.GOD_CORE.get(), "jei.godtechascension.info.god_core");
         addInfo(registration, ModItems.GOD_PICKAXE.get(), "jei.godtechascension.info.god_pickaxe");
         addInfo(registration, ModItems.GOD_SWORD.get(), "jei.godtechascension.info.god_sword");
+        addInfo(registration, ModItems.DELTA_AXE.get(), "jei.godtechascension.info.delta_axe");
+        addInfo(registration, ModItems.EMPIRE_AXE.get(), "jei.godtechascension.info.empire_axe");
         addInfo(registration, ModItems.PLASMA_RAILGUN.get(), "jei.godtechascension.info.plasma_railgun");
         addInfo(registration, ModItems.QUANTUM_MAGNET_RING.get(), "jei.godtechascension.info.quantum_magnet_ring");
         addInfo(registration, ModItems.QUANTUM_WARP_LINKER.get(), "jei.godtechascension.info.quantum_warp_linker");

@@ -3,6 +3,8 @@ package com.abdur.godtechascension.registry;
 import com.abdur.godtechascension.GodTechAscension;
 import com.abdur.godtechascension.item.AscensionArmorItem;
 import com.abdur.godtechascension.item.AscensionJetpackItem;
+import com.abdur.godtechascension.item.DeltaAxeItem;
+import com.abdur.godtechascension.item.EmpireAxeItem;
 import com.abdur.godtechascension.item.GodPickaxeItem;
 import com.abdur.godtechascension.item.GodSwordItem;
 import com.abdur.godtechascension.item.PlasmaRailgunItem;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -46,6 +49,15 @@ public final class ModItems {
             5.0F,
             22,
             () -> Ingredient.of(ModItems.TITANIUM_ALLOY.get())
+    );
+
+    public static final Tier TITANIUM_AXE_TIER = new SimpleTier(
+            BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
+            2031,
+            10.0F,
+            4.0F,
+            18,
+            () -> Ingredient.of(ModItems.TITANIUM_INGOT.get())
     );
 
     // Block items
@@ -135,6 +147,31 @@ public final class ModItems {
                                             ),
                                             EquipmentSlotGroup.MAINHAND
                                     ))
+            )
+    );
+
+    // Titanium-repairable 3D Axes: 2x Diamond Axe speed (-2.0F -> 2.0/s vs Diamond's 1.0/s)
+    public static final DeferredItem<AxeItem> DELTA_AXE = ITEMS.register(
+            "delta_axe",
+            () -> new DeltaAxeItem(
+                    TITANIUM_AXE_TIER,
+                    new Item.Properties()
+                            .stacksTo(1)
+                            .rarity(Rarity.EPIC)
+                            .fireResistant()
+                            .attributes(AxeItem.createAttributes(TITANIUM_AXE_TIER, 5.0F, -2.0F))
+            )
+    );
+
+    public static final DeferredItem<AxeItem> EMPIRE_AXE = ITEMS.register(
+            "empire_axe",
+            () -> new EmpireAxeItem(
+                    TITANIUM_AXE_TIER,
+                    new Item.Properties()
+                            .stacksTo(1)
+                            .rarity(Rarity.EPIC)
+                            .fireResistant()
+                            .attributes(AxeItem.createAttributes(TITANIUM_AXE_TIER, 5.0F, -2.0F))
             )
     );
 
