@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": { "item": "godtechascension:god_crystal" },
+    "V": { "item": "godtechascension:void_shard" },
+    "E": { "item": "minecraft:ender_eye" }
+  },
+  "pattern": [
+    " V ",
+    "GEG",
+    " V "
+  ],
+  "result": { "id": "godtechascension:singularity_shard", "count": 2 }
+}

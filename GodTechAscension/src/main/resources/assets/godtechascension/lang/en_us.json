@@ -90,7 +90,7 @@
   "jei.godtechascension.info.god_crystal": "Radiant energy crystal crafted from Diamond, Amethyst Shards, Blaze Powder, and Redstone.",
   "jei.godtechascension.info.void_shard": "Condensed void material crafted from Obsidian, Ender Pearls, and Amethyst Shards.",
   "jei.godtechascension.info.quantum_circuit": "Advanced circuit board used in the Arc Reactor, Alloy Synthesizer, Exosuit, Railgun, and God Core.",
-  "jei.godtechascension.info.singularity_shard": "Synthesized in the Alloy Synthesizer from God Crystal + Void Shard. Used in the Plasma Railgun, Magnet Ring, and Exosuit.",
+  "jei.godtechascension.info.singularity_shard": "Craft in a Crafting Table (2x God Crystal + 2x Void Shard + Ender Eye -> 2x) OR synthesize in the Alloy Synthesizer (God Crystal + Void Shard + 8,000 FE -> 2x). Used in the Plasma Railgun, Magnet Ring, and Exosuit.",
   "jei.godtechascension.info.god_core": "Endgame Ascension core crafted from God Crystals, Quantum Circuits, and a Nether Star. Lava-proof.",
   "jei.godtechascension.info.god_pickaxe": "Unbreakable, lava-proof Ice Pickaxe that can mine Bedrock, sparks electric blue on ground/block hits, and mines 3x3 (hold Sneak for 1x1).",
   "jei.godtechascension.info.god_sword": "Unbreakable greatsword wreathed in Charged Creeper lightning. Grants 8s Freeze on hit, emits moving light, and unleashes a 5-block AoE Slash on Right-click.",

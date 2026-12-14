@@ -175,6 +175,17 @@ public class GodTechServerTest {
         assertTrue(match.get().value().output().is(ModItems.SINGULARITY_SHARD.get()));
         assertEquals(2, match.get().value().output().getCount());
 
+        var singCraftInput = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, List.of(
+                ItemStack.EMPTY, new ItemStack(ModItems.VOID_SHARD.get()), ItemStack.EMPTY,
+                new ItemStack(ModItems.GOD_CRYSTAL.get()), new ItemStack(Items.ENDER_EYE), new ItemStack(ModItems.GOD_CRYSTAL.get()),
+                ItemStack.EMPTY, new ItemStack(ModItems.VOID_SHARD.get()), ItemStack.EMPTY
+        ));
+        var singCraft = server.getRecipeManager().getRecipeFor(
+                net.minecraft.world.item.crafting.RecipeType.CRAFTING, singCraftInput, server.overworld());
+        assertTrue(singCraft.isPresent(), "Singularity Shard Crafting Table recipe must match");
+        ItemStack singCraftOut = singCraft.get().value().assemble(singCraftInput, server.registryAccess());
+        assertTrue(singCraftOut.is(ModItems.SINGULARITY_SHARD.get()) && singCraftOut.getCount() == 2);
+
         long godTechCount = server.getRecipeManager().getRecipes().stream()
                 .filter(h -> h.id().getNamespace().equals(GodTechAscension.MODID))
                 .count();
