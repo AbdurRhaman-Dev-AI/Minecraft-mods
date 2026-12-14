@@ -844,9 +844,9 @@ public class GodTechServerTest {
             assertNotNull(cl.getResource("assets/godtechascension/textures/item/ascension_" + piece + "_overlay.png"),
                     "Missing overlay texture for " + piece);
         }
-        assertNotNull(cl.getResource("resourcepacks/clean_glass/pack.mcmeta"));
-        assertNotNull(cl.getResource("resourcepacks/clean_glass/assets/minecraft/textures/block/glass.png"));
-        assertNotNull(cl.getResource("resourcepacks/clean_glass/assets/create/textures/block/palettes/framed_glass_connected.png"));
+        assertNull(cl.getResource("resourcepacks/clean_glass/pack.mcmeta"));
+        assertNull(cl.getResource("resourcepacks/clean_glass/assets/minecraft/textures/block/glass.png"));
+        assertNull(cl.getResource("resourcepacks/clean_glass/assets/create/textures/block/palettes/framed_glass_connected.png"));
     }
 
     @Test
