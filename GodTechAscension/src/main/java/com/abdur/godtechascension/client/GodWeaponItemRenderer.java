@@ -128,6 +128,7 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             renderFirstPersonHand(
                     displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
                     isPistol,
+                    isDeltaAxe || isEmpireAxe,
                     poseStack,
                     bufferSource,
                     packedLight
@@ -226,6 +227,7 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
     private void renderFirstPersonHand(
             boolean leftHand,
             boolean isPistol,
+            boolean isAxe,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight
@@ -247,6 +249,12 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             poseStack.mulPose(Axis.YP.rotationDegrees(leftHand ? -168.0F : 168.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(76.0F));
             poseStack.mulPose(Axis.ZP.rotationDegrees(sideSign * -8.0F));
+        } else if (isAxe) {
+            // Battle-axe grip: palm wraps cleanly around the shaft and forearm trails naturally down-right
+            poseStack.translate(sideSign * -0.055F, -0.02F, 0.03F);
+            poseStack.mulPose(Axis.YP.rotationDegrees(leftHand ? -148.0F : 148.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(72.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(sideSign * -10.0F));
         } else {
             // Sword & Pickaxe grip: closed fist centered on handle (0,0,0), arm angled naturally back-right/left
             poseStack.translate(0.0F, 0.0F, 0.04F);
