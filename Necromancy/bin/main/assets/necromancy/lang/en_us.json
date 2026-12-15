@@ -2,5 +2,9 @@
   "itemGroup.necromancy": "Necromancy",
   "item.necromancy.necromancy_scythe": "Necromancy Scythe",
   "tooltip.necromancy.scythe.lore_1": "Shadow-forged crescent scythe burning with void amethyst fire.",
-  "tooltip.necromancy.scythe.lore_2": "Inflicts Wither IV (4x Wither Skeleton) | Fire-Resistant"
+  "tooltip.necromancy.scythe.lore_2": "Inflicts Wither IV (4x Wither Skeleton) | Fire-Resistant",
+  "item.necromancy.black_bone": "Black Bone",
+  "tooltip.necromancy.black_bone": "Dropped by Wither Skeletons. Right-click a Hell Wolf to tame, heal, or breed it.",
+  "item.necromancy.hell_wolf_spawn_egg": "Hell Wolf Spawn Egg",
+  "entity.necromancy.hell_wolf": "Hell Wolf"
 }

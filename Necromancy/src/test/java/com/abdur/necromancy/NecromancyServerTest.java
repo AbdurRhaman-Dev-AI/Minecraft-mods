@@ -1,8 +1,11 @@
 package com.abdur.necromancy;
 
+import com.abdur.necromancy.client.HellWolfModelData;
 import com.abdur.necromancy.client.ScytheModelData;
+import com.abdur.necromancy.entity.HellWolfEntity;
 import com.abdur.necromancy.item.NecromancyScytheItem;
 import com.abdur.necromancy.registry.ModCreativeTabs;
+import com.abdur.necromancy.registry.ModEntities;
 import com.abdur.necromancy.registry.ModItems;
 import com.abdur.necromancy.registry.ModParticles;
 import net.minecraft.core.component.DataComponents;
@@ -19,6 +22,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -66,8 +70,9 @@ public class NecromancyServerTest {
     void testSculpted3DMeshAnd4KTextures(MinecraftServer server) throws Exception {
         ScytheModelData.BakedMesh mesh = ScytheModelData.get("models/item/necromancy_scythe_mesh.bin");
         assertNotNull(mesh, "Must load baked binary scythe mesh");
-        assertTrue(mesh.triangleCount() > 5000, "Expected high-detail mesh > 5000 triangles, got " + mesh.triangleCount());
-        assertTrue(mesh.vertexCount() > 3000);
+        assertTrue(mesh.triangleCount() >= 3000 && mesh.triangleCount() <= 7500,
+                "Expected low-end optimized mesh (3000..7500 tris), got " + mesh.triangleCount());
+        assertTrue(mesh.vertexCount() > 1500);
 
         float minX = Float.MAX_VALUE;
         float maxX = -Float.MAX_VALUE;
@@ -97,8 +102,8 @@ public class NecromancyServerTest {
                 assertNotNull(is, "Missing texture resource: " + texPath);
                 BufferedImage img = ImageIO.read(is);
                 assertNotNull(img, "Unreadable PNG texture: " + texPath);
-                assertEquals(4096, img.getWidth(), texPath + " width must be 4096 (4K)");
-                assertEquals(4096, img.getHeight(), texPath + " height must be 4096 (4K)");
+                assertEquals(1024, img.getWidth(), texPath + " width must be 1024 (VRAM-safe)");
+                assertEquals(1024, img.getHeight(), texPath + " height must be 1024 (VRAM-safe)");
             }
         }
 
@@ -140,6 +145,75 @@ public class NecromancyServerTest {
                 assertEquals(16, img.getWidth());
                 assertEquals(16, img.getHeight());
             }
+        }
+    }
+
+    @Test
+    void testHellWolfBlackBoneSpawnsAndAssets(MinecraftServer server) throws Exception {
+        assertTrue(ModEntities.HELL_WOLF.isBound(), "necromancy:hell_wolf entity must be registered");
+        assertTrue(ModItems.BLACK_BONE.isBound(), "necromancy:black_bone item must be registered");
+        assertTrue(ModItems.HELL_WOLF_SPAWN_EGG.isBound(), "necromancy:hell_wolf_spawn_egg must be registered");
+
+        assertTrue(ModEntities.HELL_WOLF.get().fireImmune(), "Hell Wolf EntityType must be fireImmune");
+        assertEquals(100.0D, HellWolfEntity.MAX_HEALTH, 0.001D, "Hell Wolf must have 50 hearts (100 HP)");
+        assertEquals(4.0D, HellWolfEntity.ATTACK_DAMAGE, 0.001D, "Hell Wolf must deal normal Wolf attack damage (4.0)");
+
+        var attrs = HellWolfEntity.createAttributes().build();
+        assertEquals(100.0D, attrs.getValue(Attributes.MAX_HEALTH), 0.001D);
+        assertEquals(4.0D, attrs.getValue(Attributes.ATTACK_DAMAGE), 0.001D);
+
+        ItemStack blackBone = new ItemStack(ModItems.BLACK_BONE.get());
+        assertTrue(blackBone.has(DataComponents.FIRE_RESISTANT), "Black Bone must be fire-resistant");
+
+        // Verify animated Hell Wolf 3D mesh (magic -4, 9 frames, 4000 tris)
+        HellWolfModelData.AnimatedMesh wolfMesh = HellWolfModelData.get("models/entity/hell_wolf_mesh.bin");
+        assertNotNull(wolfMesh);
+        assertEquals(4000, wolfMesh.triangleCount());
+        assertEquals(9, wolfMesh.frameCount());
+        assertTrue(wolfMesh.vertexCount() > 2000);
+
+        float minY = Float.MAX_VALUE;
+        float maxY = -Float.MAX_VALUE;
+        for (int f = 0; f < wolfMesh.frameCount(); f++) {
+            for (int i = 0; i < wolfMesh.vertexCount(); i++) {
+                float x = wolfMesh.posX()[f][i];
+                float y = wolfMesh.posY()[f][i];
+                float z = wolfMesh.posZ()[f][i];
+                assertTrue(Float.isFinite(x) && Float.isFinite(y) && Float.isFinite(z));
+                if (f == 0) {
+                    minY = Math.min(minY, y);
+                    maxY = Math.max(maxY, y);
+                }
+            }
+        }
+        assertEquals(1.05F, maxY - minY, 0.02F, "Hell Wolf standing height must be 1.05 blocks");
+
+        ClassLoader cl = NecromancyMod.class.getClassLoader();
+        for (String path : List.of(
+                "assets/necromancy/models/item/black_bone.json",
+                "assets/necromancy/models/item/hell_wolf_spawn_egg.json",
+                "data/necromancy/neoforge/biome_modifier/add_hell_wolf_spawns.json"
+        )) {
+            assertNotNull(cl.getResource(path), "Missing resource: " + path);
+        }
+
+        try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/entity/hell_wolf.png")) {
+            assertNotNull(is);
+            BufferedImage img = ImageIO.read(is);
+            assertEquals(1024, img.getWidth());
+            assertEquals(1024, img.getHeight());
+        }
+        try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/entity/hell_wolf_emissive.png")) {
+            assertNotNull(is);
+            BufferedImage img = ImageIO.read(is);
+            assertEquals(512, img.getWidth());
+            assertEquals(512, img.getHeight());
+        }
+        try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/item/black_bone.png")) {
+            assertNotNull(is);
+            BufferedImage img = ImageIO.read(is);
+            assertEquals(16, img.getWidth());
+            assertEquals(16, img.getHeight());
         }
     }
 }

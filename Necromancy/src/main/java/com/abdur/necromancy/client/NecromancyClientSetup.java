@@ -1,6 +1,7 @@
 package com.abdur.necromancy.client;
 
 import com.abdur.necromancy.NecromancyMod;
+import com.abdur.necromancy.registry.ModEntities;
 import com.abdur.necromancy.registry.ModItems;
 import com.abdur.necromancy.registry.ModParticles;
 import net.minecraft.client.model.HumanoidModel;
@@ -14,6 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -42,6 +44,11 @@ public final class NecromancyClientSetup {
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.PURPLE_SMOKE.get(), PurpleSmokeParticle.Provider::new);
         event.registerSpriteSet(ModParticles.PURPLE_SPARK.get(), PurpleSparkParticle.Provider::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.HELL_WOLF.get(), HellWolfRenderer::new);
     }
 
     @SubscribeEvent

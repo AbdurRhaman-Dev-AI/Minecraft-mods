@@ -39,9 +39,6 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     private static ScytheItemRenderer instance;
 
-    private final Vector3f scratchPos = new Vector3f();
-    private final Vector3f scratchNorm = new Vector3f();
-
     private ScytheItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }
@@ -128,22 +125,24 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
         drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, emColor, false);
         poseStack.popPose();
 
-        // Pass 3: Animated glowing pure-purple energy swirl crawling over the scythe (intensifies while moving/running/swinging)
-        float swirlRate = 0.28F + energyActivity * 0.72F;
-        float uOff = (timeSec * swirlRate) % 1.0F;
-        float vOff = (timeSec * swirlRate * 0.78F) % 1.0F;
-        int swirlTint = swingProgress > 0.1F
-                ? FastColor.ARGB32.color(255, 255, 190, 255)
-                : (energyActivity > 0.15F
-                        ? FastColor.ARGB32.color(235, 232, 130, 255)
-                        : FastColor.ARGB32.color(210, 210, 96, 255));
-        poseStack.pushPose();
-        poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
-        poseStack.scale(1.012F, 1.012F, 1.012F);
-        poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
-        VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(ENERGY_SWIRL_TEX, uOff, vOff));
-        drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, swirlTint, true);
-        poseStack.popPose();
+        // Pass 3: Animated glowing pure-purple energy swirl only when held in hand (skip in GUI/ground to save FPS/VRAM)
+        if (heldInHand) {
+            float swirlRate = 0.28F + energyActivity * 0.72F;
+            float uOff = (timeSec * swirlRate) % 1.0F;
+            float vOff = (timeSec * swirlRate * 0.78F) % 1.0F;
+            int swirlTint = swingProgress > 0.1F
+                    ? FastColor.ARGB32.color(255, 255, 190, 255)
+                    : (energyActivity > 0.15F
+                            ? FastColor.ARGB32.color(235, 232, 130, 255)
+                            : FastColor.ARGB32.color(210, 210, 96, 255));
+            poseStack.pushPose();
+            poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
+            poseStack.scale(1.012F, 1.012F, 1.012F);
+            poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
+            VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(ENERGY_SWIRL_TEX, uOff, vOff));
+            drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, swirlTint, true);
+            poseStack.popPose();
+        }
 
         poseStack.popPose();
     }
@@ -190,6 +189,13 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
     ) {
         Matrix4f mat = pose.pose();
         Matrix3f normMat = pose.normal();
+        float m00 = mat.m00(), m10 = mat.m10(), m20 = mat.m20(), m30 = mat.m30();
+        float m01 = mat.m01(), m11 = mat.m11(), m21 = mat.m21(), m31 = mat.m31();
+        float m02 = mat.m02(), m12 = mat.m12(), m22 = mat.m22(), m32 = mat.m32();
+        float n00 = normMat.m00(), n10 = normMat.m10(), n20 = normMat.m20();
+        float n01 = normMat.m01(), n11 = normMat.m11(), n21 = normMat.m21();
+        float n02 = normMat.m02(), n12 = normMat.m12(), n22 = normMat.m22();
+
         int[] idx = mesh.indices();
         int triCount = mesh.triangleCount();
         float[] px = mesh.posX();
@@ -207,41 +213,60 @@ public class ScytheItemRenderer extends BlockEntityWithoutLevelRenderer {
             int i1 = idx[base + 1];
             int i2 = idx[base + 2];
 
-            emitVertex(mat, normMat, consumer, i0, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
-            emitVertex(mat, normMat, consumer, i1, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
-            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
+            emitVertexFast(consumer, i0, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
+            emitVertexFast(consumer, i1, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
+            emitVertexFast(consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
             // Repeat 3rd vertex as 4th degenerate vertex for QUADS vertex format
-            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
+            emitVertexFast(consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
         }
     }
 
-    private void emitVertex(
-            Matrix4f mat,
-            Matrix3f normMat,
+    private static void emitVertexFast(
             VertexConsumer consumer,
             int vi,
-            float[] px,
-            float[] py,
-            float[] pz,
-            float[] nx,
-            float[] ny,
-            float[] nz,
-            float[] uu,
-            float[] vv,
-            int packedLight,
-            int packedOverlay,
-            int color,
-            boolean spatialSwirlUv
+            float[] px, float[] py, float[] pz,
+            float[] nx, float[] ny, float[] nz,
+            float[] uu, float[] vv,
+            int packedLight, int packedOverlay, int color, boolean spatialSwirlUv,
+            float m00, float m10, float m20, float m30,
+            float m01, float m11, float m21, float m31,
+            float m02, float m12, float m22, float m32,
+            float n00, float n10, float n20,
+            float n01, float n11, float n21,
+            float n02, float n12, float n22
     ) {
-        scratchPos.set(px[vi], py[vi], pz[vi]).mulPosition(mat);
-        scratchNorm.set(nx[vi], ny[vi], nz[vi]).mul(normMat).normalize();
-        float u = spatialSwirlUv ? (px[vi] + pz[vi]) * 1.4F : uu[vi];
-        float v = spatialSwirlUv ? py[vi] * 0.55F : vv[vi];
-        consumer.addVertex(scratchPos.x, scratchPos.y, scratchPos.z)
+        float x = px[vi], y = py[vi], z = pz[vi];
+        float tx = m00 * x + m10 * y + m20 * z + m30;
+        float ty = m01 * x + m11 * y + m21 * z + m31;
+        float tz = m02 * x + m12 * y + m22 * z + m32;
+
+        float inx = nx[vi], iny = ny[vi], inz = nz[vi];
+        float tnx = n00 * inx + n10 * iny + n20 * inz;
+        float tny = n01 * inx + n11 * iny + n21 * inz;
+        float tnz = n02 * inx + n12 * iny + n22 * inz;
+        float len = (float) Math.sqrt(tnx * tnx + tny * tny + tnz * tnz);
+        if (len > 1.0E-5F) {
+            float inv = 1.0F / len;
+            tnx *= inv;
+            tny *= inv;
+            tnz *= inv;
+        }
+
+        float u = spatialSwirlUv ? (x + z) * 1.4F : uu[vi];
+        float v = spatialSwirlUv ? y * 0.55F : vv[vi];
+        consumer.addVertex(tx, ty, tz)
                 .setColor(color)
                 .setUv(u, v)
                 .setOverlay(packedOverlay)
                 .setLight(packedLight)
-                .setNormal(scratchNorm.x, scratchNorm.y, scratchNorm.z);
+                .setNormal(tnx, tny, tnz);
     }
 }

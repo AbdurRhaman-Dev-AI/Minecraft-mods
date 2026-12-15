@@ -45,7 +45,7 @@ public final class ScytheVfxHandler {
 
     public static final int SMOKE_PULSE_INTERVAL_TICKS = 20; // bold smoke plume every 1 second (20 ticks)
     private static final long SLASH_DURATION_MS = 280L;
-    private static final int MAX_ACTIVE_SLASHES = 16;
+    private static final int MAX_ACTIVE_SLASHES = 8;
     private static final double EFFECT_RADIUS_SQ = 36.0D * 36.0D;
 
     private static final List<ActiveSlash> ACTIVE_SLASHES = new ArrayList<>();
@@ -297,7 +297,7 @@ public final class ScytheVfxHandler {
 
         // Sweep crisp glowing purple smoke & violet star sparks across the attack arc
         RandomSource rand = player.level().random;
-        int steps = 16;
+        int steps = 12;
         double halfArc = Math.toRadians(76.0D);
         for (int i = 0; i < steps; i++) {
             double t = i / (double) (steps - 1);

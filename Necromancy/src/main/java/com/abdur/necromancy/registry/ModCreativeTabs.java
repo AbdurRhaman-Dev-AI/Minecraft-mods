@@ -22,7 +22,11 @@ public final class ModCreativeTabs {
                     () -> CreativeModeTab.builder()
                             .title(Component.translatable("itemGroup." + NecromancyMod.MODID))
                             .icon(() -> new ItemStack(ModItems.NECROMANCY_SCYTHE.get()))
-                            .displayItems((parameters, output) -> output.accept(ModItems.NECROMANCY_SCYTHE.get()))
+                            .displayItems((parameters, output) -> {
+                                output.accept(ModItems.NECROMANCY_SCYTHE.get());
+                                output.accept(ModItems.BLACK_BONE.get());
+                                output.accept(ModItems.HELL_WOLF_SPAWN_EGG.get());
+                            })
                             .build()
             );
 
