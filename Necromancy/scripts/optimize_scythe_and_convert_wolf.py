@@ -316,21 +316,18 @@ def convert_hell_wolf():
         span = (fp.max(0) - fp.min(0)).round(3)
         print(f"  Frame {fi:2d}: min={fp.min(0).round(3)} max={fp.max(0).round(3)} span={span}")
 
-    # Extract & sharpen crisp 1024x1024 base texture and 512x512 emissive texture
+    # Extract full original 2048x2048 base texture and 1024x1024 emissive texture (no downscale)
     tex_dir = os.path.join(NECRO_ASSETS, "textures", "entity")
     os.makedirs(tex_dir, exist_ok=True)
 
     bv0 = gltf["bufferViews"][gltf["images"][0]["bufferView"]]
     base_im = Image.open(io.BytesIO(bin_chunk[bv0.get("byteOffset", 0) : bv0.get("byteOffset", 0) + bv0["byteLength"]])).convert("RGBA")
-    base_im = base_im.resize((1024, 1024), Image.Resampling.LANCZOS)
-    base_im = base_im.filter(ImageFilter.UnsharpMask(radius=1.0, percent=85, threshold=2))
     base_path = os.path.join(tex_dir, "hell_wolf.png")
     base_im.save(base_path, optimize=True)
-    print(f"  Saved crisp 1024x1024 base: {base_path} ({os.path.getsize(base_path):,} bytes)")
+    print(f"  Saved full-resolution {base_im.size} base: {base_path} ({os.path.getsize(base_path):,} bytes)")
 
     bv2 = gltf["bufferViews"][gltf["images"][2]["bufferView"]]
     em_im = Image.open(io.BytesIO(bin_chunk[bv2.get("byteOffset", 0) : bv2.get("byteOffset", 0) + bv2["byteLength"]])).convert("RGBA")
-    em_im = em_im.resize((512, 512), Image.Resampling.LANCZOS)
     earr = np.asarray(em_im, dtype=np.float32)
     bright = earr[:, :, :3].max(axis=2)
     earr[:, :, :3] = np.clip(earr[:, :, :3] * 1.24, 0.0, 255.0)
@@ -338,7 +335,7 @@ def convert_hell_wolf():
     em_final = Image.fromarray(earr.astype(np.uint8), "RGBA")
     em_path = os.path.join(tex_dir, "hell_wolf_emissive.png")
     em_final.save(em_path, optimize=True)
-    print(f"  Saved 512x512 emissive: {em_path} ({os.path.getsize(em_path):,} bytes)")
+    print(f"  Saved full-resolution {em_final.size} emissive: {em_path} ({os.path.getsize(em_path):,} bytes)")
 
     # Filter emissive triangles using WRAPPED UVs so left AND right sides glow equally!
     ew, eh = em_final.size

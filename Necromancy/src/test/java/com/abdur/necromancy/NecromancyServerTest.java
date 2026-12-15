@@ -227,14 +227,14 @@ public class NecromancyServerTest {
         try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/entity/hell_wolf.png")) {
             assertNotNull(is);
             BufferedImage img = ImageIO.read(is);
-            assertEquals(1024, img.getWidth());
-            assertEquals(1024, img.getHeight());
+            assertEquals(2048, img.getWidth());
+            assertEquals(2048, img.getHeight());
         }
         try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/entity/hell_wolf_emissive.png")) {
             assertNotNull(is);
             BufferedImage img = ImageIO.read(is);
-            assertEquals(512, img.getWidth());
-            assertEquals(512, img.getHeight());
+            assertEquals(1024, img.getWidth());
+            assertEquals(1024, img.getHeight());
         }
         try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/item/black_bone.png")) {
             assertNotNull(is);

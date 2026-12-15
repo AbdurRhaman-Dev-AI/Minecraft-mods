@@ -174,8 +174,8 @@ public class GodTradesServerTest {
 
     @Test
     void testRicardoItemsAttributesTradesAndUntouchedMesh(MinecraftServer server) throws Exception {
-        // 100 hearts (200 HP), 2.2 blocks tall, fire-immune & 10-minute despawn timer from spawn
-        assertEquals(200.0D, RicardoEntity.createAttributes().build().getValue(Attributes.MAX_HEALTH));
+        // 30 hearts (60 HP), 2.2 blocks tall, fire-immune & 10-minute despawn timer from spawn
+        assertEquals(60.0D, RicardoEntity.createAttributes().build().getValue(Attributes.MAX_HEALTH));
         assertEquals(2.2F, RicardoRegistry.RICARDO_MILOS.get().getDimensions().height());
         assertTrue(RicardoRegistry.RICARDO_MILOS.get().fireImmune(), "Ricardo must be fire/lava immune");
         assertEquals(12_000, RicardoEntity.POST_TRADE_DESPAWN_TICKS);

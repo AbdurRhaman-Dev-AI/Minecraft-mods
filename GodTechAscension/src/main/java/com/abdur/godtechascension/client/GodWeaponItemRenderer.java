@@ -161,11 +161,16 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             );
         }
 
+        boolean heldInHand = displayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                || displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                || displayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
+                || displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+
         VertexConsumer baseConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(texture));
         drawMesh(poseStack.last(), baseConsumer, mesh, packedLight, packedOverlay, -1, false);
 
         if (isSword) {
-            if (displayContext != ItemDisplayContext.GROUND && displayContext != ItemDisplayContext.FIXED) {
+            if (heldInHand) {
                 float timeTicks = (Util.getMillis() % 60_000L) / 50.0F;
                 float uOff = (timeTicks * 0.014F) % 1.0F;
                 float vOff = (timeTicks * 0.011F) % 1.0F;
@@ -186,22 +191,29 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, false);
             poseStack.popPose();
         } else if (isDeltaAxe) {
-            renderAxeEmissive(poseStack, bufferSource, mesh, DELTA_AXE_EMISSIVE, 0xFFB8FFBE);
+            renderAxeEffects(poseStack, bufferSource, mesh, DELTA_AXE_EMISSIVE, 0xFF38FF52, 0xFFB8FFBE, 0.018F, 0.013F, heldInHand);
         } else if (isEmpireAxe) {
-            renderAxeEmissive(poseStack, bufferSource, mesh, EMPIRE_AXE_EMISSIVE, 0xFFFFE2C0);
+            float phase = 0.5F + 0.5F * (float) Math.sin((Util.getMillis() % 60_000L) * 0.0045D);
+            int swirlTint = lerpArgb(0xFFFF6E24, 0xFF5CE6FF, phase);
+            renderAxeEffects(poseStack, bufferSource, mesh, EMPIRE_AXE_EMISSIVE, swirlTint, 0xFFFFE2C0, 0.016F, -0.014F, heldInHand);
         }
 
         poseStack.popPose();
     }
 
-    private void renderAxeEmissive(
+    private void renderAxeEffects(
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             WeaponModelData.BakedMesh mesh,
             ResourceLocation emissiveTex,
-            int pulseBaseColor
+            int swirlColor,
+            int pulseBaseColor,
+            float uSpeed,
+            float vSpeed,
+            boolean withSwirl
     ) {
         long ms = Util.getMillis() % 60_000L;
+        float timeTicks = ms / 50.0F;
         float pulse = 0.78F + 0.22F * (float) Math.sin(ms * 0.0055D);
         int emissiveColor = lerpArgb(pulseBaseColor, 0xFFFFFFFF, pulse);
 
@@ -212,6 +224,23 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
         VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(emissiveTex, false));
         drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, emissiveColor, false);
         poseStack.popPose();
+
+        if (withSwirl) {
+            float swingBoost = 1.0F;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.player.swinging) {
+                swingBoost = 2.4F;
+            }
+            float uOff = Math.floorMod((long) (timeTicks * uSpeed * swingBoost * 1000.0F), 1000L) / 1000.0F;
+            float vOff = Math.floorMod((long) (timeTicks * vSpeed * swingBoost * 1000.0F), 1000L) / 1000.0F;
+            poseStack.pushPose();
+            poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
+            poseStack.scale(1.030F, 1.014F, 1.030F);
+            poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
+            VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(CREEPER_POWER_TEX, uOff, vOff));
+            drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, swirlColor, true);
+            poseStack.popPose();
+        }
     }
 
     private static int lerpArgb(int argbA, int argbB, float t) {

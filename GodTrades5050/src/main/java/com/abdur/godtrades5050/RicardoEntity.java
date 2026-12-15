@@ -37,14 +37,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 
 /**
- * Ricardo Milos: peaceful 100-heart (200 HP) Wandering Trader variant that follows nearby
+ * Ricardo Milos: peaceful 30-heart (60 HP) Wandering Trader variant that follows nearby
  * players, plays looping DotA music audible within 25 blocks until death/despawn, sells the
  * DotA Music Disc, Red Head Bandana, and USA Flag Shorts, and despawns 10 minutes after spawning.
  */
 public class RicardoEntity extends PathfinderMob implements Merchant {
 
     public static final int POST_TRADE_DESPAWN_TICKS = 10 * 60 * 20; // 10 minutes = 12,000 ticks
-    public static final double RICARDO_MAX_HEALTH = 200.0D; // 100 hearts
+    public static final double RICARDO_MAX_HEALTH = 60.0D; // 30 hearts
 
     private static final String NBT_OFFERS = "RicardoOffers";
     private static final String NBT_DESPAWN_TIMER = "RicardoDespawnTimer";
