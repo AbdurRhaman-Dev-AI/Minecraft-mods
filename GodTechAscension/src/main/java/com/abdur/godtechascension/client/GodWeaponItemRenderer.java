@@ -21,11 +21,10 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /**
- * Custom 3D BlockEntityWithoutLevelRenderer for the God Sword (with Charged Creeper lightning aura),
- * enlarged Ice God Pickaxe, and Cyberpunk Plasma Pistol (with fullbright cyan emissive conduits).
+ * Low-end-friendly custom 3D BlockEntityWithoutLevelRenderer for GodTech weapons:
+ * renders 4-vertex 128x128 baked icons in GUI slots and decimated 3D meshes in-world.
  */
 public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
 
@@ -45,6 +44,18 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             GodTechAscension.MODID, "textures/item/empire_axe_3d.png");
     private static final ResourceLocation EMPIRE_AXE_EMISSIVE = ResourceLocation.fromNamespaceAndPath(
             GodTechAscension.MODID, "textures/item/empire_axe_3d_emissive.png");
+
+    private static final ResourceLocation SWORD_GUI_ICON = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/god_sword_gui.png");
+    private static final ResourceLocation PICKAXE_GUI_ICON = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/god_pickaxe_gui.png");
+    private static final ResourceLocation PISTOL_GUI_ICON = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/plasma_railgun_gui.png");
+    private static final ResourceLocation DELTA_AXE_GUI_ICON = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/delta_axe_gui.png");
+    private static final ResourceLocation EMPIRE_AXE_GUI_ICON = ResourceLocation.fromNamespaceAndPath(
+            GodTechAscension.MODID, "textures/item/empire_axe_gui.png");
+
     private static final ResourceLocation CREEPER_POWER_TEX =
             ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
     private static final ResourceLocation ASCENSION_ARMOR_TEX = ResourceLocation.fromNamespaceAndPath(
@@ -60,8 +71,6 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     private static GodWeaponItemRenderer instance;
 
-    private final Vector3f scratchPos = new Vector3f();
-    private final Vector3f scratchNorm = new Vector3f();
     private AscensionArmorModel firstPersonChestArmor;
 
     private GodWeaponItemRenderer() {
@@ -86,6 +95,7 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
     ) {
         WeaponModelData.BakedMesh mesh;
         ResourceLocation texture;
+        ResourceLocation guiIcon;
         boolean isSword = stack.is(ModItems.GOD_SWORD.get());
         boolean isPickaxe = stack.is(ModItems.GOD_PICKAXE.get());
         boolean isPistol = stack.is(ModItems.PLASMA_RAILGUN.get());
@@ -95,33 +105,49 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (isSword) {
             mesh = WeaponModelData.get(SWORD_MESH);
             texture = SWORD_TEX;
+            guiIcon = SWORD_GUI_ICON;
         } else if (isPickaxe) {
             mesh = WeaponModelData.get(PICKAXE_MESH);
             texture = PICKAXE_TEX;
+            guiIcon = PICKAXE_GUI_ICON;
         } else if (isPistol) {
             mesh = WeaponModelData.get(PISTOL_MESH);
             texture = PISTOL_TEX;
+            guiIcon = PISTOL_GUI_ICON;
         } else if (isDeltaAxe) {
             mesh = WeaponModelData.get(DELTA_AXE_MESH);
             texture = DELTA_AXE_TEX;
+            guiIcon = DELTA_AXE_GUI_ICON;
         } else if (isEmpireAxe) {
             mesh = WeaponModelData.get(EMPIRE_AXE_MESH);
             texture = EMPIRE_AXE_TEX;
+            guiIcon = EMPIRE_AXE_GUI_ICON;
         } else {
             return;
         }
+
+        // Fast 4-vertex baked 2D icon in GUI/hotbar slots
+        if (displayContext == ItemDisplayContext.GUI) {
+            poseStack.pushPose();
+            poseStack.translate(0.5F, 0.5F, 0.5F);
+            Matrix4f mat = poseStack.last().pose();
+            VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(guiIcon));
+            consumer.addVertex(mat, -0.5F, -0.5F, 0.0F).setColor(-1).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+            consumer.addVertex(mat, 0.5F, -0.5F, 0.0F).setColor(-1).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+            consumer.addVertex(mat, 0.5F, 0.5F, 0.0F).setColor(-1).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+            consumer.addVertex(mat, -0.5F, 0.5F, 0.0F).setColor(-1).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 0.0F, 1.0F);
+            poseStack.popPose();
+            return;
+        }
+
         if (mesh == null) {
             return;
         }
 
         poseStack.pushPose();
-        // ItemRenderer translates (-0.5, -0.5, -0.5) before renderByItem; restore pivot to center (0, 0, 0).
         poseStack.translate(0.5F, 0.5F, 0.5F);
 
-        if (displayContext == ItemDisplayContext.GUI
-                || displayContext == ItemDisplayContext.GROUND
-                || displayContext == ItemDisplayContext.FIXED) {
-            // Center the full weapon mesh cleanly inside inventory/frame/ground bounds
+        if (displayContext == ItemDisplayContext.GROUND || displayContext == ItemDisplayContext.FIXED) {
             poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
         } else if (displayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
                 || displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
@@ -135,24 +161,23 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             );
         }
 
-        // Base 3D textured pass (NoCull so single-sided ice/blade fins look crisp from all angles)
         VertexConsumer baseConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(texture));
         drawMesh(poseStack.last(), baseConsumer, mesh, packedLight, packedOverlay, -1, false);
 
         if (isSword) {
-            // Charged Creeper animated lightning aura crawling up & down the long blade
-            float timeTicks = (Util.getMillis() % 60_000L) / 50.0F;
-            float uOff = (timeTicks * 0.014F) % 1.0F;
-            float vOff = (timeTicks * 0.011F) % 1.0F;
-            poseStack.pushPose();
-            poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
-            poseStack.scale(1.035F, 1.012F, 1.035F);
-            poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
-            VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(CREEPER_POWER_TEX, uOff, vOff));
-            drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFF7CE8FF, true);
-            poseStack.popPose();
+            if (displayContext != ItemDisplayContext.GROUND && displayContext != ItemDisplayContext.FIXED) {
+                float timeTicks = (Util.getMillis() % 60_000L) / 50.0F;
+                float uOff = (timeTicks * 0.014F) % 1.0F;
+                float vOff = (timeTicks * 0.011F) % 1.0F;
+                poseStack.pushPose();
+                poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
+                poseStack.scale(1.035F, 1.012F, 1.035F);
+                poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
+                VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(CREEPER_POWER_TEX, uOff, vOff));
+                drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFF7CE8FF, true);
+                poseStack.popPose();
+            }
         } else if (isPistol) {
-            // Fullbright glowing cyan conduits & underbarrel plasma core on the cyberpunk pistol
             poseStack.pushPose();
             poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
             poseStack.scale(1.004F, 1.004F, 1.004F);
@@ -161,28 +186,22 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, false);
             poseStack.popPose();
         } else if (isDeltaAxe) {
-            renderAxeEffects(poseStack, bufferSource, mesh, DELTA_AXE_EMISSIVE, 0xFF38FF52, 0xFFB8FFBE, 0.018F, 0.013F);
+            renderAxeEmissive(poseStack, bufferSource, mesh, DELTA_AXE_EMISSIVE, 0xFFB8FFBE);
         } else if (isEmpireAxe) {
-            float phase = 0.5F + 0.5F * (float) Math.sin((Util.getMillis() % 60_000L) * 0.0045D);
-            int swirlTint = lerpArgb(0xFFFF6E24, 0xFF5CE6FF, phase);
-            renderAxeEffects(poseStack, bufferSource, mesh, EMPIRE_AXE_EMISSIVE, swirlTint, 0xFFFFE2C0, 0.016F, -0.014F);
+            renderAxeEmissive(poseStack, bufferSource, mesh, EMPIRE_AXE_EMISSIVE, 0xFFFFE2C0);
         }
 
         poseStack.popPose();
     }
 
-    private void renderAxeEffects(
+    private void renderAxeEmissive(
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             WeaponModelData.BakedMesh mesh,
             ResourceLocation emissiveTex,
-            int swirlColor,
-            int pulseBaseColor,
-            float uSpeed,
-            float vSpeed
+            int pulseBaseColor
     ) {
         long ms = Util.getMillis() % 60_000L;
-        float timeTicks = ms / 50.0F;
         float pulse = 0.78F + 0.22F * (float) Math.sin(ms * 0.0055D);
         int emissiveColor = lerpArgb(pulseBaseColor, 0xFFFFFFFF, pulse);
 
@@ -192,21 +211,6 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
         poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
         VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(emissiveTex, false));
         drawMesh(poseStack.last(), emConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, emissiveColor, false);
-        poseStack.popPose();
-
-        float swingBoost = 1.0F;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.swinging) {
-            swingBoost = 2.4F;
-        }
-        float uOff = Math.floorMod((long) (timeTicks * uSpeed * swingBoost * 1000.0F), 1000L) / 1000.0F;
-        float vOff = Math.floorMod((long) (timeTicks * vSpeed * swingBoost * 1000.0F), 1000L) / 1000.0F;
-        poseStack.pushPose();
-        poseStack.translate(mesh.midX(), mesh.midY(), mesh.midZ());
-        poseStack.scale(1.030F, 1.014F, 1.030F);
-        poseStack.translate(-mesh.midX(), -mesh.midY(), -mesh.midZ());
-        VertexConsumer swirlConsumer = bufferSource.getBuffer(RenderType.energySwirl(CREEPER_POWER_TEX, uOff, vOff));
-        drawMesh(poseStack.last(), swirlConsumer, mesh, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, swirlColor, true);
         poseStack.popPose();
     }
 
@@ -219,11 +223,6 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
         return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
-    /**
-     * Renders the player's actual first-person hand & forearm (plus worn Ascension Chestplate
-     * gauntlet & glowing conduits if equipped) gripping the handle of the weapon/pistol so it
-     * never floats detached in first-person view.
-     */
     private void renderFirstPersonHand(
             boolean leftHand,
             boolean isPistol,
@@ -244,25 +243,21 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
         float sideSign = leftHand ? -1.0F : 1.0F;
         poseStack.pushPose();
         if (isPistol) {
-            // Palm closes around the pistol grip below the slide/conduits; forearm trails back toward shoulder
             poseStack.translate(0.0F, -0.06F, 0.05F);
             poseStack.mulPose(Axis.YP.rotationDegrees(leftHand ? -168.0F : 168.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(76.0F));
             poseStack.mulPose(Axis.ZP.rotationDegrees(sideSign * -8.0F));
         } else if (isAxe) {
-            // Battle-axe grip: palm wraps cleanly around the shaft and forearm trails naturally down-right
             poseStack.translate(sideSign * -0.055F, -0.02F, 0.03F);
             poseStack.mulPose(Axis.YP.rotationDegrees(leftHand ? -148.0F : 148.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(72.0F));
             poseStack.mulPose(Axis.ZP.rotationDegrees(sideSign * -10.0F));
         } else {
-            // Sword & Pickaxe grip: closed fist centered on handle (0,0,0), arm angled naturally back-right/left
             poseStack.translate(0.0F, 0.0F, 0.04F);
             poseStack.mulPose(Axis.YP.rotationDegrees(leftHand ? -162.0F : 162.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(66.0F));
             poseStack.mulPose(Axis.ZP.rotationDegrees(sideSign * -14.0F));
         }
-        // Cancel PlayerModel arm pivot (±5/16, +2/16, 0) + fist local center (∓1/16, +8.5/16, 0) -> fist lands at (0,0,0)
         poseStack.translate(sideSign * (6.0F / 16.0F), -10.5F / 16.0F, 0.0F);
 
         if (leftHand) {
@@ -271,7 +266,6 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             playerRenderer.renderRightHand(poseStack, bufferSource, packedLight, clientPlayer);
         }
 
-        // If wearing the Ascension Chestplate, also render its carved 3D armored gauntlet & colored emissives on the forearm
         ItemStack chestStack = clientPlayer.getItemBySlot(EquipmentSlot.CHEST);
         if (chestStack.is(ModItems.ASCENSION_CHESTPLATE.get())) {
             if (firstPersonChestArmor == null) {
@@ -303,6 +297,13 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
     ) {
         Matrix4f mat = pose.pose();
         Matrix3f normMat = pose.normal();
+        float m00 = mat.m00(), m10 = mat.m10(), m20 = mat.m20(), m30 = mat.m30();
+        float m01 = mat.m01(), m11 = mat.m11(), m21 = mat.m21(), m31 = mat.m31();
+        float m02 = mat.m02(), m12 = mat.m12(), m22 = mat.m22(), m32 = mat.m32();
+        float n00 = normMat.m00(), n10 = normMat.m10(), n20 = normMat.m20();
+        float n01 = normMat.m01(), n11 = normMat.m11(), n21 = normMat.m21();
+        float n02 = normMat.m02(), n12 = normMat.m12(), n22 = normMat.m22();
+
         int[] idx = mesh.indices();
         int triCount = mesh.triangleCount();
         float[] px = mesh.posX();
@@ -320,42 +321,50 @@ public class GodWeaponItemRenderer extends BlockEntityWithoutLevelRenderer {
             int i1 = idx[base + 1];
             int i2 = idx[base + 2];
 
-            emitVertex(mat, normMat, consumer, i0, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
-            emitVertex(mat, normMat, consumer, i1, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
-            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
-            // Entity quads vs triangles: NeoForge / Vanilla VertexConsumer entity formats use QUADS (4 verts per quad),
-            // so repeat i2 cleanly as the 4th degenerate vertex just like JetpackBackLayer / RicardoRenderer!
-            emitVertex(mat, normMat, consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv);
+            emitVertexFast(consumer, i0, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
+            emitVertexFast(consumer, i1, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
+            emitVertexFast(consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
+            emitVertexFast(consumer, i2, px, py, pz, nx, ny, nz, uu, vv, packedLight, packedOverlay, color, spatialSwirlUv,
+                    m00, m10, m20, m30, m01, m11, m21, m31, m02, m12, m22, m32,
+                    n00, n10, n20, n01, n11, n21, n02, n12, n22);
         }
     }
 
-    private void emitVertex(
-            Matrix4f mat,
-            Matrix3f normMat,
+    private static void emitVertexFast(
             VertexConsumer consumer,
             int vi,
-            float[] px,
-            float[] py,
-            float[] pz,
-            float[] nx,
-            float[] ny,
-            float[] nz,
-            float[] uu,
-            float[] vv,
-            int packedLight,
-            int packedOverlay,
-            int color,
-            boolean spatialSwirlUv
+            float[] px, float[] py, float[] pz,
+            float[] nx, float[] ny, float[] nz,
+            float[] uu, float[] vv,
+            int packedLight, int packedOverlay, int color, boolean spatialSwirlUv,
+            float m00, float m10, float m20, float m30,
+            float m01, float m11, float m21, float m31,
+            float m02, float m12, float m22, float m32,
+            float n00, float n10, float n20,
+            float n01, float n11, float n21,
+            float n02, float n12, float n22
     ) {
-        scratchPos.set(px[vi], py[vi], pz[vi]).mulPosition(mat);
-        scratchNorm.set(nx[vi], ny[vi], nz[vi]).mul(normMat).normalize();
-        float u = spatialSwirlUv ? (px[vi] + pz[vi]) * 1.6F : uu[vi];
-        float v = spatialSwirlUv ? py[vi] * 0.55F : vv[vi];
-        consumer.addVertex(scratchPos.x, scratchPos.y, scratchPos.z)
+        float x = px[vi], y = py[vi], z = pz[vi];
+        float inx = nx[vi], iny = ny[vi], inz = nz[vi];
+        float u = spatialSwirlUv ? (x + z) * 1.6F : uu[vi];
+        float v = spatialSwirlUv ? y * 0.55F : vv[vi];
+        consumer.addVertex(
+                        m00 * x + m10 * y + m20 * z + m30,
+                        m01 * x + m11 * y + m21 * z + m31,
+                        m02 * x + m12 * y + m22 * z + m32)
                 .setColor(color)
                 .setUv(u, v)
                 .setOverlay(packedOverlay)
                 .setLight(packedLight)
-                .setNormal(scratchNorm.x, scratchNorm.y, scratchNorm.z);
+                .setNormal(
+                        n00 * inx + n10 * iny + n20 * inz,
+                        n01 * inx + n11 * iny + n21 * inz,
+                        n02 * inx + n12 * iny + n22 * inz);
     }
 }

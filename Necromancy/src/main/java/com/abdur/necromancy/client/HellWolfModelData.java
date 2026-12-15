@@ -10,21 +10,23 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Loads baked animated 3D Hell Wolf meshes (magic -4: header, shared UVs, triangles,
- * and N morph frames of positions + normals for idle + skeletal gallop).
+ * Loads baked animated 3D Hell Wolf meshes (magic -5: header, shared UVs, triangles,
+ * pre-filtered emissive triangle indices, and N morph frames of positions + normals).
  */
 public final class HellWolfModelData {
 
-    private static final int MAGIC_ANIMATED = -4;
+    private static final int MAGIC_ANIMATED = -5;
     private static final Map<String, AnimatedMesh> CACHE = new ConcurrentHashMap<>();
 
     public record AnimatedMesh(
             int vertexCount,
             int triangleCount,
+            int emissiveTriangleCount,
             int frameCount,
             float[] u,
             float[] v,
             int[] indices,
+            int[] emissiveIndices,
             float[][] posX,
             float[][] posY,
             float[][] posZ,
@@ -55,6 +57,7 @@ public final class HellWolfModelData {
                 }
                 int vCount = in.readInt();
                 int tCount = in.readInt();
+                int emTriCount = in.readInt();
                 int fCount = in.readInt();
 
                 float[] u = new float[vCount];
@@ -67,6 +70,11 @@ public final class HellWolfModelData {
                 int[] indices = new int[tCount * 3];
                 for (int i = 0; i < indices.length; i++) {
                     indices[i] = in.readInt();
+                }
+
+                int[] emissiveIndices = new int[emTriCount * 3];
+                for (int i = 0; i < emissiveIndices.length; i++) {
+                    emissiveIndices[i] = in.readInt();
                 }
 
                 float[][] posX = new float[fCount][vCount];
@@ -86,7 +94,11 @@ public final class HellWolfModelData {
                         normZ[f][i] = in.readFloat();
                     }
                 }
-                return new AnimatedMesh(vCount, tCount, fCount, u, v, indices, posX, posY, posZ, normX, normY, normZ);
+                return new AnimatedMesh(
+                        vCount, tCount, emTriCount, fCount,
+                        u, v, indices, emissiveIndices,
+                        posX, posY, posZ, normX, normY, normZ
+                );
             }
         } catch (Exception e) {
             throw new IllegalStateException("Failed to load Hell Wolf mesh " + fullPath, e);

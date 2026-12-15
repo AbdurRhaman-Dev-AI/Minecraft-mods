@@ -23,9 +23,9 @@
       "scale": [0.95, 0.95, 0.95]
     },
     "gui": {
-      "rotation": [16, 128, 0],
-      "translation": [0, 0.5, 0],
-      "scale": [1.45, 1.45, 1.45]
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 0],
+      "scale": [1.0, 1.0, 1.0]
     },
     "ground": {
       "rotation": [0, 0, 90],

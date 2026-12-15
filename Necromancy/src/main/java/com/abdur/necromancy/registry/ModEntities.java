@@ -20,7 +20,7 @@ public final class ModEntities {
             ENTITY_TYPES.register(
                     "hell_wolf",
                     () -> EntityType.Builder.of(HellWolfEntity::new, MobCategory.MONSTER)
-                            .sized(0.9F, 1.05F)
+                            .sized(1.35F, 1.40F)
                             .fireImmune()
                             .clientTrackingRange(10)
                             .build("hell_wolf")
