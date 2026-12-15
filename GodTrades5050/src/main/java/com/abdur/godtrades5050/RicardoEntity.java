@@ -207,6 +207,12 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
                 new ItemStack(Items.JUKEBOX, 1),
                 16, 10, 0.0F
         ));
+        // Fixed 1 Emerald price for 5 End Rods
+        list.add(new MerchantOffer(
+                new ItemCost(Items.EMERALD, 1),
+                new ItemStack(Items.END_ROD, 5),
+                16, 10, 0.0F
+        ));
         // Classic 50/50 GodTrades bonus slot
         ItemStack bonus = random.nextBoolean()
                 ? VillagerTradeHandler.FiftyFiftyGodListing.createGodItem(
@@ -309,6 +315,13 @@ public class RicardoEntity extends PathfinderMob implements Merchant {
                     loaded.add(new MerchantOffer(
                             new ItemCost(Items.EMERALD, 2),
                             new ItemStack(Items.JUKEBOX, 1),
+                            16, 10, 0.0F
+                    ));
+                }
+                if (loaded.stream().noneMatch(o -> o.getResult().is(Items.END_ROD))) {
+                    loaded.add(new MerchantOffer(
+                            new ItemCost(Items.EMERALD, 1),
+                            new ItemStack(Items.END_ROD, 5),
                             16, 10, 0.0F
                     ));
                 }

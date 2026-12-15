@@ -72,8 +72,8 @@ public class NecromancyGameTests {
             level.addFreshEntity(wolf);
 
             // Base stats & Nether spawn checks
-            helper.assertTrue(Math.abs(wolf.getMaxHealth() - 100.0F) < 0.01F, "Hell Wolf maxHealth must be 100 (50 hearts)");
-            helper.assertTrue(Math.abs(wolf.getHealth() - 100.0F) < 0.01F, "Hell Wolf starting health must be 100");
+            helper.assertTrue(Math.abs(wolf.getMaxHealth() - 250.0F) < 0.01F, "Hell Wolf maxHealth must be 250 (125 hearts)");
+            helper.assertTrue(Math.abs(wolf.getHealth() - 250.0F) < 0.01F, "Hell Wolf starting health must be 250");
             helper.assertTrue(Math.abs(wolf.getAttributeValue(Attributes.ATTACK_DAMAGE) - 4.0D) < 0.01D,
                     "Hell Wolf attack damage must be 4.0");
             helper.assertTrue(wolf.fireImmune(), "Hell Wolf must be fireImmune");
@@ -88,7 +88,7 @@ public class NecromancyGameTests {
             // Fire & Lava immunity
             helper.assertFalse(wolf.hurt(level.damageSources().inFire(), 5.0F), "Hell Wolf must ignore fire damage");
             helper.assertFalse(wolf.hurt(level.damageSources().lava(), 8.0F), "Hell Wolf must ignore lava damage");
-            helper.assertTrue(Math.abs(wolf.getHealth() - 100.0F) < 0.01F, "Hell Wolf health must stay 100 after fire/lava");
+            helper.assertTrue(Math.abs(wolf.getHealth() - 250.0F) < 0.01F, "Hell Wolf health must stay 250 after fire/lava");
 
             // Wither immunity
             helper.assertFalse(wolf.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 3)),
@@ -112,23 +112,23 @@ public class NecromancyGameTests {
             helper.assertTrue(wolf.isTame(), "Hell Wolf should tame with Black Bones within 40 tries");
             helper.assertTrue(wolf.isOwnedBy(player), "Tamed Hell Wolf must belong to player");
             helper.assertTrue(wolf.isOrderedToSit(), "Newly tamed Hell Wolf must sit");
-            helper.assertTrue(Math.abs(wolf.getMaxHealth() - 100.0F) < 0.01F, "Tamed Hell Wolf must retain 100 max HP");
-            helper.assertTrue(Math.abs(wolf.getHealth() - 100.0F) < 0.01F, "Newly tamed Hell Wolf must be full HP");
+            helper.assertTrue(Math.abs(wolf.getMaxHealth() - 250.0F) < 0.01F, "Tamed Hell Wolf must retain 250 max HP");
+            helper.assertTrue(Math.abs(wolf.getHealth() - 250.0F) < 0.01F, "Newly tamed Hell Wolf must be full HP");
             helper.assertFalse(wolf.removeWhenFarAway(200.0D), "Tamed Hell Wolf must never despawn");
 
             // Healing with Black Bone & Meat
-            wolf.setHealth(70.0F);
+            wolf.setHealth(200.0F);
             helper.assertTrue(wolf.mobInteract(player, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS,
                     "Healing with Black Bone must succeed");
-            helper.assertTrue(Math.abs(wolf.getHealth() - 80.0F) < 0.01F, "Black Bone must heal +10 HP");
+            helper.assertTrue(Math.abs(wolf.getHealth() - 220.0F) < 0.01F, "Black Bone must heal +20 HP");
 
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_BEEF, 8));
             helper.assertTrue(wolf.mobInteract(player, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS,
                     "Healing with Cooked Beef must succeed");
-            helper.assertTrue(Math.abs(wolf.getHealth() - 90.0F) < 0.01F, "Cooked Beef must heal +10 HP");
+            helper.assertTrue(Math.abs(wolf.getHealth() - 240.0F) < 0.01F, "Cooked Beef must heal +20 HP");
 
             // Sit / Follow toggle when full health with empty hand
-            wolf.setHealth(100.0F);
+            wolf.setHealth(250.0F);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             helper.assertTrue(wolf.mobInteract(player, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS,
                     "Stand toggle must succeed");
@@ -145,7 +145,7 @@ public class NecromancyGameTests {
             HellWolfEntity pup = (HellWolfEntity) offspring;
             helper.assertTrue(pup.isTame(), "Offspring must be tamed");
             helper.assertTrue(player.getUUID().equals(pup.getOwnerUUID()), "Offspring must inherit owner UUID");
-            helper.assertTrue(Math.abs(pup.getMaxHealth() - 100.0F) < 0.01F, "Offspring must have 100 max HP");
+            helper.assertTrue(Math.abs(pup.getMaxHealth() - 250.0F) < 0.01F, "Offspring must have 250 max HP");
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             if (wolf != null) wolf.discard();

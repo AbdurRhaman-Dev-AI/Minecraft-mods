@@ -206,7 +206,8 @@ public class GodTradesServerTest {
                 RicardoRegistry.RED_BANDANA.get(),
                 RicardoRegistry.USA_SHORTS.get(),
                 RicardoRegistry.DOTA_MUSIC_DISC.get(),
-                Items.JUKEBOX
+                Items.JUKEBOX,
+                Items.END_ROD
         )));
         MerchantOffer jukeboxOffer = offers.stream()
                 .filter(o -> o.getResult().is(Items.JUKEBOX))
@@ -214,6 +215,14 @@ public class GodTradesServerTest {
                 .orElseThrow();
         assertEquals(2, jukeboxOffer.getBaseCostA().getCount(), "Jukebox must cost exactly 2 Emeralds");
         assertEquals(0.0F, jukeboxOffer.getPriceMultiplier(), "Jukebox price must stay fixed at 2 Emeralds");
+
+        MerchantOffer endRodOffer = offers.stream()
+                .filter(o -> o.getResult().is(Items.END_ROD))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(1, endRodOffer.getBaseCostA().getCount(), "End Rods must cost exactly 1 Emerald");
+        assertEquals(5, endRodOffer.getResult().getCount(), "Ricardo must sell 5 End Rods per trade");
+        assertEquals(0.0F, endRodOffer.getPriceMultiplier(), "End Rod price must stay fixed at 1 Emerald");
 
         // Verify untouched GLB skinned v2 mesh resource & 6 textures exist on classpath with valid 20,347 triangles
         try (InputStream is = RicardoEntity.class.getResourceAsStream("/assets/godtrades5050/models/entity/ricardo_mesh.bin");

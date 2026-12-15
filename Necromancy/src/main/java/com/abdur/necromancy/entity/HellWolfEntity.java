@@ -55,7 +55,7 @@ import java.util.UUID;
  */
 public class HellWolfEntity extends TamableAnimal {
 
-    public static final double MAX_HEALTH = 100.0D; // 50 hearts
+    public static final double MAX_HEALTH = 250.0D; // 125 hearts
     public static final double ATTACK_DAMAGE = 4.0D; // Same attack damage as a normal wolf
     public static final double MOVEMENT_SPEED = 0.34D;
 
@@ -143,7 +143,7 @@ public class HellWolfEntity extends TamableAnimal {
             boolean canHeal = (isBlackBone || isMeat) && this.getHealth() < this.getMaxHealth();
             if (canHeal) {
                 stack.consume(1, player);
-                this.heal(10.0F);
+                this.heal(20.0F);
                 this.playSound(SoundEvents.GENERIC_EAT, 0.85F, 0.9F);
                 return InteractionResult.SUCCESS;
             }
