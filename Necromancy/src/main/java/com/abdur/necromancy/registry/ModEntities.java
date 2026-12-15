@@ -19,7 +19,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<HellWolfEntity>> HELL_WOLF =
             ENTITY_TYPES.register(
                     "hell_wolf",
-                    () -> EntityType.Builder.of(HellWolfEntity::new, MobCategory.CREATURE)
+                    () -> EntityType.Builder.of(HellWolfEntity::new, MobCategory.MONSTER)
                             .sized(0.9F, 1.05F)
                             .fireImmune()
                             .clientTrackingRange(10)

@@ -91,6 +91,10 @@ public class HellWolfRenderer extends EntityRenderer<HellWolfEntity> {
             poseStack.translate(0.0F, -0.14F, 0.0F);
             poseStack.mulPose(Axis.XP.rotationDegrees(-20.0F));
         }
+        if (entity.deathTime > 0) {
+            float deathFrac = Math.min(1.0F, (entity.deathTime + partialTick) / 20.0F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(deathFrac * 90.0F));
+        }
 
         int overlay = entity.hurtTime > 0 || entity.deathTime > 0
                 ? OverlayTexture.pack(0.0F, true)
@@ -99,8 +103,13 @@ public class HellWolfRenderer extends EntityRenderer<HellWolfEntity> {
         VertexConsumer baseConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         drawAnimatedMesh(poseStack.last(), baseConsumer, mesh, frameA, frameB, blend, packedLight, overlay, -1);
 
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.525F, 0.0F);
+        poseStack.scale(1.006F, 1.006F, 1.006F);
+        poseStack.translate(0.0F, -0.525F, 0.0F);
         VertexConsumer emConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(EMISSIVE_TEX, false));
         drawAnimatedMesh(poseStack.last(), emConsumer, mesh, frameA, frameB, blend, LightTexture.FULL_BRIGHT, overlay, -1);
+        poseStack.popPose();
 
         poseStack.popPose();
     }

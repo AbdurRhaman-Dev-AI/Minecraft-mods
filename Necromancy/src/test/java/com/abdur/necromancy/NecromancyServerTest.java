@@ -9,11 +9,19 @@ import com.abdur.necromancy.registry.ModEntities;
 import com.abdur.necromancy.registry.ModItems;
 import com.abdur.necromancy.registry.ModParticles;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -215,5 +223,33 @@ public class NecromancyServerTest {
             assertEquals(16, img.getWidth());
             assertEquals(16, img.getHeight());
         }
+    }
+
+    @Test
+    void testNetherBiomeSpawnsApplied(MinecraftServer server) {
+        var biomeRegistry = server.registryAccess().registryOrThrow(Registries.BIOME);
+        List<ResourceKey<Biome>> netherBiomes = List.of(
+                Biomes.NETHER_WASTES,
+                Biomes.CRIMSON_FOREST,
+                Biomes.WARPED_FOREST,
+                Biomes.SOUL_SAND_VALLEY,
+                Biomes.BASALT_DELTAS
+        );
+
+        for (ResourceKey<Biome> biomeKey : netherBiomes) {
+            Biome biome = biomeRegistry.getOrThrow(biomeKey);
+            List<MobSpawnSettings.SpawnerData> monsterSpawns = biome.getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
+            MobSpawnSettings.SpawnerData hellWolfSpawn = monsterSpawns.stream()
+                    .filter(s -> s.type == ModEntities.HELL_WOLF.get())
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(hellWolfSpawn, "Hell Wolf MONSTER spawn missing from biome " + biomeKey.location());
+            assertEquals(12, hellWolfSpawn.getWeight().asInt(), "Spawn weight mismatch in " + biomeKey.location());
+            assertEquals(1, hellWolfSpawn.minCount, "minCount mismatch in " + biomeKey.location());
+            assertEquals(2, hellWolfSpawn.maxCount, "maxCount mismatch in " + biomeKey.location());
+        }
+
+        assertEquals(SpawnPlacementTypes.ON_GROUND, SpawnPlacements.getPlacementType(ModEntities.HELL_WOLF.get()),
+                "Hell Wolf SpawnPlacement must be ON_GROUND");
     }
 }

@@ -44,6 +44,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.pathfinder.PathType;
 
 import java.util.UUID;
@@ -93,6 +94,16 @@ public class HellWolfEntity extends TamableAnimal {
     }
 
     @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 5.0F;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.isTame() && !this.hasCustomName();
+    }
+
+    @Override
     public boolean fireImmune() {
         return true;
     }
@@ -121,19 +132,22 @@ public class HellWolfEntity extends TamableAnimal {
         boolean isMeat = stack.is(ItemTags.MEAT);
 
         if (this.level().isClientSide) {
-            boolean willConsume = (this.isTame() && this.isOwnedBy(player))
+            boolean canHeal = this.isTame() && (isBlackBone || isMeat) && this.getHealth() < this.getMaxHealth();
+            boolean willConsume = canHeal
+                    || (this.isTame() && this.isOwnedBy(player))
                     || (isBlackBone && !this.isTame());
             return willConsume ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
 
         if (this.isTame()) {
-            if ((isBlackBone || isMeat) && this.getHealth() < this.getMaxHealth()) {
+            boolean canHeal = (isBlackBone || isMeat) && this.getHealth() < this.getMaxHealth();
+            if (canHeal) {
                 stack.consume(1, player);
                 this.heal(10.0F);
                 this.playSound(SoundEvents.GENERIC_EAT, 0.85F, 0.9F);
                 return InteractionResult.SUCCESS;
             }
-            if (isBlackBone && this.canFallInLove() && !this.isBaby() && this.getAge() == 0) {
+            if (isBlackBone && this.isOwnedBy(player) && this.canFallInLove() && !this.isBaby() && this.getAge() == 0) {
                 stack.consume(1, player);
                 this.setInLove(player);
                 return InteractionResult.SUCCESS;
