@@ -69,7 +69,7 @@ public class HellWolfRenderer extends EntityRenderer<HellWolfEntity> {
         int frameB = 0;
         float blend = 0.0F;
         if (moveWeight > 0.015F && gallopCount > 1) {
-            float cycle = ((walkPos * 0.24F) % 1.0F + 1.0F) % 1.0F;
+            float cycle = ((walkPos * 0.085F) % 1.0F + 1.0F) % 1.0F;
             float scaled = cycle * gallopCount;
             int idxA = ((int) Math.floor(scaled)) % gallopCount;
             int idxB = (idxA + 1) % gallopCount;
