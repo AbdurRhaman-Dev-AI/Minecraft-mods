@@ -19,25 +19,32 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.AttachedStemBlock;
+import net.minecraft.world.level.block.AzaleaBlock;
 import net.minecraft.world.level.block.BambooSaplingBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DeadBushBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.FungusBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.RootsBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SeagrassBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.SporeBlossomBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.TallFlowerBlock;
 import net.minecraft.world.level.block.TallSeagrassBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.WaterlilyBlock;
 import net.minecraft.world.level.block.WitherRoseBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,9 +89,21 @@ public final class FlowerLimiter {
         if (state == null || state.isAir())
             return false;
         Block block = state.getBlock();
-        if (state.is(BlockTags.SAPLINGS) || state.is(BlockTags.CROPS) || state.is(BlockTags.BEE_GROWABLES))
+        if (state.is(BlockTags.LEAVES)
+                || state.is(BlockTags.LOGS)
+                || state.is(BlockTags.CLIMBABLE)
+                || state.is(BlockTags.SAPLINGS)
+                || state.is(BlockTags.CROPS)
+                || state.is(BlockTags.BEE_GROWABLES))
             return false;
-        if (block instanceof SaplingBlock
+        if (block instanceof LeavesBlock
+                || block instanceof GrowingPlantBlock
+                || block instanceof VineBlock
+                || block instanceof AzaleaBlock
+                || block instanceof ChorusFlowerBlock
+                || block instanceof SporeBlossomBlock
+                || block instanceof SimpleWaterloggedBlock
+                || block instanceof SaplingBlock
                 || block instanceof CropBlock
                 || block instanceof SweetBerryBushBlock
                 || block instanceof StemBlock
@@ -103,7 +122,8 @@ public final class FlowerLimiter {
         String namespace = BuiltInRegistries.BLOCK.getKey(block).getNamespace();
         if (NecromancyMod.MODID.equals(namespace))
             return false;
-        if (state.is(BlockTags.FLOWERS)
+        if (state.is(BlockTags.SMALL_FLOWERS)
+                || state.is(BlockTags.TALL_FLOWERS)
                 || block instanceof FlowerBlock
                 || block instanceof TallFlowerBlock
                 || block instanceof PinkPetalsBlock)

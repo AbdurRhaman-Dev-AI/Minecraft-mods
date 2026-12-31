@@ -45,6 +45,11 @@ public class OverworldTests {
         helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.SWEET_BERRY_BUSH.defaultBlockState()), "Berry bush must not be limited");
         helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.SHORT_GRASS.defaultBlockState()), "Short grass must not be limited");
         helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.GRASS_BLOCK.defaultBlockState()), "Grass block must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.CHERRY_LEAVES.defaultBlockState()), "Cherry leaves must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState()), "Flowering azalea leaves must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.FLOWERING_AZALEA.defaultBlockState()), "Flowering azalea must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.VINE.defaultBlockState()), "Vines must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.WEEPING_VINES.defaultBlockState()), "Weeping vines must not be limited");
 
         ServerLevel level = helper.getLevel();
         var rule = level.getGameRules().getRule(FlowerLimiter.FLOWER_LIMIT);
@@ -58,6 +63,8 @@ public class OverworldTests {
             }
             BlockPos saplingRel = new BlockPos(0, 2, 0);
             helper.setBlock(saplingRel, Blocks.OAK_SAPLING.defaultBlockState());
+            BlockPos leavesRel = new BlockPos(6, 2, 6);
+            helper.setBlock(leavesRel, Blocks.CHERRY_LEAVES.defaultBlockState());
 
             SimpleBlockConfiguration poppyConfig = new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.POPPY));
             BlockPos centerAbs = helper.absolutePos(new BlockPos(3, 2, 3));
@@ -72,6 +79,7 @@ public class OverworldTests {
             helper.assertTrue(cleared >= 1, "clearArea should remove placed poppies");
             helper.assertTrue(countPoppies(helper, 1, 5, 1, 5) == 0, "Poppies should be cleared");
             helper.assertTrue(helper.getBlockState(saplingRel).is(Blocks.OAK_SAPLING), "clearArea must not remove saplings");
+            helper.assertTrue(helper.getBlockState(leavesRel).is(Blocks.CHERRY_LEAVES), "clearArea must not remove cherry leaves");
             helper.assertTrue(FlowerLimiter.isCleared(level, centerAbs), "Cleared area should be marked");
 
             for (int i = 0; i < 60; i++) {
