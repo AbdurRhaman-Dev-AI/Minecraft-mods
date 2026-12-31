@@ -1,0 +1,321 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.void_butterfly.idle": {
+   "loop": true,
+   "animation_length": 2,
+   "bones": {
+    "wing_fore_l": {
+     "rotation": [
+      0,
+      0,
+      "-14 + math.sin(query.anim_time * 360 + 0) * -34"
+     ]
+    },
+    "wing_hind_l": {
+     "rotation": [
+      0,
+      0,
+      "-12.6 + math.sin(query.anim_time * 360 + -35) * -28.9"
+     ]
+    },
+    "wing_fore_r": {
+     "rotation": [
+      0,
+      0,
+      "14 + math.sin(query.anim_time * 360 + 0) * 34"
+     ]
+    },
+    "wing_hind_r": {
+     "rotation": [
+      0,
+      0,
+      "12.6 + math.sin(query.anim_time * 360 + -35) * 28.9"
+     ]
+    },
+    "body": {
+     "position": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 0.8",
+      0
+     ]
+    },
+    "abdomen": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 7",
+      0,
+      0
+     ]
+    },
+    "antenna_l": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * 5",
+      0
+     ]
+    },
+    "antenna_r": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 90) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * -5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.void_butterfly.fly": {
+   "loop": true,
+   "animation_length": 1,
+   "bones": {
+    "wing_fore_l": {
+     "rotation": [
+      0,
+      0,
+      "-12 + math.sin(query.anim_time * 1440 + 0) * -52"
+     ]
+    },
+    "wing_hind_l": {
+     "rotation": [
+      0,
+      0,
+      "-10.8 + math.sin(query.anim_time * 1440 + -35) * -44.199999999999996"
+     ]
+    },
+    "wing_fore_r": {
+     "rotation": [
+      0,
+      0,
+      "12 + math.sin(query.anim_time * 1440 + 0) * 52"
+     ]
+    },
+    "wing_hind_r": {
+     "rotation": [
+      0,
+      0,
+      "10.8 + math.sin(query.anim_time * 1440 + -35) * 44.199999999999996"
+     ]
+    },
+    "antenna_l": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * 5",
+      0
+     ]
+    },
+    "antenna_r": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 90) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * -5",
+      0
+     ]
+    },
+    "body": {
+     "rotation": [
+      -8,
+      0,
+      0
+     ],
+     "position": [
+      0,
+      "0 + math.sin(query.anim_time * 1440 + 90) * 0.9",
+      0
+     ]
+    },
+    "abdomen": {
+     "rotation": [
+      "6 + math.sin(query.anim_time * 1440 + 0) * 9",
+      0,
+      0
+     ]
+    },
+    "leg_l0": {
+     "rotation": [
+      35,
+      0,
+      0
+     ]
+    },
+    "leg_r0": {
+     "rotation": [
+      35,
+      0,
+      0
+     ]
+    },
+    "leg_l1": {
+     "rotation": [
+      35,
+      0,
+      0
+     ]
+    },
+    "leg_r1": {
+     "rotation": [
+      35,
+      0,
+      0
+     ]
+    },
+    "leg_l2": {
+     "rotation": [
+      35,
+      0,
+      0
+     ]
+    },
+    "leg_r2": {
+     "rotation": [
+      35,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.void_butterfly.rest": {
+   "loop": true,
+   "animation_length": 4,
+   "bones": {
+    "wing_fore_l": {
+     "rotation": [
+      0,
+      0,
+      "-46 + math.sin(query.anim_time * 90.0 + 0) * -28"
+     ]
+    },
+    "wing_hind_l": {
+     "rotation": [
+      0,
+      0,
+      "-41.4 + math.sin(query.anim_time * 90.0 + -35) * -23.8"
+     ]
+    },
+    "wing_fore_r": {
+     "rotation": [
+      0,
+      0,
+      "46 + math.sin(query.anim_time * 90.0 + 0) * 28"
+     ]
+    },
+    "wing_hind_r": {
+     "rotation": [
+      0,
+      0,
+      "41.4 + math.sin(query.anim_time * 90.0 + -35) * 23.8"
+     ]
+    },
+    "antenna_l": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * 5",
+      0
+     ]
+    },
+    "antenna_r": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 90) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * -5",
+      0
+     ]
+    },
+    "abdomen": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180.0 + 0) * 5",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.void_butterfly.walk": {
+   "loop": true,
+   "animation_length": 1,
+   "bones": {
+    "wing_fore_l": {
+     "rotation": [
+      0,
+      0,
+      "-62 + math.sin(query.anim_time * 360 + 0) * -8"
+     ]
+    },
+    "wing_hind_l": {
+     "rotation": [
+      0,
+      0,
+      "-55.800000000000004 + math.sin(query.anim_time * 360 + -35) * -6.8"
+     ]
+    },
+    "wing_fore_r": {
+     "rotation": [
+      0,
+      0,
+      "62 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "wing_hind_r": {
+     "rotation": [
+      0,
+      0,
+      "55.800000000000004 + math.sin(query.anim_time * 360 + -35) * 6.8"
+     ]
+    },
+    "antenna_l": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * 5",
+      0
+     ]
+    },
+    "antenna_r": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 90) * 6",
+      "0 + math.sin(query.anim_time * 180.0 + 0) * -5",
+      0
+     ]
+    },
+    "leg_l0": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 24",
+      "0 + math.sin(query.anim_time * 720 + 90) * 12.0"
+     ]
+    },
+    "leg_r0": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 24",
+      "0 + math.sin(query.anim_time * 720 + 270) * -12.0"
+     ]
+    },
+    "leg_l1": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 24",
+      "0 + math.sin(query.anim_time * 720 + 270) * 12.0"
+     ]
+    },
+    "leg_r1": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 24",
+      "0 + math.sin(query.anim_time * 720 + 90) * -12.0"
+     ]
+    },
+    "leg_l2": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 24",
+      "0 + math.sin(query.anim_time * 720 + 90) * 12.0"
+     ]
+    },
+    "leg_r2": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 24",
+      "0 + math.sin(query.anim_time * 720 + 270) * -12.0"
+     ]
+    }
+   }
+  }
+ }
+}

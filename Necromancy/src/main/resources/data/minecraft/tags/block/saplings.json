@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:grove_aurora_sapling",
+    "necromancy:grove_sakura_sapling",
+    "necromancy:grove_crystal_sapling",
+    "necromancy:grove_eclipse_sapling"
+  ]
+}

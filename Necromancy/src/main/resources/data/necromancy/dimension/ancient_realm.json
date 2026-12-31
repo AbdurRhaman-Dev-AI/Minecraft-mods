@@ -1,0 +1,11 @@
+{
+  "type": "necromancy:ancient_realm",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "necromancy:ancient_realm",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "necromancy:ancient_temple"
+    }
+  }
+}

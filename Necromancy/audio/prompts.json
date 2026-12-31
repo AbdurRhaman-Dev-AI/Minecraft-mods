@@ -1,0 +1,106 @@
+{
+ "model_id": "eleven_text_to_sound_v2",
+ "prompt_influence": 0.5,
+ "sounds": [
+  {
+   "id": "moss_sentinel_idle",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge moss-covered stone golem: deep grinding stone rumble"
+  },
+  {
+   "id": "moss_sentinel_attack",
+   "seconds": 1.2,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge moss-covered stone golem: heavy stone swing grunt"
+  },
+  {
+   "id": "moss_sentinel_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge moss-covered stone golem: cracking rock grunt, hurt"
+  },
+  {
+   "id": "moss_sentinel_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge moss-covered stone golem: crumbling stone collapse, death"
+  },
+  {
+   "id": "ancestral_spirit_idle",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a floating ancient temple ghost: airy whispering hum with faint chime"
+  },
+  {
+   "id": "ancestral_spirit_attack",
+   "seconds": 1.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a floating ancient temple ghost: sharp ghostly hiss burst, attack"
+  },
+  {
+   "id": "ancestral_spirit_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a floating ancient temple ghost: short echoing gasp, hurt"
+  },
+  {
+   "id": "ancestral_spirit_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a floating ancient temple ghost: long fading spectral sigh, death"
+  },
+  {
+   "id": "thorn_stalker_idle",
+   "seconds": 1.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a predator made of vines and thorns: low rustling growl with creaking wood"
+  },
+  {
+   "id": "thorn_stalker_attack",
+   "seconds": 0.9,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a predator made of vines and thorns: vicious snap and whip crack, attack"
+  },
+  {
+   "id": "thorn_stalker_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a predator made of vines and thorns: sharp woody yelp, hurt"
+  },
+  {
+   "id": "thorn_stalker_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a predator made of vines and thorns: snapping branches and dying hiss, death"
+  },
+  {
+   "id": "crystal_shardling_idle",
+   "seconds": 1.5,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a tiny living crystal creature: cute tinkling chirps"
+  },
+  {
+   "id": "crystal_shardling_attack",
+   "seconds": 0.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a tiny living crystal creature: bright glass ping screech, attack"
+  },
+  {
+   "id": "crystal_shardling_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a tiny living crystal creature: cracking crystal squeak, hurt"
+  },
+  {
+   "id": "crystal_shardling_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a tiny living crystal creature: shattering crystals, death"
+  },
+  {
+   "id": "blossom_stag_idle",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle forest stag spirit with flowering antlers: soft warm deer call with rustling leaves"
+  },
+  {
+   "id": "blossom_stag_attack",
+   "seconds": 1.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle forest stag spirit with flowering antlers: strong snort and hoof stamp, attack"
+  },
+  {
+   "id": "blossom_stag_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle forest stag spirit with flowering antlers: startled deer bleat, hurt"
+  },
+  {
+   "id": "blossom_stag_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle forest stag spirit with flowering antlers: slow mournful deer call fading, death"
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 10475960,
+    "fog_color": 12837566,
+    "water_color": 4177824,
+    "water_fog_color": 1002048,
+    "grass_color": 7317564,
+    "foliage_color": 4165458,
+    "particle": {
+      "options": {
+        "type": "minecraft:spore_blossom_air"
+      },
+      "probability": 0.004
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "necromancy:moss_sentinel",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "necromancy:thorn_stalker",
+        "weight": 30,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "necromancy:ancestral_spirit",
+        "weight": 18,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "necromancy:crystal_shardling",
+        "weight": 24,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "creature": [
+      {
+        "type": "necromancy:blossom_stag",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ]
+  },
+  "creature_spawn_probability": 0.012,
+  "spawn_costs": {},
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "necromancy:amber_ore"
+    ],
+    [],
+    [],
+    [
+      "necromancy:elder_tree",
+      "necromancy:ruin_pillar",
+      "minecraft:patch_grass_jungle",
+      "minecraft:flower_default",
+      "minecraft:patch_tall_grass"
+    ],
+    []
+  ]
+}

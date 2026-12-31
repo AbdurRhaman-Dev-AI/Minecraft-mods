@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "necromancy:block/vv_trim_cyan",
+  "top": "necromancy:block/vv_trim_cyan",
+  "side": "necromancy:block/vv_trim_cyan"
+ }
+}

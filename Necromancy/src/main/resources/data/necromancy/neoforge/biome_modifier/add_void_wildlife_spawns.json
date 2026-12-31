@@ -1,0 +1,24 @@
+{
+ "type": "neoforge:add_spawns",
+ "biomes": "necromancy:shattered_void",
+ "spawners": [
+  {
+   "type": "necromancy:void_butterfly",
+   "weight": 8,
+   "minCount": 1,
+   "maxCount": 3
+  },
+  {
+   "type": "necromancy:void_firefly",
+   "weight": 10,
+   "minCount": 2,
+   "maxCount": 3
+  },
+  {
+   "type": "necromancy:void_beetle",
+   "weight": 8,
+   "minCount": 1,
+   "maxCount": 2
+  }
+ ]
+}

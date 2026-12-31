@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SSS",
+    " C "
+  ],
+  "key": {
+    "S": {
+      "item": "necromancy:red_scale"
+    },
+    "C": {
+      "item": "necromancy:void_crystal"
+    }
+  },
+  "result": {
+    "id": "necromancy:blood_essence",
+    "count": 1
+  }
+}

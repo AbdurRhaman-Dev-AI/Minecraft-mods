@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "necromancy:frost_crystal"
+    }
+  },
+  "result": {
+    "id": "necromancy:frost_boots",
+    "count": 1
+  }
+}

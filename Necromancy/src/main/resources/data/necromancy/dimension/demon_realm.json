@@ -1,0 +1,11 @@
+{
+  "type": "necromancy:demon_realm",
+  "generator": {
+    "type": "necromancy:demon_terrain",
+    "settings": "necromancy:demon_realm",
+    "biome_source": {
+      "type": "necromancy:demon_biomes"
+    },
+    "integrated_settings": "necromancy:demon_realm_betternether"
+  }
+}

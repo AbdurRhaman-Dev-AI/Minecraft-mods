@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "necromancy:frost_helmet",
+      "necromancy:frost_chestplate",
+      "necromancy:frost_leggings",
+      "necromancy:frost_boots"
+    ]
+  },
+  "requirements": [
+    [
+      "has_ore"
+    ]
+  ],
+  "criteria": {
+    "has_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "necromancy:frost_crystal"
+          }
+        ]
+      }
+    }
+  }
+}

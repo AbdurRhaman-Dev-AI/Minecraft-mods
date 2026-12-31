@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "necromancy:blood_essence_again"
+    ]
+  },
+  "requirements": [
+    [
+      "has_material"
+    ]
+  ],
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "necromancy:red_scale"
+          }
+        ]
+      }
+    }
+  }
+}

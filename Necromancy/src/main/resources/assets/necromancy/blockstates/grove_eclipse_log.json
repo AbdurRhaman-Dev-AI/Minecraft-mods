@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "necromancy:block/grove_eclipse_log"
+    },
+    "axis=x": {
+      "model": "necromancy:block/grove_eclipse_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "necromancy:block/grove_eclipse_log",
+      "x": 90
+    }
+  }
+}

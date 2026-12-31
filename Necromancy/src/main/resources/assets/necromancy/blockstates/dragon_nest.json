@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hatched=false": {
+      "model": "necromancy:block/dragon_nest"
+    },
+    "hatched=true": {
+      "model": "necromancy:block/dragon_nest_hatched"
+    }
+  }
+}

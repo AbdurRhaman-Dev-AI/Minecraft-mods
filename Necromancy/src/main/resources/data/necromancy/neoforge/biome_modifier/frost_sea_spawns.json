@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "necromancy:frost_sea",
+  "spawners": [
+    {
+      "type": "necromancy:abyssal_fish",
+      "weight": 16,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "necromancy:abyssal_lanternfish",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

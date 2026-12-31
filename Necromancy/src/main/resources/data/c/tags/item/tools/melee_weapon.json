@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:necro_sword",
+    "necromancy:necro_hammer",
+    "necromancy:necro_spear",
+    "necromancy:necro_horned_staff",
+    "necromancy:necro_claw_trident",
+    "necromancy:necro_scythe",
+    "necromancy:inferno_sword",
+    "necromancy:inferno_cutlass",
+    "necromancy:inferno_trident",
+    "necromancy:inferno_staff",
+    "necromancy:inferno_hammer",
+    "necromancy:inferno_spear",
+    "necromancy:inferno_scythe",
+    "necromancy:shadow_sword",
+    "necromancy:crimson_sword",
+    "necromancy:frost_sword",
+    "necromancy:venom_sword",
+    "necromancy:royal_sword",
+    "necromancy:shadow_mace",
+    "necromancy:shadow_scythe",
+    "necromancy:necro_axe",
+    "necromancy:inferno_axe",
+    "necromancy:shadow_axe",
+    "necromancy:frost_axe",
+    "necromancy:royal_axe",
+    "necromancy:crimson_axe"
+  ]
+}

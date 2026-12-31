@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "relic=crown": {
+      "model": "necromancy:block/relic_pedestal_crown"
+    },
+    "relic=katana": {
+      "model": "necromancy:block/relic_pedestal_katana"
+    },
+    "relic=heart": {
+      "model": "necromancy:block/relic_pedestal_heart"
+    },
+    "relic=core": {
+      "model": "necromancy:block/relic_pedestal_core"
+    }
+  }
+}

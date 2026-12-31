@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " K ",
+    "B  "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "K": {
+      "item": "necromancy:necro_skull"
+    }
+  },
+  "result": {
+    "id": "necromancy:necro_spear",
+    "count": 1
+  }
+}

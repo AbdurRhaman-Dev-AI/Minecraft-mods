@@ -1,0 +1,8 @@
+{
+ "replace": false,
+ "values": [
+  "necromancy:void_crystal_block",
+  "#necromancy:wildlife_small_crystals",
+  "minecraft:amethyst_block"
+ ]
+}

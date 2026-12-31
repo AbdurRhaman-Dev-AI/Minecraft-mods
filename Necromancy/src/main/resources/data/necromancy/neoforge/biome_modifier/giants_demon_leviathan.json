@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "necromancy:crimson_province",
+  "spawners": [
+    {
+      "type": "necromancy:demon_leviathan",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 2
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:grove_aurora_log",
+    "necromancy:grove_sakura_log",
+    "necromancy:grove_crystal_log",
+    "necromancy:grove_eclipse_log",
+    "necromancy:demonworld_scarlet_log"
+  ]
+}

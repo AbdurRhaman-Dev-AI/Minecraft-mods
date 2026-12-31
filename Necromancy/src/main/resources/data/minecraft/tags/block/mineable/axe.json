@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:grove_aurora_log",
+    "necromancy:grove_sakura_log",
+    "necromancy:grove_crystal_log",
+    "necromancy:grove_eclipse_log",
+    "necromancy:grove_aurora_planks",
+    "necromancy:grove_sakura_planks",
+    "necromancy:grove_crystal_planks",
+    "necromancy:grove_eclipse_planks",
+    "necromancy:grove_aurora_root",
+    "necromancy:grove_sakura_root",
+    "necromancy:grove_crystal_root",
+    "necromancy:grove_eclipse_root",
+    "necromancy:vv_planks",
+    "necromancy:vv_plank_stairs",
+    "necromancy:vv_plank_slab",
+    "necromancy:vv_beam",
+    "necromancy:vv_fence",
+    "necromancy:vv_door",
+    "necromancy:demonworld_scarlet_log"
+  ]
+}

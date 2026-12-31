@@ -1,0 +1,33 @@
+{
+  "name": "necromancy:overworld_castle",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_castle_0",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_castle_1",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_castle_2",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

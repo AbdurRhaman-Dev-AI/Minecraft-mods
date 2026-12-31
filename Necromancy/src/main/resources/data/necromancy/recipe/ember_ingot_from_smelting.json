@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "necromancy:raw_ember"
+  },
+  "result": {
+    "id": "necromancy:ember_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "necromancy:block/frost_portal"
+    },
+    "axis=z": {
+      "model": "necromancy:block/frost_portal",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "type": "necromancy:frost_realm",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "necromancy:frost_realm",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "necromancy:frost_pastel",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0,
+            "continentalness": [
+              0.2,
+              2.0
+            ],
+            "erosion": 0,
+            "depth": 0,
+            "weirdness": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "necromancy:frost_sea",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0,
+            "continentalness": [
+              -2.0,
+              0.2
+            ],
+            "erosion": 0,
+            "depth": 0,
+            "weirdness": 0,
+            "offset": 0
+          }
+        }
+      ]
+    }
+  }
+}

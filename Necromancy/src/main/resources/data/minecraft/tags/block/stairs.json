@@ -1,0 +1,14 @@
+{
+ "replace": false,
+ "values": [
+  "necromancy:vv_stone_brick_stairs",
+  "necromancy:vv_dark_brick_stairs",
+  "necromancy:vv_cobblestone_stairs",
+  "necromancy:vv_plank_stairs",
+  "necromancy:vv_roof_tile_stairs",
+  "necromancy:vv_trim_cyan_stairs",
+  "necromancy:vv_trim_pink_stairs",
+  "necromancy:vv_trim_white_stairs",
+  "necromancy:vv_trim_amber_stairs"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "necromancy:block/vv_roof_tiles",
+  "top": "necromancy:block/vv_roof_tiles",
+  "side": "necromancy:block/vv_roof_tiles"
+ }
+}

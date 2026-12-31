@@ -1,0 +1,1352 @@
+{
+  "swing_light": {
+    "subtitle": "subtitles.necromancy.swing_light",
+    "sounds": [
+      "necromancy:swing_light1",
+      "necromancy:swing_light2",
+      "necromancy:swing_light3"
+    ]
+  },
+  "swing_heavy": {
+    "subtitle": "subtitles.necromancy.swing_heavy",
+    "sounds": [
+      "necromancy:swing_heavy1",
+      "necromancy:swing_heavy2"
+    ]
+  },
+  "hit": {
+    "subtitle": "subtitles.necromancy.hit",
+    "sounds": [
+      "necromancy:hit1",
+      "necromancy:hit2",
+      "necromancy:hit3"
+    ]
+  },
+  "grave_grip": {
+    "subtitle": "subtitles.necromancy.grave_grip",
+    "sounds": [
+      "necromancy:grave_grip"
+    ]
+  },
+  "soul_drain": {
+    "subtitle": "subtitles.necromancy.soul_drain",
+    "sounds": [
+      "necromancy:soul_drain"
+    ]
+  },
+  "bone_burst": {
+    "subtitle": "subtitles.necromancy.bone_burst",
+    "sounds": [
+      "necromancy:bone_burst"
+    ]
+  },
+  "rot_curse": {
+    "subtitle": "subtitles.necromancy.rot_curse",
+    "sounds": [
+      "necromancy:rot_curse"
+    ]
+  },
+  "grave_call": {
+    "subtitle": "subtitles.necromancy.grave_call",
+    "sounds": [
+      "necromancy:grave_call"
+    ]
+  },
+  "terror": {
+    "subtitle": "subtitles.necromancy.terror",
+    "sounds": [
+      "necromancy:terror"
+    ]
+  },
+  "soul_collect": {
+    "subtitle": "subtitles.necromancy.soul_collect",
+    "sounds": [
+      "necromancy:soul_collect"
+    ]
+  },
+  "bow_draw": {
+    "subtitle": "subtitles.necromancy.bow_draw",
+    "sounds": [
+      "necromancy:bow_draw"
+    ]
+  },
+  "bow_shoot": {
+    "subtitle": "subtitles.necromancy.bow_shoot",
+    "sounds": [
+      "necromancy:bow_shoot"
+    ]
+  },
+  "crossbow_load": {
+    "subtitle": "subtitles.necromancy.crossbow_load",
+    "sounds": [
+      "necromancy:crossbow_load"
+    ]
+  },
+  "crossbow_shoot": {
+    "subtitle": "subtitles.necromancy.crossbow_shoot",
+    "sounds": [
+      "necromancy:crossbow_shoot"
+    ]
+  },
+  "soul_arrow": {
+    "subtitle": "subtitles.necromancy.soul_arrow",
+    "sounds": [
+      "necromancy:soul_arrow"
+    ]
+  },
+  "shield_block": {
+    "subtitle": "subtitles.necromancy.shield_block",
+    "sounds": [
+      "necromancy:shield_block"
+    ]
+  },
+  "armor_equip": {
+    "subtitle": "subtitles.necromancy.armor_equip",
+    "sounds": [
+      "necromancy:armor_equip"
+    ]
+  },
+  "armor_dodge": {
+    "subtitle": "subtitles.necromancy.armor_dodge",
+    "sounds": [
+      "necromancy:armor_dodge"
+    ]
+  },
+  "wing_flap": {
+    "subtitle": "subtitles.necromancy.wing_flap",
+    "sounds": [
+      "necromancy:wing_flap"
+    ]
+  },
+  "tool_luck": {
+    "subtitle": "subtitles.necromancy.tool_luck",
+    "sounds": [
+      "necromancy:tool_luck"
+    ]
+  },
+  "rod_cast": {
+    "subtitle": "subtitles.necromancy.rod_cast",
+    "sounds": [
+      "necromancy:rod_cast"
+    ]
+  },
+  "crate_open": {
+    "subtitle": "subtitles.necromancy.crate_open",
+    "sounds": [
+      "necromancy:crate_open"
+    ]
+  },
+  "crate_close": {
+    "subtitle": "subtitles.necromancy.crate_close",
+    "sounds": [
+      "necromancy:crate_close"
+    ]
+  },
+  "swing_fire": {
+    "subtitle": "subtitles.necromancy.swing_fire",
+    "sounds": [
+      "necromancy:swing_fire1",
+      "necromancy:swing_fire2"
+    ]
+  },
+  "hellfire": {
+    "subtitle": "subtitles.necromancy.hellfire",
+    "sounds": [
+      "necromancy:hellfire"
+    ]
+  },
+  "void_pull": {
+    "subtitle": "subtitles.necromancy.void_pull",
+    "sounds": [
+      "necromancy:void_pull"
+    ]
+  },
+  "blood_rage": {
+    "subtitle": "subtitles.necromancy.blood_rage",
+    "sounds": [
+      "necromancy:blood_rage"
+    ]
+  },
+  "deep_freeze": {
+    "subtitle": "subtitles.necromancy.deep_freeze",
+    "sounds": [
+      "necromancy:deep_freeze"
+    ]
+  },
+  "venom_cloud": {
+    "subtitle": "subtitles.necromancy.venom_cloud",
+    "sounds": [
+      "necromancy:venom_cloud"
+    ]
+  },
+  "royal_smite": {
+    "subtitle": "subtitles.necromancy.royal_smite",
+    "sounds": [
+      "necromancy:royal_smite"
+    ]
+  },
+  "blessing": {
+    "subtitle": "subtitles.necromancy.blessing",
+    "sounds": [
+      "necromancy:blessing"
+    ]
+  },
+  "star_throw": {
+    "subtitle": "subtitles.necromancy.star_throw",
+    "sounds": [
+      "necromancy:star_throw"
+    ]
+  },
+  "frost_queen_basic_attack": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_basic_attack"
+    ]
+  },
+  "frost_queen_basic_cast": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_basic_cast"
+    ]
+  },
+  "frost_queen_basic_death": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_basic_death"
+    ]
+  },
+  "frost_queen_basic_hurt": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_basic_hurt"
+    ]
+  },
+  "frost_queen_basic_idle": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_basic_idle"
+    ]
+  },
+  "frost_queen_basic_roar": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_basic_roar"
+    ]
+  },
+  "frost_queen_hard_attack": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_hard_attack"
+    ]
+  },
+  "frost_queen_hard_cast": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_hard_cast"
+    ]
+  },
+  "frost_queen_hard_death": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_hard_death"
+    ]
+  },
+  "frost_queen_hard_hurt": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_hard_hurt"
+    ]
+  },
+  "frost_queen_hard_idle": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_hard_idle"
+    ]
+  },
+  "frost_queen_hard_roar": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_hard_roar"
+    ]
+  },
+  "frost_queen_medium_attack": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_medium_attack"
+    ]
+  },
+  "frost_queen_medium_cast": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_medium_cast"
+    ]
+  },
+  "frost_queen_medium_death": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_medium_death"
+    ]
+  },
+  "frost_queen_medium_hurt": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_medium_hurt"
+    ]
+  },
+  "frost_queen_medium_idle": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_medium_idle"
+    ]
+  },
+  "frost_queen_medium_roar": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_medium_roar"
+    ]
+  },
+  "frost_queen_shot": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_shot"
+    ]
+  },
+  "frost_queen_step": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_step"
+    ]
+  },
+  "frost_queen_strike": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_strike"
+    ]
+  },
+  "frost_queen_ultimate": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_ultimate"
+    ]
+  },
+  "frost_queen_zone": {
+    "subtitle": "subtitles.necromancy.frost_queen",
+    "sounds": [
+      "necromancy:frost_queen/frost_queen_zone"
+    ]
+  },
+  "music_frost_queen_1": {
+    "sounds": [
+      {
+        "name": "necromancy:frost_queen/music_1",
+        "stream": true
+      }
+    ]
+  },
+  "music_frost_queen_2": {
+    "sounds": [
+      {
+        "name": "necromancy:frost_queen/music_2",
+        "stream": true
+      }
+    ]
+  },
+  "music_frost_queen_3": {
+    "sounds": [
+      {
+        "name": "necromancy:frost_queen/music_3",
+        "stream": true
+      }
+    ]
+  },
+  "frost_pales_idle": {
+    "subtitle": "entity.necromancy.frost_pales",
+    "sounds": [
+      "necromancy:creature/frost_pales_idle"
+    ]
+  },
+  "frost_pales_attack": {
+    "subtitle": "entity.necromancy.frost_pales",
+    "sounds": [
+      "necromancy:creature/frost_pales_attack"
+    ]
+  },
+  "frost_pales_hurt": {
+    "subtitle": "entity.necromancy.frost_pales",
+    "sounds": [
+      "necromancy:creature/frost_pales_hurt"
+    ]
+  },
+  "frost_pales_death": {
+    "subtitle": "entity.necromancy.frost_pales",
+    "sounds": [
+      "necromancy:creature/frost_pales_death"
+    ]
+  },
+  "frost_wisp_idle": {
+    "subtitle": "entity.necromancy.frost_wisp",
+    "sounds": [
+      "necromancy:creature/frost_wisp_idle"
+    ]
+  },
+  "frost_wisp_attack": {
+    "subtitle": "entity.necromancy.frost_wisp",
+    "sounds": [
+      "necromancy:creature/frost_wisp_attack"
+    ]
+  },
+  "frost_wisp_hurt": {
+    "subtitle": "entity.necromancy.frost_wisp",
+    "sounds": [
+      "necromancy:creature/frost_wisp_hurt"
+    ]
+  },
+  "frost_wisp_death": {
+    "subtitle": "entity.necromancy.frost_wisp",
+    "sounds": [
+      "necromancy:creature/frost_wisp_death"
+    ]
+  },
+  "frost_golem_idle": {
+    "subtitle": "entity.necromancy.frost_golem",
+    "sounds": [
+      "necromancy:creature/frost_golem_idle"
+    ]
+  },
+  "frost_golem_attack": {
+    "subtitle": "entity.necromancy.frost_golem",
+    "sounds": [
+      "necromancy:creature/frost_golem_attack"
+    ]
+  },
+  "frost_golem_hurt": {
+    "subtitle": "entity.necromancy.frost_golem",
+    "sounds": [
+      "necromancy:creature/frost_golem_hurt"
+    ]
+  },
+  "frost_golem_death": {
+    "subtitle": "entity.necromancy.frost_golem",
+    "sounds": [
+      "necromancy:creature/frost_golem_death"
+    ]
+  },
+  "ice_deer_idle": {
+    "subtitle": "entity.necromancy.ice_deer",
+    "sounds": [
+      "necromancy:creature/ice_deer_idle"
+    ]
+  },
+  "ice_deer_attack": {
+    "subtitle": "entity.necromancy.ice_deer",
+    "sounds": [
+      "necromancy:creature/ice_deer_attack"
+    ]
+  },
+  "ice_deer_hurt": {
+    "subtitle": "entity.necromancy.ice_deer",
+    "sounds": [
+      "necromancy:creature/ice_deer_hurt"
+    ]
+  },
+  "ice_deer_death": {
+    "subtitle": "entity.necromancy.ice_deer",
+    "sounds": [
+      "necromancy:creature/ice_deer_death"
+    ]
+  },
+  "snow_spirit_idle": {
+    "subtitle": "entity.necromancy.snow_spirit",
+    "sounds": [
+      "necromancy:creature/snow_spirit_idle"
+    ]
+  },
+  "snow_spirit_attack": {
+    "subtitle": "entity.necromancy.snow_spirit",
+    "sounds": [
+      "necromancy:creature/snow_spirit_attack"
+    ]
+  },
+  "snow_spirit_hurt": {
+    "subtitle": "entity.necromancy.snow_spirit",
+    "sounds": [
+      "necromancy:creature/snow_spirit_hurt"
+    ]
+  },
+  "snow_spirit_death": {
+    "subtitle": "entity.necromancy.snow_spirit",
+    "sounds": [
+      "necromancy:creature/snow_spirit_death"
+    ]
+  },
+  "frost_cacel_idle": {
+    "subtitle": "entity.necromancy.frost_cacel",
+    "sounds": [
+      "necromancy:creature/frost_cacel_idle"
+    ]
+  },
+  "frost_cacel_attack": {
+    "subtitle": "entity.necromancy.frost_cacel",
+    "sounds": [
+      "necromancy:creature/frost_cacel_attack"
+    ]
+  },
+  "frost_cacel_hurt": {
+    "subtitle": "entity.necromancy.frost_cacel",
+    "sounds": [
+      "necromancy:creature/frost_cacel_hurt"
+    ]
+  },
+  "frost_cacel_death": {
+    "subtitle": "entity.necromancy.frost_cacel",
+    "sounds": [
+      "necromancy:creature/frost_cacel_death"
+    ]
+  },
+  "demon_general_basic_attack": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_basic_attack"
+    ]
+  },
+  "demon_general_basic_cast": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_basic_cast"
+    ]
+  },
+  "demon_general_basic_death": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_basic_death"
+    ]
+  },
+  "demon_general_basic_hurt": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_basic_hurt"
+    ]
+  },
+  "demon_general_basic_idle": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_basic_idle"
+    ]
+  },
+  "demon_general_basic_roar": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_basic_roar"
+    ]
+  },
+  "demon_general_hard_attack": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_hard_attack"
+    ]
+  },
+  "demon_general_hard_cast": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_hard_cast"
+    ]
+  },
+  "demon_general_hard_death": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_hard_death"
+    ]
+  },
+  "demon_general_hard_hurt": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_hard_hurt"
+    ]
+  },
+  "demon_general_hard_idle": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_hard_idle"
+    ]
+  },
+  "demon_general_hard_roar": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_hard_roar"
+    ]
+  },
+  "demon_general_medium_attack": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_medium_attack"
+    ]
+  },
+  "demon_general_medium_cast": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_medium_cast"
+    ]
+  },
+  "demon_general_medium_death": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_medium_death"
+    ]
+  },
+  "demon_general_medium_hurt": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_medium_hurt"
+    ]
+  },
+  "demon_general_medium_idle": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_medium_idle"
+    ]
+  },
+  "demon_general_medium_roar": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_medium_roar"
+    ]
+  },
+  "demon_general_shot": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_shot"
+    ]
+  },
+  "demon_general_step": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_step"
+    ]
+  },
+  "demon_general_strike": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_strike"
+    ]
+  },
+  "demon_general_ultimate": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_ultimate"
+    ]
+  },
+  "demon_general_zone": {
+    "subtitle": "entity.necromancy.demon_general",
+    "sounds": [
+      "necromancy:demon_general/demon_general_zone"
+    ]
+  },
+  "music_demon_general_1": {
+    "sounds": [
+      {
+        "name": "necromancy:demon_general/music_1",
+        "stream": true
+      }
+    ]
+  },
+  "music_demon_general_2": {
+    "sounds": [
+      {
+        "name": "necromancy:demon_general/music_2",
+        "stream": true
+      }
+    ]
+  },
+  "music_demon_general_3": {
+    "sounds": [
+      {
+        "name": "necromancy:demon_general/music_3",
+        "stream": true
+      }
+    ]
+  },
+  "demon_soldier_idle": {
+    "subtitle": "entity.necromancy.demon_soldier",
+    "sounds": [
+      "necromancy:creature/demon_soldier_idle"
+    ]
+  },
+  "demon_soldier_attack": {
+    "subtitle": "entity.necromancy.demon_soldier",
+    "sounds": [
+      "necromancy:creature/demon_soldier_attack"
+    ]
+  },
+  "demon_soldier_hurt": {
+    "subtitle": "entity.necromancy.demon_soldier",
+    "sounds": [
+      "necromancy:creature/demon_soldier_hurt"
+    ]
+  },
+  "demon_soldier_death": {
+    "subtitle": "entity.necromancy.demon_soldier",
+    "sounds": [
+      "necromancy:creature/demon_soldier_death"
+    ]
+  },
+  "demon_golem_idle": {
+    "subtitle": "entity.necromancy.demon_golem",
+    "sounds": [
+      "necromancy:creature/demon_golem_idle"
+    ]
+  },
+  "demon_golem_attack": {
+    "subtitle": "entity.necromancy.demon_golem",
+    "sounds": [
+      "necromancy:creature/demon_golem_attack"
+    ]
+  },
+  "demon_golem_hurt": {
+    "subtitle": "entity.necromancy.demon_golem",
+    "sounds": [
+      "necromancy:creature/demon_golem_hurt"
+    ]
+  },
+  "demon_golem_death": {
+    "subtitle": "entity.necromancy.demon_golem",
+    "sounds": [
+      "necromancy:creature/demon_golem_death"
+    ]
+  },
+  "demon_spirit_idle": {
+    "subtitle": "entity.necromancy.demon_spirit",
+    "sounds": [
+      "necromancy:creature/demon_spirit_idle"
+    ]
+  },
+  "demon_spirit_attack": {
+    "subtitle": "entity.necromancy.demon_spirit",
+    "sounds": [
+      "necromancy:creature/demon_spirit_attack"
+    ]
+  },
+  "demon_spirit_hurt": {
+    "subtitle": "entity.necromancy.demon_spirit",
+    "sounds": [
+      "necromancy:creature/demon_spirit_hurt"
+    ]
+  },
+  "demon_spirit_death": {
+    "subtitle": "entity.necromancy.demon_spirit",
+    "sounds": [
+      "necromancy:creature/demon_spirit_death"
+    ]
+  },
+  "masked_wanderer_idle": {
+    "subtitle": "entity.necromancy.masked_wanderer",
+    "sounds": [
+      "necromancy:creature/demon_spirit_idle"
+    ]
+  },
+  "masked_wanderer_attack": {
+    "subtitle": "entity.necromancy.masked_wanderer",
+    "sounds": [
+      "necromancy:creature/demon_spirit_attack"
+    ]
+  },
+  "masked_wanderer_hurt": {
+    "subtitle": "entity.necromancy.masked_wanderer",
+    "sounds": [
+      "necromancy:creature/demon_spirit_hurt"
+    ]
+  },
+  "masked_wanderer_death": {
+    "subtitle": "entity.necromancy.masked_wanderer",
+    "sounds": [
+      "necromancy:creature/demon_spirit_death"
+    ]
+  },
+  "ancient_guardian_basic_attack": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_basic_attack"
+    ]
+  },
+  "ancient_guardian_basic_cast": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_basic_cast"
+    ]
+  },
+  "ancient_guardian_basic_death": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_basic_death"
+    ]
+  },
+  "ancient_guardian_basic_hurt": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_basic_hurt"
+    ]
+  },
+  "ancient_guardian_basic_idle": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_basic_idle"
+    ]
+  },
+  "ancient_guardian_basic_roar": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_basic_roar"
+    ]
+  },
+  "ancient_guardian_hard_attack": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_hard_attack"
+    ]
+  },
+  "ancient_guardian_hard_cast": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_hard_cast"
+    ]
+  },
+  "ancient_guardian_hard_death": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_hard_death"
+    ]
+  },
+  "ancient_guardian_hard_hurt": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_hard_hurt"
+    ]
+  },
+  "ancient_guardian_hard_idle": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_hard_idle"
+    ]
+  },
+  "ancient_guardian_hard_roar": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_hard_roar"
+    ]
+  },
+  "ancient_guardian_medium_attack": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_medium_attack"
+    ]
+  },
+  "ancient_guardian_medium_cast": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_medium_cast"
+    ]
+  },
+  "ancient_guardian_medium_death": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_medium_death"
+    ]
+  },
+  "ancient_guardian_medium_hurt": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_medium_hurt"
+    ]
+  },
+  "ancient_guardian_medium_idle": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_medium_idle"
+    ]
+  },
+  "ancient_guardian_medium_roar": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_medium_roar"
+    ]
+  },
+  "ancient_guardian_shot": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_shot"
+    ]
+  },
+  "ancient_guardian_step": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_step"
+    ]
+  },
+  "ancient_guardian_strike": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_strike"
+    ]
+  },
+  "ancient_guardian_ultimate": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_ultimate"
+    ]
+  },
+  "ancient_guardian_zone": {
+    "subtitle": "subtitles.necromancy.ancient_guardian",
+    "sounds": [
+      "necromancy:ancient_guardian/ancient_guardian_zone"
+    ]
+  },
+  "music_ancient_guardian_1": {
+    "sounds": [
+      {
+        "name": "necromancy:ancient_guardian/music_1",
+        "stream": true
+      }
+    ]
+  },
+  "music_ancient_guardian_2": {
+    "sounds": [
+      {
+        "name": "necromancy:ancient_guardian/music_2",
+        "stream": true
+      }
+    ]
+  },
+  "music_ancient_guardian_3": {
+    "sounds": [
+      {
+        "name": "necromancy:ancient_guardian/music_3",
+        "stream": true
+      }
+    ]
+  },
+  "moss_sentinel_idle": {
+    "subtitle": "entity.necromancy.moss_sentinel",
+    "sounds": [
+      "necromancy:creature/moss_sentinel_idle"
+    ]
+  },
+  "moss_sentinel_attack": {
+    "subtitle": "entity.necromancy.moss_sentinel",
+    "sounds": [
+      "necromancy:creature/moss_sentinel_attack"
+    ]
+  },
+  "moss_sentinel_hurt": {
+    "subtitle": "entity.necromancy.moss_sentinel",
+    "sounds": [
+      "necromancy:creature/moss_sentinel_hurt"
+    ]
+  },
+  "moss_sentinel_death": {
+    "subtitle": "entity.necromancy.moss_sentinel",
+    "sounds": [
+      "necromancy:creature/moss_sentinel_death"
+    ]
+  },
+  "ancestral_spirit_idle": {
+    "subtitle": "entity.necromancy.ancestral_spirit",
+    "sounds": [
+      "necromancy:creature/ancestral_spirit_idle"
+    ]
+  },
+  "ancestral_spirit_attack": {
+    "subtitle": "entity.necromancy.ancestral_spirit",
+    "sounds": [
+      "necromancy:creature/ancestral_spirit_attack"
+    ]
+  },
+  "ancestral_spirit_hurt": {
+    "subtitle": "entity.necromancy.ancestral_spirit",
+    "sounds": [
+      "necromancy:creature/ancestral_spirit_hurt"
+    ]
+  },
+  "ancestral_spirit_death": {
+    "subtitle": "entity.necromancy.ancestral_spirit",
+    "sounds": [
+      "necromancy:creature/ancestral_spirit_death"
+    ]
+  },
+  "thorn_stalker_idle": {
+    "subtitle": "entity.necromancy.thorn_stalker",
+    "sounds": [
+      "necromancy:creature/thorn_stalker_idle"
+    ]
+  },
+  "thorn_stalker_attack": {
+    "subtitle": "entity.necromancy.thorn_stalker",
+    "sounds": [
+      "necromancy:creature/thorn_stalker_attack"
+    ]
+  },
+  "thorn_stalker_hurt": {
+    "subtitle": "entity.necromancy.thorn_stalker",
+    "sounds": [
+      "necromancy:creature/thorn_stalker_hurt"
+    ]
+  },
+  "thorn_stalker_death": {
+    "subtitle": "entity.necromancy.thorn_stalker",
+    "sounds": [
+      "necromancy:creature/thorn_stalker_death"
+    ]
+  },
+  "crystal_shardling_idle": {
+    "subtitle": "entity.necromancy.crystal_shardling",
+    "sounds": [
+      "necromancy:creature/crystal_shardling_idle"
+    ]
+  },
+  "crystal_shardling_attack": {
+    "subtitle": "entity.necromancy.crystal_shardling",
+    "sounds": [
+      "necromancy:creature/crystal_shardling_attack"
+    ]
+  },
+  "crystal_shardling_hurt": {
+    "subtitle": "entity.necromancy.crystal_shardling",
+    "sounds": [
+      "necromancy:creature/crystal_shardling_hurt"
+    ]
+  },
+  "crystal_shardling_death": {
+    "subtitle": "entity.necromancy.crystal_shardling",
+    "sounds": [
+      "necromancy:creature/crystal_shardling_death"
+    ]
+  },
+  "blossom_stag_idle": {
+    "subtitle": "entity.necromancy.blossom_stag",
+    "sounds": [
+      "necromancy:creature/blossom_stag_idle"
+    ]
+  },
+  "blossom_stag_attack": {
+    "subtitle": "entity.necromancy.blossom_stag",
+    "sounds": [
+      "necromancy:creature/blossom_stag_attack"
+    ]
+  },
+  "blossom_stag_hurt": {
+    "subtitle": "entity.necromancy.blossom_stag",
+    "sounds": [
+      "necromancy:creature/blossom_stag_hurt"
+    ]
+  },
+  "blossom_stag_death": {
+    "subtitle": "entity.necromancy.blossom_stag",
+    "sounds": [
+      "necromancy:creature/blossom_stag_death"
+    ]
+  },
+  "void_leviathan_basic_attack": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_basic_attack"
+    ]
+  },
+  "void_leviathan_basic_cast": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_basic_cast"
+    ]
+  },
+  "void_leviathan_basic_death": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_basic_death"
+    ]
+  },
+  "void_leviathan_basic_hurt": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_basic_hurt"
+    ]
+  },
+  "void_leviathan_basic_idle": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_basic_idle"
+    ]
+  },
+  "void_leviathan_basic_roar": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_basic_roar"
+    ]
+  },
+  "void_leviathan_hard_attack": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_hard_attack"
+    ]
+  },
+  "void_leviathan_hard_cast": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_hard_cast"
+    ]
+  },
+  "void_leviathan_hard_death": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_hard_death"
+    ]
+  },
+  "void_leviathan_hard_hurt": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_hard_hurt"
+    ]
+  },
+  "void_leviathan_hard_idle": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_hard_idle"
+    ]
+  },
+  "void_leviathan_hard_roar": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_hard_roar"
+    ]
+  },
+  "void_leviathan_medium_attack": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_medium_attack"
+    ]
+  },
+  "void_leviathan_medium_cast": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_medium_cast"
+    ]
+  },
+  "void_leviathan_medium_death": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_medium_death"
+    ]
+  },
+  "void_leviathan_medium_hurt": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_medium_hurt"
+    ]
+  },
+  "void_leviathan_medium_idle": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_medium_idle"
+    ]
+  },
+  "void_leviathan_medium_roar": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_medium_roar"
+    ]
+  },
+  "void_leviathan_shot": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_shot"
+    ]
+  },
+  "void_leviathan_step": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_step"
+    ]
+  },
+  "void_leviathan_strike": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_strike"
+    ]
+  },
+  "void_leviathan_ultimate": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_ultimate"
+    ]
+  },
+  "void_leviathan_zone": {
+    "subtitle": "subtitles.necromancy.void_leviathan",
+    "sounds": [
+      "necromancy:void_leviathan/void_leviathan_zone"
+    ]
+  },
+  "music_void_leviathan_1": {
+    "sounds": [
+      {
+        "name": "necromancy:void_leviathan/music_1",
+        "stream": true
+      }
+    ]
+  },
+  "music_void_leviathan_2": {
+    "sounds": [
+      {
+        "name": "necromancy:void_leviathan/music_2",
+        "stream": true
+      }
+    ]
+  },
+  "music_void_leviathan_3": {
+    "sounds": [
+      {
+        "name": "necromancy:void_leviathan/music_3",
+        "stream": true
+      }
+    ]
+  },
+  "rift_stalker_idle": {
+    "subtitle": "entity.necromancy.rift_stalker",
+    "sounds": [
+      "necromancy:creature/rift_stalker_idle"
+    ]
+  },
+  "rift_stalker_attack": {
+    "subtitle": "entity.necromancy.rift_stalker",
+    "sounds": [
+      "necromancy:creature/rift_stalker_attack"
+    ]
+  },
+  "rift_stalker_hurt": {
+    "subtitle": "entity.necromancy.rift_stalker",
+    "sounds": [
+      "necromancy:creature/rift_stalker_hurt"
+    ]
+  },
+  "rift_stalker_death": {
+    "subtitle": "entity.necromancy.rift_stalker",
+    "sounds": [
+      "necromancy:creature/rift_stalker_death"
+    ]
+  },
+  "void_jelly_idle": {
+    "subtitle": "entity.necromancy.void_jelly",
+    "sounds": [
+      "necromancy:creature/void_jelly_idle"
+    ]
+  },
+  "void_jelly_attack": {
+    "subtitle": "entity.necromancy.void_jelly",
+    "sounds": [
+      "necromancy:creature/void_jelly_attack"
+    ]
+  },
+  "void_jelly_hurt": {
+    "subtitle": "entity.necromancy.void_jelly",
+    "sounds": [
+      "necromancy:creature/void_jelly_hurt"
+    ]
+  },
+  "void_jelly_death": {
+    "subtitle": "entity.necromancy.void_jelly",
+    "sounds": [
+      "necromancy:creature/void_jelly_death"
+    ]
+  },
+  "shard_sentinel_idle": {
+    "subtitle": "entity.necromancy.shard_sentinel",
+    "sounds": [
+      "necromancy:creature/shard_sentinel_idle"
+    ]
+  },
+  "shard_sentinel_attack": {
+    "subtitle": "entity.necromancy.shard_sentinel",
+    "sounds": [
+      "necromancy:creature/shard_sentinel_attack"
+    ]
+  },
+  "shard_sentinel_hurt": {
+    "subtitle": "entity.necromancy.shard_sentinel",
+    "sounds": [
+      "necromancy:creature/shard_sentinel_hurt"
+    ]
+  },
+  "shard_sentinel_death": {
+    "subtitle": "entity.necromancy.shard_sentinel",
+    "sounds": [
+      "necromancy:creature/shard_sentinel_death"
+    ]
+  },
+  "star_moth_idle": {
+    "subtitle": "entity.necromancy.star_moth",
+    "sounds": [
+      "necromancy:creature/star_moth_idle"
+    ]
+  },
+  "star_moth_attack": {
+    "subtitle": "entity.necromancy.star_moth",
+    "sounds": [
+      "necromancy:creature/star_moth_attack"
+    ]
+  },
+  "star_moth_hurt": {
+    "subtitle": "entity.necromancy.star_moth",
+    "sounds": [
+      "necromancy:creature/star_moth_hurt"
+    ]
+  },
+  "star_moth_death": {
+    "subtitle": "entity.necromancy.star_moth",
+    "sounds": [
+      "necromancy:creature/star_moth_death"
+    ]
+  },
+  "golden_leviathan_idle": {
+    "subtitle": "entity.necromancy.golden_leviathan",
+    "sounds": [
+      "necromancy:creature/golden_leviathan_idle"
+    ]
+  },
+  "golden_leviathan_attack": {
+    "subtitle": "entity.necromancy.golden_leviathan",
+    "sounds": [
+      "necromancy:creature/golden_leviathan_attack"
+    ]
+  },
+  "golden_leviathan_hurt": {
+    "subtitle": "entity.necromancy.golden_leviathan",
+    "sounds": [
+      "necromancy:creature/golden_leviathan_hurt"
+    ]
+  },
+  "golden_leviathan_death": {
+    "subtitle": "entity.necromancy.golden_leviathan",
+    "sounds": [
+      "necromancy:creature/golden_leviathan_death"
+    ]
+  },
+  "red_leviathan_idle": {
+    "subtitle": "entity.necromancy.red_leviathan",
+    "sounds": [
+      "necromancy:creature/red_leviathan_idle"
+    ]
+  },
+  "red_leviathan_attack": {
+    "subtitle": "entity.necromancy.red_leviathan",
+    "sounds": [
+      "necromancy:creature/red_leviathan_attack"
+    ]
+  },
+  "red_leviathan_hurt": {
+    "subtitle": "entity.necromancy.red_leviathan",
+    "sounds": [
+      "necromancy:creature/red_leviathan_hurt"
+    ]
+  },
+  "red_leviathan_death": {
+    "subtitle": "entity.necromancy.red_leviathan",
+    "sounds": [
+      "necromancy:creature/red_leviathan_death"
+    ]
+  }
+}

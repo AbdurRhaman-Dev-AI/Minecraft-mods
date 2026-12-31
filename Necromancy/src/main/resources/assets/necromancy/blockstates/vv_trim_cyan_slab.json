@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "necromancy:block/vv_trim_cyan_slab"
+  },
+  "type=top": {
+   "model": "necromancy:block/vv_trim_cyan_slab_top"
+  },
+  "type=double": {
+   "model": "necromancy:block/vv_trim_cyan"
+  }
+ }
+}

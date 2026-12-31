@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "necromancy:heartward_charm"
+    ]
+  },
+  "requirements": [
+    [
+      "has_rune"
+    ]
+  ],
+  "criteria": {
+    "has_rune": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "necromancy:verdant_rune",
+              "necromancy:sun_rune",
+              "necromancy:dusk_rune"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "root": "necromancy:block/grove_aurora_root",
+    "particle": "necromancy:block/grove_aurora_root"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        3,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#root"
+        },
+        "down": {
+          "texture": "#root"
+        },
+        "east": {
+          "texture": "#root"
+        },
+        "west": {
+          "texture": "#root"
+        },
+        "north": {
+          "texture": "#root"
+        },
+        "south": {
+          "texture": "#root"
+        }
+      }
+    }
+  ]
+}

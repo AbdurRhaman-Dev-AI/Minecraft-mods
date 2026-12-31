@@ -1,0 +1,73 @@
+{
+ "has_precipitation": false,
+ "temperature": 1.2,
+ "downfall": 0.0,
+ "effects": {
+  "sky_color": 6561808,
+  "fog_color": 5248522,
+  "water_color": 16718356,
+  "water_fog_color": 9046022,
+  "grass_color": 8008728,
+  "foliage_color": 9054242,
+  "particle": {
+   "options": {
+    "type": "minecraft:crimson_spore"
+   },
+   "probability": 0.004
+  }
+ },
+ "spawners": {
+  "monster": [
+   {
+    "type": "necromancy:demon_spirit",
+    "weight": 35,
+    "minCount": 1,
+    "maxCount": 3
+   },
+   {
+    "type": "necromancy:demon_soldier",
+    "weight": 20,
+    "minCount": 1,
+    "maxCount": 2
+   }
+  ]
+ },
+ "creature_spawn_probability": 0.012,
+ "spawn_costs": {},
+ "carvers": {
+  "air": [
+   "minecraft:cave",
+   "minecraft:cave_extra_underground",
+   "minecraft:canyon"
+  ]
+ },
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "minecraft:ore_dirt",
+   "minecraft:ore_gravel",
+   "minecraft:ore_coal_upper",
+   "minecraft:ore_coal_lower",
+   "minecraft:ore_iron_upper",
+   "minecraft:ore_iron_middle",
+   "minecraft:ore_iron_small",
+   "minecraft:ore_gold",
+   "minecraft:ore_redstone"
+  ],
+  [],
+  [],
+  [
+   "necromancy:demonworld_tree_sparse",
+   "necromancy:spider_lily",
+   "necromancy:demonworld_lanterns_dense",
+   "necromancy:demonworld_reeds_dense",
+   "necromancy:demonworld_weeds"
+  ],
+  []
+ ]
+}

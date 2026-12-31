@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:grove_aurora_planks",
+    "necromancy:grove_sakura_planks",
+    "necromancy:grove_crystal_planks",
+    "necromancy:grove_eclipse_planks"
+  ]
+}

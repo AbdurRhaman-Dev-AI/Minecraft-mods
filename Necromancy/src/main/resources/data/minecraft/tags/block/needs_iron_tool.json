@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:ember_ore",
+    "necromancy:deepslate_ember_ore",
+    "necromancy:frost_crystal_ore",
+    "necromancy:amber_ore",
+    "necromancy:void_ore"
+  ]
+}

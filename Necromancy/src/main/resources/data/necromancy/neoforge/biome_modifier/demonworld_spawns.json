@@ -1,0 +1,28 @@
+{
+ "type": "neoforge:add_spawns",
+ "biomes": [
+  "necromancy:scarlet_forest",
+  "necromancy:ember_marsh",
+  "necromancy:ashen_highlands"
+ ],
+ "spawners": [
+  {
+   "type": "necromancy:demon_wolf",
+   "weight": 10,
+   "minCount": 2,
+   "maxCount": 4
+  },
+  {
+   "type": "necromancy:demon_leviathan",
+   "weight": 3,
+   "minCount": 1,
+   "maxCount": 2
+  },
+  {
+   "type": "necromancy:void_jellykraken",
+   "weight": 3,
+   "minCount": 1,
+   "maxCount": 1
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "necromancy:block/grove_crystal_leaves"
+  },
+  "render_type": "minecraft:cutout"
+}

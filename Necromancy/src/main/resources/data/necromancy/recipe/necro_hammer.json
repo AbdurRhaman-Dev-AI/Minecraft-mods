@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ASA",
+    "AKA",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "K": {
+      "item": "necromancy:necro_skull"
+    },
+    "S": {
+      "item": "godtechascension:singularity_shard"
+    }
+  },
+  "result": {
+    "id": "necromancy:necro_hammer",
+    "count": 1
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "charge=0": {
+      "model": "necromancy:block/void_beacon"
+    },
+    "charge=1": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=2": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=3": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=4": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=5": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=6": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=7": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=8": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=9": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=10": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=11": {
+      "model": "necromancy:block/void_beacon_lit"
+    },
+    "charge=12": {
+      "model": "necromancy:block/void_beacon_lit"
+    }
+  }
+}

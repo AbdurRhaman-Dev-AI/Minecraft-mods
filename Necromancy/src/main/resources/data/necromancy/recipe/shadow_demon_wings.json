@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XAY",
+    "FGF",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "F": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "G": {
+      "item": "godtechascension:god_core"
+    },
+    "X": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "Y": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "necromancy:shadow_demon_wings",
+    "count": 1
+  }
+}

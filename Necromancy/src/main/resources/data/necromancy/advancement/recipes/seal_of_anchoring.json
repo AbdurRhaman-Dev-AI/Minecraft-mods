@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "necromancy:seal_of_anchoring"
+    ]
+  },
+  "requirements": [
+    [
+      "has_material"
+    ]
+  ],
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "necromancy:seal_shard"
+          }
+        ]
+      }
+    }
+  }
+}

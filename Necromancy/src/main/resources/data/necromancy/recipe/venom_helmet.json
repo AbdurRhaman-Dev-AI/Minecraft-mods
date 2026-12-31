@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AXA",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "X": {
+      "item": "minecraft:emerald"
+    }
+  },
+  "result": {
+    "id": "necromancy:venom_helmet",
+    "count": 1
+  }
+}

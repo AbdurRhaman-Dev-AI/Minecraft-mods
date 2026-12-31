@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "necromancy:inferno_helmet",
+      "necromancy:inferno_chestplate",
+      "necromancy:inferno_leggings",
+      "necromancy:inferno_boots",
+      "necromancy:ember_ingot_from_smelting",
+      "necromancy:ember_ingot_from_blasting"
+    ]
+  },
+  "requirements": [
+    [
+      "has_ore"
+    ]
+  ],
+  "criteria": {
+    "has_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "necromancy:raw_ember"
+          }
+        ]
+      }
+    }
+  }
+}

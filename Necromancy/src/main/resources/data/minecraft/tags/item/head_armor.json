@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:necro_helmet",
+    "necromancy:inferno_helmet",
+    "necromancy:shadow_helmet",
+    "necromancy:crimson_helmet",
+    "necromancy:frost_helmet",
+    "necromancy:venom_helmet",
+    "necromancy:royal_helmet",
+    "necromancy:seraph_helmet"
+  ]
+}

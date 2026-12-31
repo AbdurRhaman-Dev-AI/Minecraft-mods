@@ -16,6 +16,14 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
     mavenLocal()
+    maven {
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup('software.bernie.geckolib') }
+    }
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup('mezz.jei') }
+    }
 }
 
 sourceSets {
@@ -70,6 +78,22 @@ neoForge {
 }
 
 dependencies {
+    // GeckoLib is packed inside the jar, so players don't have to install it
+    implementation "software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}"
+    jarJar("software.bernie.geckolib:geckolib-neoforge-1.21.1") {
+        version {
+            strictly "[${geckolib_version},5)"
+            prefer geckolib_version
+        }
+    }
+    // GodTech is a separate mod that players install next to this one
+    // -PpackTest runs with a whole mod pack in run/mods instead, which brings its own GodTech
+    if (!project.hasProperty('packTest')) {
+        runtimeOnly files('libs/godtechascension-3.0.0.jar')
+    }
+    compileOnly("mezz.jei:jei-1.21.1-neoforge-api:${jei_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-1.21.1-common-api:${jei_version}") { transitive = false }
+
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation "net.neoforged:testframework:${neo_version}"

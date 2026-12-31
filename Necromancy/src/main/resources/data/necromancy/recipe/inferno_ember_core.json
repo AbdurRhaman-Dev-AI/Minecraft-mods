@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MBM",
+    "ZCZ"
+  ],
+  "key": {
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "C": {
+      "item": "godtechascension:god_crystal"
+    },
+    "M": {
+      "item": "minecraft:magma_block"
+    },
+    "Z": {
+      "item": "minecraft:blaze_rod"
+    }
+  },
+  "result": {
+    "id": "necromancy:inferno_ember_core",
+    "count": 1
+  }
+}

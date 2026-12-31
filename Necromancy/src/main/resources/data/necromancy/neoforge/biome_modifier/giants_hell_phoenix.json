@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "necromancy:ancient_temple",
+  "spawners": [
+    {
+      "type": "necromancy:hell_phoenix",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

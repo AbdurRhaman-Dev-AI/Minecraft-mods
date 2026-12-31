@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:necro_chestplate",
+    "necromancy:inferno_chestplate",
+    "necromancy:shadow_chestplate",
+    "necromancy:crimson_chestplate",
+    "necromancy:frost_chestplate",
+    "necromancy:venom_chestplate",
+    "necromancy:royal_chestplate",
+    "necromancy:seraph_chestplate",
+    "necromancy:shadow_demon_wings",
+    "necromancy:frost_wings",
+    "necromancy:venom_griffin_wings",
+    "necromancy:seraph_wings"
+  ]
+}

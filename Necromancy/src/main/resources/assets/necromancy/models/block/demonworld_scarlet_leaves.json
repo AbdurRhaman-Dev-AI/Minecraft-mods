@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "necromancy:block/demonworld_scarlet_leaves"
+ },
+ "render_type": "minecraft:cutout_mipped"
+}

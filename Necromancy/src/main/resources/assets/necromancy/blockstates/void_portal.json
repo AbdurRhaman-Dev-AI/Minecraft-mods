@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "necromancy:block/void_portal"
+    },
+    "axis=z": {
+      "model": "necromancy:block/void_portal",
+      "y": 90
+    }
+  }
+}

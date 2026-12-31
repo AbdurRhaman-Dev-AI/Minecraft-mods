@@ -1,0 +1,57 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:overworld_crimson_grove",
+    "necromancy:overworld_sakura_hills",
+    "minecraft:plains",
+    "minecraft:meadow",
+    {
+      "id": "more_orn_plants:miscanthus_fields",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:crops_green",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:white_land",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:pink_land",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:colored_forest",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:ginkgo_forest",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:the_land_of_abundance",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:the_peach_blossom_spring",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:flowers_grove",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:wisteria_valley",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:gold_country",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:the_apricot_spring_plateau",
+      "required": false
+    }
+  ]
+}

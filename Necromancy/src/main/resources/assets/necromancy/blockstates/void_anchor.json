@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "necromancy:block/void_anchor"
+    },
+    "active=true": {
+      "model": "necromancy:block/void_anchor_active"
+    }
+  }
+}

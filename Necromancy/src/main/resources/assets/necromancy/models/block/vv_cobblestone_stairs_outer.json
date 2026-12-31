@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "necromancy:block/vv_cobblestone",
+  "top": "necromancy:block/vv_cobblestone",
+  "side": "necromancy:block/vv_cobblestone"
+ }
+}

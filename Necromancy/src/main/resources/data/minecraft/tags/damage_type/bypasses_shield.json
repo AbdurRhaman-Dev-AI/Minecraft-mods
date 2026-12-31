@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:boss_eruption",
+    "necromancy:boss_burn",
+    "necromancy:boss_void",
+    "necromancy:boss_soul"
+  ]
+}

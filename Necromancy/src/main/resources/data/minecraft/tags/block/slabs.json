@@ -1,0 +1,14 @@
+{
+ "replace": false,
+ "values": [
+  "necromancy:vv_stone_brick_slab",
+  "necromancy:vv_dark_brick_slab",
+  "necromancy:vv_cobblestone_slab",
+  "necromancy:vv_plank_slab",
+  "necromancy:vv_roof_tile_slab",
+  "necromancy:vv_trim_cyan_slab",
+  "necromancy:vv_trim_pink_slab",
+  "necromancy:vv_trim_white_slab",
+  "necromancy:vv_trim_amber_slab"
+ ]
+}

@@ -7,6 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -36,6 +37,7 @@ public final class NecromancyEvents {
 
     private static void onEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.HELL_WOLF.get(), HellWolfEntity.createAttributes().build());
+        event.put(ModEntities.GRAVE_SERVANT.get(), AbstractSkeleton.createAttributes().build());
     }
 
     private static void onRegisterSpawnPlacements(RegisterSpawnPlacementsEvent event) {

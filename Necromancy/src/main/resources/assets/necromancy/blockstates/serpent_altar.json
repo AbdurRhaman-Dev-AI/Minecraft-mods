@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "kind=0": {
+      "model": "necromancy:block/serpent_altar_0"
+    },
+    "kind=1": {
+      "model": "necromancy:block/serpent_altar_1"
+    }
+  }
+}

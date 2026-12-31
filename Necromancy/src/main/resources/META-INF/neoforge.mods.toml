@@ -4,11 +4,12 @@ license = "MIT"
 
 [[mods]]
 modId = "necromancy"
-version = "1.0.0"
+version = "2.2.0"
 displayName = "Necromancy"
-authors = "Abdur"
+authors = "Abdur, Abdullah Al Kafi (abdullahalkafi-dev)"
+credits = "Boss 3D models co-created with Abdullah Al Kafi (https://github.com/abdullahalkafi-dev)"
 description = '''
-Shadow-forged Necromancy mod featuring a sculpted 3D Necromancy Scythe with 4K textures and glowing purple runes.
+Shadow-forged 4-Act adventure & Necromancy mod featuring 4 Legendary Bosses (Frost Queen, Demon General, Ancient Guardian, and Void Leviathan — 72 abilities total), 62 living mobs across 4 custom realms (Frost Pastel, Demon, Ancient Temple, Void), the sculpted 3D Necromancy Scythe, Hell & Demon Wolves, eight glowing animated Necro Arsenal gear sets, and an Overworld flower density & regrowth limiter.
 '''
 
 [[dependencies.necromancy]]
@@ -23,4 +24,97 @@ modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1]"
 ordering = "NONE"
+side = "BOTH"
+
+# All arsenal recipes use GodTech materials
+[[dependencies.necromancy]]
+modId = "godtechascension"
+type = "required"
+versionRange = "[3.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# Packed inside this mod's jar, nothing to download
+[[dependencies.necromancy]]
+modId = "geckolib"
+type = "required"
+versionRange = "[4.7,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "jei"
+type = "optional"
+versionRange = "[19.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "necromancy.netherend.mixins.json"
+
+# Load after these so the two vanilla dimensions keep their owners (all optional)
+[[dependencies.necromancy]]
+modId = "stellarity"
+type = "optional"
+versionRange = "[3.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "netherman"
+type = "optional"
+versionRange = "[1.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "necromancy.overworld.mixins.json"
+
+[[dependencies.necromancy]]
+modId = "betterend"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "wover"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "betternether"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "bclib"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "more_orn_plants"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "terrablender"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.necromancy]]
+modId = "aquamirae"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
 side = "BOTH"

@@ -1,0 +1,11 @@
+{
+ "type": "neoforge:add_features",
+ "biomes": [
+  "necromancy:crimson_province",
+  "necromancy:scarlet_forest",
+  "necromancy:ember_marsh",
+  "necromancy:ashen_highlands"
+ ],
+ "features": "necromancy:demonworld_foreign_flora",
+ "step": "vegetal_decoration"
+}

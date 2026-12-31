@@ -1,0 +1,78 @@
+{
+  "name": "necromancy:overworld_village",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_0",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_1",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_2",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_3",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_4",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_5",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_6",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:overworld_village_7",
+        "processors": "necromancy:overworld_garden",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

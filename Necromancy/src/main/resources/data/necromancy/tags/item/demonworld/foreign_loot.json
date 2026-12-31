@@ -1,0 +1,36 @@
+{
+ "values": [
+  {
+   "id": "betternether:cincinnasite",
+   "required": false
+  },
+  {
+   "id": "betternether:cincinnasite_ingot",
+   "required": false
+  },
+  {
+   "id": "betternether:nether_ruby",
+   "required": false
+  },
+  {
+   "id": "betternether:nether_lapis",
+   "required": false
+  },
+  {
+   "id": "betternether:stalagnate_bowl",
+   "required": false
+  },
+  {
+   "id": "betternether:black_apple",
+   "required": false
+  },
+  {
+   "id": "betternether:cincinnasite_forged",
+   "required": false
+  },
+  {
+   "id": "betternether:glowstone_pile",
+   "required": false
+  }
+ ]
+}

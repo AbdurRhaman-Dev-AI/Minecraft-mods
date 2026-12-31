@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AEA",
+    "AVA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "E": {
+      "item": "necromancy:inferno_ember_core"
+    },
+    "V": {
+      "item": "godtechascension:void_shard"
+    }
+  },
+  "result": {
+    "id": "necromancy:inferno_shield",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/template_hanging_lantern",
+ "textures": {
+  "lantern": "necromancy:block/vv_lantern_warm"
+ },
+ "render_type": "minecraft:cutout"
+}

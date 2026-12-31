@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:necro_bow",
+    "necromancy:inferno_bow",
+    "necromancy:seraph_bow"
+  ]
+}

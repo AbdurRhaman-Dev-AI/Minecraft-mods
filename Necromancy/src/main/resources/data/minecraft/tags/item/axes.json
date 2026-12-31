@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:necro_axe",
+    "necromancy:inferno_axe",
+    "necromancy:shadow_axe",
+    "necromancy:frost_axe",
+    "necromancy:royal_axe",
+    "necromancy:crimson_axe"
+  ]
+}

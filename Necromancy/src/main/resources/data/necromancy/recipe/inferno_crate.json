@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AEA",
+    "BXB",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "E": {
+      "item": "necromancy:inferno_ember_core"
+    },
+    "X": {
+      "tag": "c:chests/wooden"
+    }
+  },
+  "result": {
+    "id": "necromancy:inferno_crate",
+    "count": 1
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "all": "necromancy:block/frost_portal",
+    "particle": "necromancy:block/frost_portal"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all"
+        },
+        "south": {
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

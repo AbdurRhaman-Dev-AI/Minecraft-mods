@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "APA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "necromancy:ember_ingot"
+    },
+    "P": {
+      "item": "necromancy:ancient_ember_plate"
+    }
+  },
+  "result": {
+    "id": "necromancy:inferno_chestplate",
+    "count": 1
+  }
+}

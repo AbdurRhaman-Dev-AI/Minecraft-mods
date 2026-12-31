@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "hanging=false": {
+   "model": "necromancy:block/vv_lantern_warm"
+  },
+  "hanging=true": {
+   "model": "necromancy:block/vv_lantern_warm_hanging"
+  }
+ }
+}

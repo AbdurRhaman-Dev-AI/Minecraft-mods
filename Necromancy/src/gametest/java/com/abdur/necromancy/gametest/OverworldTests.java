@@ -1,0 +1,107 @@
+package com.abdur.necromancy.gametest;
+
+import com.abdur.necromancy.overworld.FlowerLimiter;
+import com.abdur.necromancy.overworld.FloweringTree;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("necromancy")
+@PrefixGameTestTemplate(false)
+public class OverworldTests {
+    @GameTest(template = "empty")
+    public static void fallbackAndStructureTemplates(GameTestHelper helper) {
+        boolean plants = net.neoforged.fml.ModList.get().isLoaded("more_orn_plants");
+        helper.assertTrue(plants != FloweringTree.foliage(true).is(Blocks.NETHER_WART_BLOCK), "Wrong crimson leaves");
+        helper.assertTrue(plants != FloweringTree.foliage(false).is(Blocks.CHERRY_LEAVES), "Wrong pink leaves");
+        var manager = helper.getLevel().getStructureManager();
+        for (int i = 0; i < 8; i++) {
+            var village = manager.get(ResourceLocation.fromNamespaceAndPath("necromancy", "overworld_village_"+i));
+            helper.assertTrue(village.isPresent() && village.get().getSize().getX() == 101, "Missing village variant " + i);
+        }
+        for (int i = 0; i < 3; i++) {
+            var castle = manager.get(ResourceLocation.fromNamespaceAndPath("necromancy", "overworld_castle_"+i));
+            helper.assertTrue(castle.isPresent() && castle.get().getSize().getX() == 125 && castle.get().getSize().getY() > 55,
+                    "Missing fortress variant " + i);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void flowerLimitThinsAndProtectsClearedArea(GameTestHelper helper) {
+        helper.assertTrue(FlowerLimiter.isThinnedGroundPlant(Blocks.POPPY.defaultBlockState()), "Poppy should be limited");
+        helper.assertTrue(FlowerLimiter.isThinnedGroundPlant(Blocks.LILAC.defaultBlockState()), "Lilac should be limited");
+        helper.assertTrue(FlowerLimiter.isThinnedGroundPlant(Blocks.PINK_PETALS.defaultBlockState()), "Pink petals should be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.OAK_SAPLING.defaultBlockState()), "Sapling must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.WHEAT.defaultBlockState()), "Wheat must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.SWEET_BERRY_BUSH.defaultBlockState()), "Berry bush must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.SHORT_GRASS.defaultBlockState()), "Short grass must not be limited");
+        helper.assertTrue(!FlowerLimiter.isThinnedGroundPlant(Blocks.GRASS_BLOCK.defaultBlockState()), "Grass block must not be limited");
+
+        ServerLevel level = helper.getLevel();
+        var rule = level.getGameRules().getRule(FlowerLimiter.FLOWER_LIMIT);
+        int previous = rule.get();
+        try {
+            rule.set(2, level.getServer());
+            for (int x = 0; x <= 6; x++) {
+                for (int z = 0; z <= 6; z++) {
+                    helper.setBlock(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK.defaultBlockState());
+                }
+            }
+            BlockPos saplingRel = new BlockPos(0, 2, 0);
+            helper.setBlock(saplingRel, Blocks.OAK_SAPLING.defaultBlockState());
+
+            SimpleBlockConfiguration poppyConfig = new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.POPPY));
+            BlockPos centerAbs = helper.absolutePos(new BlockPos(3, 2, 3));
+            for (int i = 0; i < 60; i++) {
+                BlockPos target = helper.absolutePos(new BlockPos(1 + (i % 5), 2, 1 + ((i / 5) % 5)));
+                Feature.SIMPLE_BLOCK.place(poppyConfig, level, level.getChunkSource().getGenerator(), level.random, target);
+            }
+            int placed = countPoppies(helper, 1, 5, 1, 5);
+            helper.assertTrue(placed >= 1 && placed <= 2, "Expected 1..2 poppies with limit 2, found " + placed);
+
+            int cleared = FlowerLimiter.clearArea(level, centerAbs, 4);
+            helper.assertTrue(cleared >= 1, "clearArea should remove placed poppies");
+            helper.assertTrue(countPoppies(helper, 1, 5, 1, 5) == 0, "Poppies should be cleared");
+            helper.assertTrue(helper.getBlockState(saplingRel).is(Blocks.OAK_SAPLING), "clearArea must not remove saplings");
+            helper.assertTrue(FlowerLimiter.isCleared(level, centerAbs), "Cleared area should be marked");
+
+            for (int i = 0; i < 60; i++) {
+                BlockPos target = helper.absolutePos(new BlockPos(1 + (i % 5), 2, 1 + ((i / 5) % 5)));
+                Feature.SIMPLE_BLOCK.place(poppyConfig, level, level.getChunkSource().getGenerator(), level.random, target);
+            }
+            int regrown = countPoppies(helper, 1, 5, 1, 5);
+            helper.assertTrue(regrown <= 1, "Expected at most 1 regrown poppy in cleared area, found " + regrown);
+
+            FlowerLimiter.clearArea(level, centerAbs, 4);
+            rule.set(0, level.getServer());
+            for (int i = 0; i < 30; i++) {
+                BlockPos target = helper.absolutePos(new BlockPos(1 + (i % 5), 2, 1 + ((i / 5) % 5)));
+                Feature.SIMPLE_BLOCK.place(poppyConfig, level, level.getChunkSource().getGenerator(), level.random, target);
+            }
+            helper.assertTrue(countPoppies(helper, 1, 5, 1, 5) == 0, "Limit 0 should block automatic flower placement");
+        } finally {
+            rule.set(previous, level.getServer());
+        }
+        helper.succeed();
+    }
+
+    private static int countPoppies(GameTestHelper helper, int minX, int maxX, int minZ, int maxZ) {
+        int count = 0;
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                if (helper.getBlockState(new BlockPos(x, 2, z)).is(Blocks.POPPY))
+                    count++;
+            }
+        }
+        return count;
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "kind=0,woken=false": {
+      "model": "necromancy:block/trial_stone_0"
+    },
+    "kind=0,woken=true": {
+      "model": "necromancy:block/trial_stone_0"
+    },
+    "kind=1,woken=false": {
+      "model": "necromancy:block/trial_stone_1"
+    },
+    "kind=1,woken=true": {
+      "model": "necromancy:block/trial_stone_1"
+    },
+    "kind=2,woken=false": {
+      "model": "necromancy:block/trial_stone_2"
+    },
+    "kind=2,woken=true": {
+      "model": "necromancy:block/trial_stone_2"
+    }
+  }
+}

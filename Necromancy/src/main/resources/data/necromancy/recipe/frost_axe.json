@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AXA",
+    "ABA",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "X": {
+      "item": "minecraft:blue_ice"
+    }
+  },
+  "result": {
+    "id": "necromancy:frost_axe",
+    "count": 1
+  }
+}

@@ -1,0 +1,122 @@
+{
+ "ancestral_spirit_attack": {
+  "seconds": 1.0,
+  "peak": 1.072,
+  "rms": 0.2711,
+  "lead_cut": 0.0
+ },
+ "ancestral_spirit_death": {
+  "seconds": 2.0,
+  "peak": 1.027,
+  "rms": 0.1738,
+  "lead_cut": 0.0
+ },
+ "ancestral_spirit_hurt": {
+  "seconds": 0.68,
+  "peak": 1.028,
+  "rms": 0.192,
+  "lead_cut": 0.0
+ },
+ "ancestral_spirit_idle": {
+  "seconds": 2.0,
+  "peak": 0.963,
+  "rms": 0.2188,
+  "lead_cut": 0.0
+ },
+ "blossom_stag_attack": {
+  "seconds": 1.0,
+  "peak": 0.983,
+  "rms": 0.1845,
+  "lead_cut": 0.0
+ },
+ "blossom_stag_death": {
+  "seconds": 2.0,
+  "peak": 0.983,
+  "rms": 0.1805,
+  "lead_cut": 0.0
+ },
+ "blossom_stag_hurt": {
+  "seconds": 0.68,
+  "peak": 0.816,
+  "rms": 0.1521,
+  "lead_cut": 0.0
+ },
+ "blossom_stag_idle": {
+  "seconds": 2.0,
+  "peak": 0.974,
+  "rms": 0.1467,
+  "lead_cut": 0.18
+ },
+ "crystal_shardling_attack": {
+  "seconds": 0.8,
+  "peak": 0.846,
+  "rms": 0.1793,
+  "lead_cut": 0.0
+ },
+ "crystal_shardling_death": {
+  "seconds": 2.0,
+  "peak": 1.017,
+  "rms": 0.2466,
+  "lead_cut": 0.0
+ },
+ "crystal_shardling_hurt": {
+  "seconds": 0.68,
+  "peak": 1.021,
+  "rms": 0.0943,
+  "lead_cut": 0.0
+ },
+ "crystal_shardling_idle": {
+  "seconds": 1.48,
+  "peak": 0.84,
+  "rms": 0.1764,
+  "lead_cut": 0.0
+ },
+ "moss_sentinel_attack": {
+  "seconds": 1.2,
+  "peak": 0.954,
+  "rms": 0.1545,
+  "lead_cut": 0.0
+ },
+ "moss_sentinel_death": {
+  "seconds": 2.0,
+  "peak": 0.958,
+  "rms": 0.1283,
+  "lead_cut": 0.0
+ },
+ "moss_sentinel_hurt": {
+  "seconds": 0.68,
+  "peak": 0.931,
+  "rms": 0.1415,
+  "lead_cut": 0.0
+ },
+ "moss_sentinel_idle": {
+  "seconds": 2.0,
+  "peak": 0.971,
+  "rms": 0.2326,
+  "lead_cut": 0.0
+ },
+ "thorn_stalker_attack": {
+  "seconds": 0.88,
+  "peak": 1.043,
+  "rms": 0.0855,
+  "lead_cut": 0.0
+ },
+ "thorn_stalker_death": {
+  "seconds": 2.0,
+  "peak": 1.006,
+  "rms": 0.1741,
+  "lead_cut": 0.0
+ },
+ "thorn_stalker_hurt": {
+  "seconds": 0.68,
+  "peak": 0.957,
+  "rms": 0.2853,
+  "lead_cut": 0.0
+ },
+ "thorn_stalker_idle": {
+  "seconds": 1.76,
+  "peak": 0.727,
+  "rms": 0.0865,
+  "lead_cut": 0.0
+ }
+}

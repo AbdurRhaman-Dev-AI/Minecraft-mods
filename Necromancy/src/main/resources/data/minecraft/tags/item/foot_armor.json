@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:necro_boots",
+    "necromancy:inferno_boots",
+    "necromancy:shadow_boots",
+    "necromancy:crimson_boots",
+    "necromancy:frost_boots",
+    "necromancy:venom_boots",
+    "necromancy:royal_boots",
+    "necromancy:seraph_boots"
+  ]
+}

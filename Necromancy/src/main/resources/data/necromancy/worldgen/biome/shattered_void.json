@@ -1,0 +1,74 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 1247004,
+    "fog_color": 2490938,
+    "water_color": 4200283,
+    "water_fog_color": 1575966,
+    "grass_color": 7542165,
+    "foliage_color": 8014527,
+    "particle": {
+      "options": {
+        "type": "minecraft:reverse_portal"
+      },
+      "probability": 0.003
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "necromancy:rift_stalker",
+        "weight": 30,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "necromancy:void_jelly",
+        "weight": 20,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "necromancy:shard_sentinel",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [
+      {
+        "type": "necromancy:star_moth",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ]
+  },
+  "creature_spawn_probability": 0.012,
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "necromancy:void_ore",
+      "necromancy:void_diamond",
+      "necromancy:void_iron"
+    ],
+    [],
+    [],
+    [
+      "necromancy:grove_cluster",
+      "necromancy:void_spire",
+      "necromancy:void_bloom_patch",
+      "necromancy:voidworld_landscape"
+    ],
+    []
+  ]
+}

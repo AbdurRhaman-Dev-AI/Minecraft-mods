@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " V ",
+    "SAD",
+    " A "
+  ],
+  "key": {
+    "V": {
+      "item": "necromancy:verdant_rune"
+    },
+    "S": {
+      "item": "necromancy:sun_rune"
+    },
+    "D": {
+      "item": "necromancy:dusk_rune"
+    },
+    "A": {
+      "item": "necromancy:ancient_amber"
+    }
+  },
+  "result": {
+    "id": "necromancy:heartward_charm",
+    "count": 1
+  }
+}

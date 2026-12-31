@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "APA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "necromancy:frost_crystal"
+    },
+    "P": {
+      "item": "minecraft:blue_ice"
+    }
+  },
+  "result": {
+    "id": "necromancy:frost_chestplate",
+    "count": 1
+  }
+}

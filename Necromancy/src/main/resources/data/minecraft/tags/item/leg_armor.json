@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:necro_leggings",
+    "necromancy:inferno_leggings",
+    "necromancy:shadow_leggings",
+    "necromancy:crimson_leggings",
+    "necromancy:frost_leggings",
+    "necromancy:venom_leggings",
+    "necromancy:royal_leggings",
+    "necromancy:seraph_leggings"
+  ]
+}

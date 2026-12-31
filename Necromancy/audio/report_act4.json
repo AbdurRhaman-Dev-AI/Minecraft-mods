@@ -1,0 +1,146 @@
+{
+ "golden_leviathan_attack": {
+  "seconds": 1.2,
+  "peak": 0.974,
+  "rms": 0.1996,
+  "lead_cut": 0.0
+ },
+ "golden_leviathan_death": {
+  "seconds": 2.0,
+  "peak": 1.018,
+  "rms": 0.2395,
+  "lead_cut": 0.0
+ },
+ "golden_leviathan_hurt": {
+  "seconds": 0.68,
+  "peak": 1.0,
+  "rms": 0.2281,
+  "lead_cut": 0.0
+ },
+ "golden_leviathan_idle": {
+  "seconds": 1.76,
+  "peak": 0.963,
+  "rms": 0.2152,
+  "lead_cut": 0.0
+ },
+ "red_leviathan_attack": {
+  "seconds": 1.2,
+  "peak": 0.975,
+  "rms": 0.2872,
+  "lead_cut": 0.0
+ },
+ "red_leviathan_death": {
+  "seconds": 2.0,
+  "peak": 0.983,
+  "rms": 0.195,
+  "lead_cut": 0.0
+ },
+ "red_leviathan_hurt": {
+  "seconds": 0.68,
+  "peak": 0.963,
+  "rms": 0.225,
+  "lead_cut": 0.0
+ },
+ "red_leviathan_idle": {
+  "seconds": 1.76,
+  "peak": 0.921,
+  "rms": 0.2392,
+  "lead_cut": 0.0
+ },
+ "rift_stalker_attack": {
+  "seconds": 1.2,
+  "peak": 0.651,
+  "rms": 0.1099,
+  "lead_cut": 0.0
+ },
+ "rift_stalker_death": {
+  "seconds": 2.0,
+  "peak": 0.573,
+  "rms": 0.0994,
+  "lead_cut": 0.0
+ },
+ "rift_stalker_hurt": {
+  "seconds": 0.68,
+  "peak": 0.582,
+  "rms": 0.1412,
+  "lead_cut": 0.0
+ },
+ "rift_stalker_idle": {
+  "seconds": 1.76,
+  "peak": 0.251,
+  "rms": 0.0423,
+  "lead_cut": 0.0
+ },
+ "shard_sentinel_attack": {
+  "seconds": 1.2,
+  "peak": 0.962,
+  "rms": 0.2664,
+  "lead_cut": 0.0
+ },
+ "shard_sentinel_death": {
+  "seconds": 2.0,
+  "peak": 0.995,
+  "rms": 0.3362,
+  "lead_cut": 0.0
+ },
+ "shard_sentinel_hurt": {
+  "seconds": 0.68,
+  "peak": 0.897,
+  "rms": 0.2122,
+  "lead_cut": 0.0
+ },
+ "shard_sentinel_idle": {
+  "seconds": 1.76,
+  "peak": 0.964,
+  "rms": 0.2425,
+  "lead_cut": 0.0
+ },
+ "star_moth_attack": {
+  "seconds": 1.2,
+  "peak": 0.962,
+  "rms": 0.1937,
+  "lead_cut": 0.0
+ },
+ "star_moth_death": {
+  "seconds": 2.0,
+  "peak": 1.039,
+  "rms": 0.2798,
+  "lead_cut": 0.0
+ },
+ "star_moth_hurt": {
+  "seconds": 0.68,
+  "peak": 0.918,
+  "rms": 0.3023,
+  "lead_cut": 0.0
+ },
+ "star_moth_idle": {
+  "seconds": 1.76,
+  "peak": 1.009,
+  "rms": 0.2924,
+  "lead_cut": 0.0
+ },
+ "void_jelly_attack": {
+  "seconds": 1.2,
+  "peak": 0.992,
+  "rms": 0.1847,
+  "lead_cut": 0.0
+ },
+ "void_jelly_death": {
+  "seconds": 2.0,
+  "peak": 0.828,
+  "rms": 0.1853,
+  "lead_cut": 0.0
+ },
+ "void_jelly_hurt": {
+  "seconds": 0.68,
+  "peak": 0.968,
+  "rms": 0.1658,
+  "lead_cut": 0.0
+ },
+ "void_jelly_idle": {
+  "seconds": 1.76,
+  "peak": 0.773,
+  "rms": 0.1657,
+  "lead_cut": 0.0
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "necromancy:block/vv_planks",
+  "top": "necromancy:block/vv_planks",
+  "side": "necromancy:block/vv_planks"
+ }
+}

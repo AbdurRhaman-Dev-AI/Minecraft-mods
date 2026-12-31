@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " A ",
+    "BE "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "E": {
+      "item": "necromancy:inferno_ember_core"
+    }
+  },
+  "result": {
+    "id": "necromancy:inferno_cutlass",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:cache_once",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": 0.65,
+    "argument2": {
+      "type": "minecraft:max",
+      "argument1": -0.65,
+      "argument2": {
+        "type": "minecraft:min",
+        "argument1": 0.65,
+        "argument2": "minecraft:nether/base_3d_noise"
+      }
+    }
+  }
+}

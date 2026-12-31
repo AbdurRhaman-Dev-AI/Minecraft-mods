@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "necromancy:crimson_province",
+  "spawners": [
+    {
+      "type": "necromancy:void_jellykraken",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

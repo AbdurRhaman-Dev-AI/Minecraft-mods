@@ -1,0 +1,165 @@
+BOSS ABILITY& POWER CATALOGUE
+Four Legendary Bosses • 72 Abilities • 12 Transformation Phases
+A design reference for a Minecraft-inspired adventure mod
+| ANCIENT GUARDIAN | Nature • Earth • Ancient Magic |
+| FROST QUEEN | Ice • Blizzard • Crystal Magic |
+| DEMON GENERAL | Fire • Shadow • Demon Magic |
+| VOID LEVIATHAN | Void • Gravity • Cosmic Energy |
+
+## How to use this document
+This catalogue records the proposed names and combat roles for each boss. The abilities are design concepts, not implemented game mechanics. Damage, range, cooldowns, status duration, summon limits and loot rates should be balanced during testing.
+## Contents
+Ancient Guardian — The Forgotten Protector
+Frost Queen — The Ice Sovereign
+Demon General — The Supreme Commander
+Void Leviathan — The Eternal Void Serpent
+Shared boss mechanics and suggested progression
+# ANCIENT GUARDIAN
+The Forgotten Protector
+Elemental domain: Nature / Earth / Ancient Magic
+Combat identity: A heavy frontline boss that controls terrain, restrains players with roots and calls ancient defenders.
+## Normal abilities
+Ancient Slam
+Earthquake Fist
+Stone Hammer
+Root Snare
+Thorn Barrage
+Nature's Wrath
+Crystal Shatter
+Vine Whip
+Boulder Rain
+Guardian Roar
+## Special powers
+Forest Regeneration
+Ancient Barrier
+Earth Prison
+Spirit Summoning
+Nature's Blessing
+## Ultimate attacks
+Worldroot Cataclysm
+Titan's Awakening
+Wrath of the Forgotten Kingdom
+## Transformation phases
+Phase 1 — Sleeping Guardian: slow stone strikes, short-range slams and warning tremors.
+Phase 2 — Awakened Protector: roots spread across the arena; the Guardian summons spirit or stone warriors.
+Phase 3 — Primordial Titan: large terrain attacks, stronger regeneration windows and a final arena-wide root eruption.
+## Signature drop
+Heart of Nature
+# FROST QUEEN
+The Ice Sovereign
+Elemental domain: Ice / Blizzard / Crystal Magic
+Combat identity: A ranged spellcaster who controls space, freezes movement and creates dangerous crystal zones.
+## Normal abilities
+Frost Spike
+Ice Lance
+Blizzard Beam
+Frozen Ring
+Crystal Barrage
+Snowstorm
+Ice Shards
+Frost Nova
+Frozen Chains
+Arctic Explosion
+## Special powers
+Absolute Zero
+Ice Mirror
+Frozen Domain
+Crystal Wings
+Eternal Frost Aura
+## Ultimate attacks
+Eternal Winter
+Glacial Apocalypse
+Heart of the Frozen World
+## Transformation phases
+Phase 1 — Frost Queen: precise ice projectiles, ground spikes and short freezing effects.
+Phase 2 — Awakened Ice Sovereign: crystal wings appear; she uses mirrors, blizzards and larger area attacks.
+Phase 3 — Eternal Winter Goddess: the arena becomes a frozen domain with shifting safe zones and a final glacial storm.
+## Signature drop
+Eternal Frost Crown
+# DEMON GENERAL
+The Supreme Commander
+Elemental domain: Demon / Fire / Shadow
+Combat identity: An aggressive melee commander who closes distance quickly, chains sword attacks and punishes predictable movement.
+## Normal abilities
+Crimson Slash
+Hellfire Blade
+Demon Dash
+Shadow Cleave
+Infernal Cross
+Blood Moon Strike
+Soul Reaper
+Flame Tornado
+Demonic Roar
+Abyssal Explosion
+## Special powers
+Hellfire Domain
+Shadow Clone
+Soul Absorption
+Demonic Regeneration
+Infernal Meteor
+## Ultimate attacks
+Thousand Demon Blades
+Apocalypse Execution
+Eternal Hellstorm
+## Transformation phases
+Phase 1 — Demon Commander: disciplined katana combos, dash attacks and fire arcs.
+Phase 2 — Awakened Demon: shadow clones and hellfire zones force players to reposition.
+Phase 3 — Supreme Hell Emperor: faster combo chains, meteor pressure and a high-risk execution attack with a clear warning.
+## Signature drop
+Infernal Katana
+# VOID LEVIATHAN
+The Eternal Void Serpent
+Elemental domain: Void / Gravity / Cosmic Energy
+Combat identity: A colossal ranged and area-control boss that distorts gravity, attacks from multiple angles and changes the arena.
+## Normal abilities
+Void Bite
+Abyssal Tail Sweep
+Dark Pulse
+Void Beam
+Gravity Crush
+Shadow Tentacles
+Rift Strike
+Cosmic Roar
+Void Spikes
+Dimensional Tear
+## Special powers
+Black Hole
+Gravity Reversal
+Void Teleportation
+Reality Distortion
+Abyssal Regeneration
+## Ultimate attacks
+Event Horizon
+World Devourer
+Eternal Oblivion
+## Transformation phases
+Phase 1 — Dormant Leviathan: tail sweeps, bites and slow void projectiles.
+Phase 2 — Awakened Abyssal Beast: tentacles, rifts and gravity shifts alter safe movement routes.
+Phase 3 — Cosmic Devourer: the arena fractures into floating platforms; players must avoid the Event Horizon sequence and attack exposed weak points.
+## Signature drop
+Void Core
+# SHARED BOSS SYSTEMS
+Use these systems to make the four encounters readable, fair and distinct.
+## Recommended shared mechanics
+| SYSTEM | DESIGN GUIDANCE |
+| Telegraphed attacks | Give major attacks a visible wind-up, sound cue or ground marker before damage occurs. |
+| Phase transitions | Trigger phases at clear health thresholds; briefly protect the boss during transformation and show a visual change. |
+| Cooldowns and selection | Choose attacks using cooldowns, player distance, line of sight and current phase rather than pure randomness. |
+| Enrage at low health | Increase pressure near the end of the fight, but avoid unavoidable damage or endlessly repeated ultimates. |
+| Arena interaction | Let each boss reshape its arena in a themed way: roots, ice, fire/shadow zones or gravity rifts. |
+| Unique defeat sequence | Give every boss a distinct defeat animation, sound and loot presentation. |
+
+## Suggested boss progression
+Tier 1 — Ancient Guardian: Introduces boss telegraphs, terrain hazards and summoned adds.
+Tier 2 — Frost Queen: Tests positioning, resistance preparation and movement under crowd control.
+Tier 3 — Demon General: Tests reaction speed, melee spacing and punishing attack chains.
+Tier 4 — Void Leviathan: Final endgame encounter combining arena hazards, multiple attack ranges and phase mechanics.
+## Signature loot
+| BOSS | SIGNATURE DROP |
+| Ancient Guardian | Heart of Nature |
+| Frost Queen | Eternal Frost Crown |
+| Demon General | Infernal Katana |
+| Void Leviathan | Void Core |
+
+## Implementation note
+Before release, define each ability's damage type, damage value, range, cast time, cooldown, status effects, particle/sound cues, hitbox and counterplay. Test multiplayer latency, server tick performance, entity counts and whether players can escape or block each major attack. Keep the four bosses mechanically distinct rather than simply increasing their health.

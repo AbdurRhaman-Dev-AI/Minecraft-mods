@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "necromancy:grove_sakura_log"
+    }
+  ],
+  "result": {
+    "id": "necromancy:grove_sakura_planks",
+    "count": 4
+  }
+}

@@ -1,6 +1,22 @@
 {
   "replace": false,
   "values": [
-    "necromancy:necromancy_scythe"
+    "necromancy:necromancy_scythe",
+    "necromancy:necro_fishing_rod",
+    "necromancy:necro_bow",
+    "necromancy:necro_crossbow",
+    "necromancy:necro_shield",
+    "necromancy:inferno_fishing_rod",
+    "necromancy:inferno_bow",
+    "necromancy:inferno_crossbow",
+    "necromancy:inferno_shield",
+    "necromancy:shadow_shield",
+    "necromancy:crimson_shield",
+    "necromancy:frost_shield",
+    "necromancy:venom_shield",
+    "necromancy:royal_shield",
+    "necromancy:seraph_shield",
+    "necromancy:royal_star",
+    "necromancy:seraph_bow"
   ]
 }

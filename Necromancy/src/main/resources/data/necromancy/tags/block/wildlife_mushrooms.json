@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "minecraft:warped_fungus",
+  "minecraft:crimson_fungus",
+  "minecraft:shroomlight",
+  "minecraft:brown_mushroom",
+  "minecraft:red_mushroom"
+ ]
+}

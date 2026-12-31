@@ -1,0 +1,126 @@
+{
+ "model_id": "eleven_text_to_sound_v2",
+ "prompt_influence": 0.5,
+ "sounds": [
+  {
+   "id": "rift_stalker_idle",
+   "seconds": 1.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a lean six-limbed void hunter beast that slips through rifts: slow calm breathing call, quiet, dry rasping throat with a warped reversed echo"
+  },
+  {
+   "id": "rift_stalker_attack",
+   "seconds": 1.2,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a lean six-limbed void hunter beast that slips through rifts: sharp aggressive strike cry, dry rasping throat with a warped reversed echo"
+  },
+  {
+   "id": "rift_stalker_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a lean six-limbed void hunter beast that slips through rifts: short pained cry, dry rasping throat with a warped reversed echo"
+  },
+  {
+   "id": "rift_stalker_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a lean six-limbed void hunter beast that slips through rifts: long falling death cry that fades, dry rasping throat with a warped reversed echo"
+  },
+  {
+   "id": "void_jelly_idle",
+   "seconds": 1.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a large floating void jellyfish: slow calm breathing call, quiet, wet hollow bubbling tone with an eerie glassy hum"
+  },
+  {
+   "id": "void_jelly_attack",
+   "seconds": 1.2,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a large floating void jellyfish: sharp aggressive strike cry, wet hollow bubbling tone with an eerie glassy hum"
+  },
+  {
+   "id": "void_jelly_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a large floating void jellyfish: short pained cry, wet hollow bubbling tone with an eerie glassy hum"
+  },
+  {
+   "id": "void_jelly_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a large floating void jellyfish: long falling death cry that fades, wet hollow bubbling tone with an eerie glassy hum"
+  },
+  {
+   "id": "shard_sentinel_idle",
+   "seconds": 1.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a heavy walking golem of purple crystal: slow calm breathing call, quiet, grinding stone and ringing crystal"
+  },
+  {
+   "id": "shard_sentinel_attack",
+   "seconds": 1.2,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a heavy walking golem of purple crystal: sharp aggressive strike cry, grinding stone and ringing crystal"
+  },
+  {
+   "id": "shard_sentinel_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a heavy walking golem of purple crystal: short pained cry, grinding stone and ringing crystal"
+  },
+  {
+   "id": "shard_sentinel_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a heavy walking golem of purple crystal: long falling death cry that fades, grinding stone and ringing crystal"
+  },
+  {
+   "id": "star_moth_idle",
+   "seconds": 1.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle glowing giant moth: slow calm breathing call, quiet, soft fluttering wings with tiny chiming notes"
+  },
+  {
+   "id": "star_moth_attack",
+   "seconds": 1.2,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle glowing giant moth: sharp aggressive strike cry, soft fluttering wings with tiny chiming notes"
+  },
+  {
+   "id": "star_moth_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle glowing giant moth: short pained cry, soft fluttering wings with tiny chiming notes"
+  },
+  {
+   "id": "star_moth_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a gentle glowing giant moth: long falling death cry that fades, soft fluttering wings with tiny chiming notes"
+  },
+  {
+   "id": "golden_leviathan_idle",
+   "seconds": 1.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge radiant golden sea-serpent dragon: slow calm breathing call, quiet, deep noble brassy roar with shimmering bells"
+  },
+  {
+   "id": "golden_leviathan_attack",
+   "seconds": 1.2,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge radiant golden sea-serpent dragon: sharp aggressive strike cry, deep noble brassy roar with shimmering bells"
+  },
+  {
+   "id": "golden_leviathan_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge radiant golden sea-serpent dragon: short pained cry, deep noble brassy roar with shimmering bells"
+  },
+  {
+   "id": "golden_leviathan_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge radiant golden sea-serpent dragon: long falling death cry that fades, deep noble brassy roar with shimmering bells"
+  },
+  {
+   "id": "red_leviathan_idle",
+   "seconds": 1.8,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge crimson hellfire serpent dragon: slow calm breathing call, quiet, deep savage growling roar with burning crackle"
+  },
+  {
+   "id": "red_leviathan_attack",
+   "seconds": 1.2,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge crimson hellfire serpent dragon: sharp aggressive strike cry, deep savage growling roar with burning crackle"
+  },
+  {
+   "id": "red_leviathan_hurt",
+   "seconds": 0.7,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge crimson hellfire serpent dragon: short pained cry, deep savage growling roar with burning crackle"
+  },
+  {
+   "id": "red_leviathan_death",
+   "seconds": 2.0,
+   "text": "Fantasy game creature voice, clean studio recording, no music, no speech, a huge crimson hellfire serpent dragon: long falling death cry that fades, deep savage growling roar with burning crackle"
+  }
+ ]
+}

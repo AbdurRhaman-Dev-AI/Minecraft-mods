@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "necromancy:block/grove_aurora_vine"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,98 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.5,
+  "downfall": 0.5,
+  "effects": {
+    "sky_color": 5207254,
+    "fog_color": 8823000,
+    "water_color": 2774472,
+    "water_fog_color": 793692,
+    "grass_color": 7909320,
+    "foliage_color": 5601472,
+    "particle": {
+      "options": {
+        "type": "minecraft:snowflake"
+      },
+      "probability": 0.0015
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "necromancy:frost_pales",
+        "weight": 40,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "necromancy:frost_wisp",
+        "weight": 30,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "necromancy:frost_golem",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [
+      {
+        "type": "necromancy:ice_deer",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "necromancy:snow_spirit",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "necromancy:frost_cacel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "creature_spawn_probability": 0.012,
+  "spawn_costs": {},
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "necromancy:frost_crystal_ore"
+    ],
+    [],
+    [],
+    [
+      "necromancy:frost_tree_purple",
+      "necromancy:frost_tree_blue",
+      "necromancy:ice_crystal"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

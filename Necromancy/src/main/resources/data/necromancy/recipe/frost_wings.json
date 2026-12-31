@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XAY",
+    "FGF",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "G": {
+      "item": "godtechascension:god_core"
+    },
+    "X": {
+      "item": "minecraft:blue_ice"
+    },
+    "Y": {
+      "item": "minecraft:blue_ice"
+    }
+  },
+  "result": {
+    "id": "necromancy:frost_wings",
+    "count": 1
+  }
+}

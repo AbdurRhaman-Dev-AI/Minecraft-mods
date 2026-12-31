@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "necromancy:block/demonworld_scarlet_moss",
+  "side": "necromancy:block/demonworld_scarlet_moss_side",
+  "bottom": "minecraft:block/blackstone"
+ }
+}

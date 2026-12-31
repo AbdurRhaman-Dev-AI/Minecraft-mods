@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "side": "necromancy:block/vv_beam",
+  "end": "necromancy:block/vv_beam_top"
+ }
+}

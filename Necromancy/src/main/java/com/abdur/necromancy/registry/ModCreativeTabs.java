@@ -26,6 +26,24 @@ public final class ModCreativeTabs {
                                 output.accept(ModItems.NECROMANCY_SCYTHE.get());
                                 output.accept(ModItems.BLACK_BONE.get());
                                 output.accept(ModItems.HELL_WOLF_SPAWN_EGG.get());
+                                ModArsenal.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                                ModRealm.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                ModPrep.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                com.abdur.necromancy.registry.ModDemon.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                ModAncient.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                ModBosses.DROPS.forEach(item -> output.accept(item.get()));
+                                ModBosses.SPAWN_EGGS.forEach(item -> output.accept(item.get()));
+                                ModFrost.SPAWN_EGGS.forEach(item -> output.accept(item.get()));
+                                com.abdur.necromancy.registry.ModVoid.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                com.abdur.necromancy.demonworld.DemonWorld.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                output.accept(com.abdur.necromancy.water.WaterLife.FISH_EGG.get());
+                                output.accept(com.abdur.necromancy.water.WaterLife.LANTERNFISH_EGG.get());
+                                com.abdur.necromancy.wildlife.Wildlife.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                com.abdur.necromancy.giants.ModGiants.SPAWN_EGGS.forEach(item -> output.accept(item.get()));
+                                com.abdur.necromancy.grove.GroveRegistry.TAB_ITEMS.forEach(item -> output.accept(item.get()));
+                                output.accept(com.abdur.necromancy.wolf.ModWolf.DEMON_BONE.get());
+                                output.accept(com.abdur.necromancy.wolf.ModWolf.DEMON_WOLF_ARMOR.get());
+                                output.accept(com.abdur.necromancy.wolf.ModWolf.DEMON_WOLF_EGG.get());
                             })
                             .build()
             );

@@ -1,0 +1,7 @@
+{
+  "type": "necromancy:void_realm",
+  "generator": {
+    "type": "necromancy:void_realm",
+    "settings": "necromancy:void_realm"
+  }
+}

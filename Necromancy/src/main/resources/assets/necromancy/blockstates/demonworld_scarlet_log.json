@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "necromancy:block/demonworld_scarlet_log"
+  },
+  "axis=z": {
+   "model": "necromancy:block/demonworld_scarlet_log",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "necromancy:block/demonworld_scarlet_log",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

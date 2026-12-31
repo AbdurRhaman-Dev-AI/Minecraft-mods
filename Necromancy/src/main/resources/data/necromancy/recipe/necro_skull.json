@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OBO",
+    "OCO"
+  ],
+  "key": {
+    "B": {
+      "item": "necromancy:black_bone"
+    },
+    "C": {
+      "item": "godtechascension:god_crystal"
+    },
+    "O": {
+      "item": "minecraft:bone_block"
+    }
+  },
+  "result": {
+    "id": "necromancy:necro_skull",
+    "count": 1
+  }
+}

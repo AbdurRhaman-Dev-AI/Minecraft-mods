@@ -49,6 +49,7 @@ public final class ScytheVfxHandler {
     private static final double EFFECT_RADIUS_SQ = 36.0D * 36.0D;
 
     private static final List<ActiveSlash> ACTIVE_SLASHES = new ArrayList<>();
+    private static final List<ActiveSlash> RENDER_SNAPSHOT = new ArrayList<>();
     private static final Map<UUID, Long> LAST_TRIGGER_TICK = new ConcurrentHashMap<>();
     private static boolean flipSlashAngle = false;
 
@@ -109,7 +110,7 @@ public final class ScytheVfxHandler {
     }
 
     private static void spawnParticle(Player player, ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz) {
-        player.level().addAlwaysVisibleParticle(particle, true, x, y, z, vx, vy, vz);
+        player.level().addParticle(particle, x, y, z, vx, vy, vz);
     }
 
     private static void spawnHoldingAndMovingAura(Minecraft mc, AbstractClientPlayer player, long gameTime, RandomSource rand) {
@@ -326,7 +327,7 @@ public final class ScytheVfxHandler {
             return;
         }
         long now = Util.getMillis();
-        List<ActiveSlash> snapshot;
+        RENDER_SNAPSHOT.clear();
         synchronized (ACTIVE_SLASHES) {
             Iterator<ActiveSlash> it = ACTIVE_SLASHES.iterator();
             while (it.hasNext()) {
@@ -337,7 +338,7 @@ public final class ScytheVfxHandler {
             if (ACTIVE_SLASHES.isEmpty()) {
                 return;
             }
-            snapshot = new ArrayList<>(ACTIVE_SLASHES);
+            RENDER_SNAPSHOT.addAll(ACTIVE_SLASHES);
         }
 
         Minecraft mc = Minecraft.getInstance();
@@ -352,7 +353,7 @@ public final class ScytheVfxHandler {
         RenderType renderType = RenderType.eyes(PURPLE_SLASH_TEX);
         VertexConsumer consumer = bufferSource.getBuffer(renderType);
 
-        for (ActiveSlash slash : snapshot) {
+        for (ActiveSlash slash : RENDER_SNAPSHOT) {
             float progress = Mth.clamp((now - slash.startMs()) / (float) slash.durationMs(), 0.0F, 1.0F);
             renderSlashArc(mat, consumer, slash, progress);
         }
@@ -379,63 +380,41 @@ public final class ScytheVfxHandler {
         double sweepProgress = Math.min(1.0D, progress * 1.65D);
         int maxSeg = Math.max(3, (int) Math.ceil(segments * sweepProgress));
 
-        Vec3 ox = slash.origin();
-        Vec3 fwd = slash.forward();
-        Vec3 right = slash.arcRight();
-        Vec3 up = slash.arcUp();
-        float unx = (float) up.x;
-        float uny = (float) up.y;
-        float unz = (float) up.z;
+        double oxx = slash.origin().x, oxy = slash.origin().y, oxz = slash.origin().z;
+        double fx = slash.forward().x, fy = slash.forward().y, fz = slash.forward().z;
+        double rx = slash.arcRight().x, ry = slash.arcRight().y, rz = slash.arcRight().z;
+        double ux = slash.arcUp().x, uy = slash.arcUp().y, uz = slash.arcUp().z;
+        float unx = (float) ux, uny = (float) uy, unz = (float) uz;
+        double midR = outerRadius - 0.14D;
 
         for (int s = 0; s < maxSeg; s++) {
             float u0 = s / (float) segments;
             float u1 = (s + 1) / (float) segments;
             double a0 = -halfArc + u0 * (2.0D * halfArc);
             double a1 = -halfArc + u1 * (2.0D * halfArc);
+            double c0 = Math.cos(a0), s0 = Math.sin(a0);
+            double c1 = Math.cos(a1), s1 = Math.sin(a1);
 
-            Vec3 dir0 = fwd.scale(Math.cos(a0)).add(right.scale(Math.sin(a0)));
-            Vec3 dir1 = fwd.scale(Math.cos(a1)).add(right.scale(Math.sin(a1)));
-
-            double out0x = ox.x + dir0.x * outerRadius;
-            double out0y = ox.y + dir0.y * outerRadius;
-            double out0z = ox.z + dir0.z * outerRadius;
-
-            double in0x = ox.x + dir0.x * innerRadius;
-            double in0y = ox.y + dir0.y * innerRadius;
-            double in0z = ox.z + dir0.z * innerRadius;
-
-            double out1x = ox.x + dir1.x * outerRadius;
-            double out1y = ox.y + dir1.y * outerRadius;
-            double out1z = ox.z + dir1.z * outerRadius;
-
-            double in1x = ox.x + dir1.x * innerRadius;
-            double in1y = ox.y + dir1.y * innerRadius;
-            double in1z = ox.z + dir1.z * innerRadius;
+            double d0x = fx * c0 + rx * s0, d0y = fy * c0 + ry * s0, d0z = fz * c0 + rz * s0;
+            double d1x = fx * c1 + rx * s1, d1y = fy * c1 + ry * s1, d1z = fz * c1 + rz * s1;
 
             emitDoubleQuad(mat, consumer,
-                    (float) out0x, (float) out0y, (float) out0z, u0, 0.0F,
-                    (float) out1x, (float) out1y, (float) out1z, u1, 0.0F,
-                    (float) in1x, (float) in1y, (float) in1z, u1, 1.0F,
-                    (float) in0x, (float) in0y, (float) in0z, u0, 1.0F,
+                    (float) (oxx + d0x * outerRadius), (float) (oxy + d0y * outerRadius), (float) (oxz + d0z * outerRadius), u0, 0.0F,
+                    (float) (oxx + d1x * outerRadius), (float) (oxy + d1y * outerRadius), (float) (oxz + d1z * outerRadius), u1, 0.0F,
+                    (float) (oxx + d1x * innerRadius), (float) (oxy + d1y * innerRadius), (float) (oxz + d1z * innerRadius), u1, 1.0F,
+                    (float) (oxx + d0x * innerRadius), (float) (oxy + d0y * innerRadius), (float) (oxz + d0z * innerRadius), u0, 1.0F,
                     color, unx, uny, unz);
 
-            double midR = outerRadius - 0.14D;
-            double w0x = ox.x + dir0.x * midR;
-            double w0y = ox.y + dir0.y * midR;
-            double w0z = ox.z + dir0.z * midR;
-            double w1x = ox.x + dir1.x * midR;
-            double w1y = ox.y + dir1.y * midR;
-            double w1z = ox.z + dir1.z * midR;
-            float rnx = (float) dir0.x;
-            float rny = (float) dir0.y;
-            float rnz = (float) dir0.z;
+            double w0x = oxx + d0x * midR, w0y = oxy + d0y * midR, w0z = oxz + d0z * midR;
+            double w1x = oxx + d1x * midR, w1y = oxy + d1y * midR, w1z = oxz + d1z * midR;
+            double hx = ux * wallHalfHeight, hy = uy * wallHalfHeight, hz = uz * wallHalfHeight;
 
             emitDoubleQuad(mat, consumer,
-                    (float) (w0x + up.x * wallHalfHeight), (float) (w0y + up.y * wallHalfHeight), (float) (w0z + up.z * wallHalfHeight), u0, 0.0F,
-                    (float) (w1x + up.x * wallHalfHeight), (float) (w1y + up.y * wallHalfHeight), (float) (w1z + up.z * wallHalfHeight), u1, 0.0F,
-                    (float) (w1x - up.x * wallHalfHeight), (float) (w1y - up.y * wallHalfHeight), (float) (w1z - up.z * wallHalfHeight), u1, 1.0F,
-                    (float) (w0x - up.x * wallHalfHeight), (float) (w0y - up.y * wallHalfHeight), (float) (w0z - up.z * wallHalfHeight), u0, 1.0F,
-                    color, rnx, rny, rnz);
+                    (float) (w0x + hx), (float) (w0y + hy), (float) (w0z + hz), u0, 0.0F,
+                    (float) (w1x + hx), (float) (w1y + hy), (float) (w1z + hz), u1, 0.0F,
+                    (float) (w1x - hx), (float) (w1y - hy), (float) (w1z - hz), u1, 1.0F,
+                    (float) (w0x - hx), (float) (w0y - hy), (float) (w0z - hz), u0, 1.0F,
+                    color, (float) d0x, (float) d0y, (float) d0z);
         }
     }
 

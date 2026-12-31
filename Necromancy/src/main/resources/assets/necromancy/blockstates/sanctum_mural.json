@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "panel=0": {
+      "model": "necromancy:block/sanctum_mural"
+    },
+    "panel=1": {
+      "model": "necromancy:block/sanctum_mural"
+    },
+    "panel=2": {
+      "model": "necromancy:block/sanctum_mural"
+    },
+    "panel=3": {
+      "model": "necromancy:block/sanctum_mural"
+    }
+  }
+}

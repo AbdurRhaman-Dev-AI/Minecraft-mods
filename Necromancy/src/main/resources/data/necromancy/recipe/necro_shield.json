@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AKA",
+    "AVA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "K": {
+      "item": "necromancy:necro_skull"
+    },
+    "V": {
+      "item": "godtechascension:void_shard"
+    }
+  },
+  "result": {
+    "id": "necromancy:necro_shield",
+    "count": 1
+  }
+}

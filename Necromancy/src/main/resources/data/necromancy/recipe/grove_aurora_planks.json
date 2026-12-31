@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "necromancy:grove_aurora_log"
+    }
+  ],
+  "result": {
+    "id": "necromancy:grove_aurora_planks",
+    "count": 4
+  }
+}

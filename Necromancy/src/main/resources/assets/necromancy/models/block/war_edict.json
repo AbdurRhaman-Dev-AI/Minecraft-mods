@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "minecraft:block/crying_obsidian",
+    "south": "minecraft:block/crying_obsidian",
+    "east": "minecraft:block/crying_obsidian",
+    "west": "minecraft:block/crying_obsidian",
+    "up": "minecraft:block/obsidian",
+    "down": "minecraft:block/obsidian",
+    "particle": "minecraft:block/obsidian"
+  }
+}

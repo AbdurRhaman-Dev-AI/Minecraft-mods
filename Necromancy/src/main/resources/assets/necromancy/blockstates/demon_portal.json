@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "necromancy:block/demon_portal"
+    },
+    "axis=z": {
+      "model": "necromancy:block/demon_portal",
+      "y": 90
+    }
+  }
+}

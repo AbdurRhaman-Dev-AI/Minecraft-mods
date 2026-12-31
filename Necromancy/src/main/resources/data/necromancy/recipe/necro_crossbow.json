@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AKA",
+    "THT",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "godtechascension:titanium_alloy"
+    },
+    "H": {
+      "item": "minecraft:tripwire_hook"
+    },
+    "K": {
+      "item": "necromancy:necro_skull"
+    },
+    "T": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "necromancy:necro_crossbow",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "necromancy:block/grove_crystal_log",
+    "end": "necromancy:block/grove_crystal_log_top"
+  }
+}

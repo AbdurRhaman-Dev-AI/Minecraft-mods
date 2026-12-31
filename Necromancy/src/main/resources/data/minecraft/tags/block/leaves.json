@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "necromancy:pastel_leaves_purple",
+    "necromancy:pastel_leaves_blue",
+    "necromancy:elder_leaves",
+    "necromancy:void_leaves",
+    "necromancy:grove_aurora_leaves",
+    "necromancy:grove_sakura_leaves",
+    "necromancy:grove_crystal_leaves",
+    "necromancy:grove_eclipse_leaves",
+    "necromancy:demonworld_scarlet_leaves"
+  ]
+}
