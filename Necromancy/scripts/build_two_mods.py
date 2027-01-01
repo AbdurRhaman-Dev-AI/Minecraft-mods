@@ -21,6 +21,7 @@ standalone AND deduplicates cleanly when both JARs are installed together.
 import io
 import json
 import os
+import re
 import zipfile
 
 ROOT = r"d:\minecraft-model\minecraft-model"
@@ -54,6 +55,60 @@ CANONICAL_OVERRIDES = {
         "yet-another-config-lib",
         "3.8.2+1.21.1-neoforge",
         "[3.8.2+1.21.1-neoforge,)",
+    ),
+    "META-INF/jarjar/entityculling-neoforge-1.12.2-mc1.21.1.jar": (
+        "com.abdur.bundle.entityculling",
+        "entityculling-neoforge-1.12.2-mc1.21.1",
+        "1.12.2",
+        "[1.12.2,)",
+    ),
+    "META-INF/jarjar/ferritecore-7.0.3-neoforge.jar": (
+        "com.abdur.bundle.ferritecore",
+        "ferritecore-7.0.3-neoforge",
+        "7.0.3",
+        "[7.0.3,)",
+    ),
+    "META-INF/jarjar/ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar": (
+        "com.abdur.bundle.immediatelyfast",
+        "ImmediatelyFast-NeoForge-1.6.15_1.21.1",
+        "1.6.15+1.21.1",
+        "[1.6.15+1.21.1,)",
+    ),
+    "META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.8.13+mc1.21.1-mod.jar": (
+        "net.caffeinemc",
+        "neoforge",
+        "0.8.13+mc1.21.1",
+        "[0.8.13+mc1.21.1,)",
+    ),
+    "META-INF/jarjar/sodium-service-0.8.13_mc1.21.1.jar": (
+        "net.caffeinemc",
+        "sodium-service",
+        "0.8.13+mc1.21.1",
+        "[0.8.13+mc1.21.1,)",
+    ),
+    "META-INF/jarjar/fabric-api-base-0.4.42+d1308ded19.jar": (
+        "org.sinytra.forgified-fabric-api",
+        "fabric-api-base",
+        "0.4.42+d1308ded19",
+        "[0.4.42+d1308ded19,)",
+    ),
+    "META-INF/jarjar/fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar": (
+        "org.sinytra.forgified-fabric-api",
+        "fabric-block-view-api-v2",
+        "1.0.10+9afaaf8c19",
+        "[1.0.10+9afaaf8c19,)",
+    ),
+    "META-INF/jarjar/fabric-renderer-api-v1-3.4.1+9125b6dc19.jar": (
+        "org.sinytra.forgified-fabric-api",
+        "fabric-renderer-api-v1",
+        "3.4.1+9125b6dc19",
+        "[3.4.1+9125b6dc19,)",
+    ),
+    "META-INF/jarjar/fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar": (
+        "org.sinytra.forgified-fabric-api",
+        "fabric-rendering-data-attachment-v1",
+        "0.3.48+73761d2e19",
+        "[0.3.48+73761d2e19,)",
     ),
 }
 
@@ -110,7 +165,206 @@ SHARED_FOR_BROKEN_SEAL = [
     "META-INF/jarjar/geckolib-neoforge-1.21.1-4.9.6.jar",
     "META-INF/jarjar/godtechascension-3.0.0.jar",
     "META-INF/jarjar/jei-1.21.1-neoforge-19.70.0.469.jar",
+    "META-INF/jarjar/ferritecore-7.0.3-neoforge.jar",
+    "META-INF/jarjar/entityculling-neoforge-1.12.2-mc1.21.1.jar",
+    "META-INF/jarjar/ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+    "META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.8.13+mc1.21.1-mod.jar",
+    "META-INF/jarjar/sodium-service-0.8.13_mc1.21.1.jar",
+    "META-INF/jarjar/fabric-api-base-0.4.42+d1308ded19.jar",
+    "META-INF/jarjar/fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+    "META-INF/jarjar/fabric-renderer-api-v1-3.4.1+9125b6dc19.jar",
+    "META-INF/jarjar/fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar",
 ]
+
+
+def _rewrite_jar(data: bytes, transform) -> bytes:
+    """Rebuilds an unsigned JAR in memory using transform(name, bytes) -> bytes | None."""
+    out_buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data), "r") as zin, zipfile.ZipFile(out_buf, "w", allowZip64=True) as zout:
+        for info in zin.infolist():
+            raw = zin.read(info.filename)
+            new_raw = transform(info.filename, raw)
+            if new_raw is None:
+                continue
+            zi = zipfile.ZipInfo(info.filename)
+            zi.date_time = info.date_time
+            zi.compress_type = zipfile.ZIP_STORED if info.filename.endswith(("/", ".jar")) else zipfile.ZIP_DEFLATED
+            zout.writestr(zi, new_raw)
+    return out_buf.getvalue()
+
+
+def _snap_angle(angle: float) -> float:
+    valid = (-45.0, -22.5, 0.0, 22.5, 45.0)
+    if angle in valid:
+        return angle
+    if abs(angle) >= 90.0:
+        return 0.0
+    return min(valid, key=lambda v: abs(v - angle))
+
+
+def patch_nested_jar(filename: str, data: bytes) -> bytes:
+    """Applies clean in-memory fixes for known third-party errors (never touches source ZIP)."""
+    if filename == "Stellarity-3.1.0.jar":
+        removed = 0
+        def tx(name, raw):
+            nonlocal removed
+            if name in ("assets/minecraft/shaders/core/rendertype_text.vsh",
+                        "assets/minecraft/shaders/core/rendertype_text.json"):
+                removed += 1
+                return None
+            if name == "data/stellarity/loot_table/void_fishing/drops/warped_marsh.json":
+                obj = json.loads(raw.decode("utf-8-sig"))
+                for pool in obj.get("pools", []):
+                    pool["entries"] = [e for e in pool.get("entries", []) if e.get("name") != "minecraft:firefly_bush"]
+                return json.dumps(obj, indent=2).encode("utf-8")
+            return raw
+        out = _rewrite_jar(data, tx)
+        print(f"  [patch] {filename}: removed {removed} conflicting rendertype_text shaders + fixed warped_marsh.json")
+        return out
+
+    if filename == "more_orn_plants-neoforge-1.21.1-1.3.6-DongZhi.jar":
+        count = 0
+        def tx(name, raw):
+            nonlocal count
+            if name.startswith("data/more_orn_plants/recipe/") and name.endswith(".json"):
+                txt = raw.decode("utf-8-sig")
+                if '"farmersdelight:' in txt:
+                    obj = json.loads(txt)
+                    obj.setdefault("neoforge:conditions", [{"type": "neoforge:mod_loaded", "modid": "farmersdelight"}])
+                    count += 1
+                    return json.dumps(obj, indent=2).encode("utf-8")
+            return raw
+        out = _rewrite_jar(data, tx)
+        print(f"  [patch] {filename}: added farmersdelight mod_loaded condition to {count} recipes")
+        return out
+
+    if filename == "tracks-neoforge-1.21.1-1.0.1.jar":
+        def tx(name, raw):
+            if name.endswith(".json") and name.startswith("data/tracks/loot_table/blocks/"):
+                txt = raw.decode("utf-8-sig").replace('"Tracks:', '"tracks:')
+                return txt.encode("utf-8")
+            if name in (
+                "data/minecraft/tags/block/mineable/axe.json",
+                "data/minecraft/tags/block/mineable/pickaxe.json",
+                "data/create/tags/block/safe_nbt.json",
+            ):
+                obj = json.loads(raw.decode("utf-8-sig").replace('"Tracks:', '"tracks:'))
+                new_vals = []
+                for v in obj.get("values", []):
+                    if isinstance(v, str) and v.startswith("tracks:"):
+                        new_vals.append({"id": v, "required": False})
+                    else:
+                        new_vals.append(v)
+                obj["values"] = new_vals
+                return json.dumps(obj, indent=2).encode("utf-8")
+            if name == "assets/trackwork/models/block/wheels.json":
+                obj = json.loads(raw.decode("utf-8-sig"))
+                for el in obj.get("elements", []):
+                    rot = el.get("rotation")
+                    if rot and "axis" not in rot:
+                        el["rotation"] = {"angle": 0, "axis": "x", "origin": rot.get("origin", [8, 8, 8])}
+                return json.dumps(obj, indent=2).encode("utf-8")
+            if name in (
+                "assets/tracks/models/block/track_link.json",
+                "assets/tracks/models/block/track_link_down.json",
+                "assets/trackwork/models/block/track_link.json",
+                "assets/trackwork/models/block/wrapped_link.json",
+            ):
+                obj = json.loads(raw.decode("utf-8-sig"))
+                if obj.get("parent") == "create:block/belt":
+                    obj["parent"] = "minecraft:block/block"
+                return json.dumps(obj, indent=2).encode("utf-8")
+            return raw
+        print(f"  [patch] {filename}: fixed Tracks: namespace, wheels.json rotations, track_link parents")
+        return _rewrite_jar(data, tx)
+
+    if filename == "tfmg-1.2.2.jar":
+        def tx(name, raw):
+            if name == "assets/tfmg/models/block/large_transformer/meow.json":
+                obj = json.loads(raw.decode("utf-8-sig"))
+                for el in obj.get("elements", []):
+                    rot = el.get("rotation")
+                    if rot and "angle" in rot:
+                        rot["angle"] = _snap_angle(float(rot["angle"]))
+                return json.dumps(obj, indent=2).encode("utf-8")
+            if name == "assets/tfmg/models/block/electric_diode/block.json":
+                obj = json.loads(raw.decode("utf-8-sig"))
+                if obj.get("parent") == "block_block":
+                    obj["parent"] = "minecraft:block/block"
+                return json.dumps(obj, indent=2).encode("utf-8")
+            return raw
+        print(f"  [patch] {filename}: fixed meow.json angle & electric_diode parent")
+        return _rewrite_jar(data, tx)
+
+    if filename == "create_the_air_wars-5.00.jar":
+        def tx(name, raw):
+            if name == "assets/create_the_air_wars/models/entity/fab_1500.json":
+                obj = json.loads(raw.decode("utf-8-sig"))
+                for el in obj.get("elements", []):
+                    rot = el.get("rotation")
+                    if rot and "angle" in rot:
+                        rot["angle"] = _snap_angle(float(rot["angle"]))
+                return json.dumps(obj, indent=2).encode("utf-8")
+            return raw
+        print(f"  [patch] {filename}: snapped fab_1500.json rotations to valid 1.21.1 angles")
+        return _rewrite_jar(data, tx)
+
+    if filename == "create_connected-1.3.3-mc1.21.1.jar":
+        removed = 0
+        def tx(name, raw):
+            nonlocal removed
+            if name.startswith("data/create_connected/loot_table/blocks/dye_depot_") and name.endswith(".json"):
+                removed += 1
+                return None
+            return raw
+        out = _rewrite_jar(data, tx)
+        print(f"  [patch] {filename}: removed {removed} optional dye_depot compat loot tables")
+        return out
+
+    if filename == "createdieselgenerators-1.21.1-1.3.15.jar":
+        def tx(name, raw):
+            if name == "data/createdieselgenerators/loot_table/blocks/andesite_girder_strut.json":
+                return None
+            return raw
+        print(f"  [patch] {filename}: removed orphaned andesite_girder_strut loot table")
+        return _rewrite_jar(data, tx)
+
+    if filename == "simulatedcoasters-0.1.6.jar":
+        def tx(name, raw):
+            if name == "assets/simulatedcoasters/blockstates/coaster_track_material.json":
+                return json.dumps(
+                    {"variants": {"": {"model": "simulatedcoasters:block/coaster_track_material"}}},
+                    indent=2,
+                ).encode("utf-8")
+            return raw
+        print(f"  [patch] {filename}: replaced coaster_track_material.json variants with wildcard")
+        return _rewrite_jar(data, tx)
+
+    if filename == "dashpanels-2.1+neoforge1.21.1.jar":
+        def patch_wdutils(name, raw):
+            if name == "META-INF/neoforge.mods.toml":
+                txt = raw.decode("utf-8-sig")
+                txt = re.sub(
+                    r"\[\[accessTransformers\]\]\s*\r?\nfile\s*=\s*\"META-INF/accesstransformer\.cfg\"\s*\r?\n?",
+                    "",
+                    txt,
+                )
+                return txt.encode("utf-8")
+            return raw
+
+        def patch_fts(name, raw):
+            if name == "META-INF/jarjar/wdUtils-1.2-NEOFORGE-1.21.1.jar":
+                return _rewrite_jar(raw, patch_wdutils)
+            return raw
+
+        def tx(name, raw):
+            if name == "META-INF/jarjar/fancytabsections-6.0-NEOFORGE-1.21.1.jar":
+                return _rewrite_jar(raw, patch_fts)
+            return raw
+        print(f"  [patch] {filename}: stripped missing accesstransformer.cfg declaration from nested wdUtils")
+        return _rewrite_jar(data, tx)
+
+    return data
 
 
 def make_entry(group: str, artifact: str, version: str, ver_range: str, path: str) -> dict:
@@ -183,11 +437,13 @@ def main() -> None:
                         g, a, v, r = CANONICAL_OVERRIDES[path]
                         entry = make_entry(g, a, v, r, path)
                     create_jars_meta.append(entry)
-                    out_c.writestr(path, base_create.read(path), compress_type=zipfile.ZIP_STORED)
+                    patched = patch_nested_jar(os.path.basename(path), base_create.read(path))
+                    out_c.writestr(path, patched, compress_type=zipfile.ZIP_STORED)
 
                 for filename, group, artifact, version in CREATE_EXTRA:
                     path = f"META-INF/jarjar/{filename}"
-                    out_c.writestr(path, pack_zip.read(filename), compress_type=zipfile.ZIP_STORED)
+                    patched = patch_nested_jar(filename, pack_zip.read(filename))
+                    out_c.writestr(path, patched, compress_type=zipfile.ZIP_STORED)
                     create_jars_meta.append(make_entry(group, artifact, version, f"[{version},)", path))
 
                 out_c.writestr(
@@ -222,7 +478,8 @@ def main() -> None:
                 # Add the 12 Broken Seal worldgen/adventure/utility dependencies
                 for filename, group, artifact, version in BROKEN_SEAL_FROM_PACK_ZIP:
                     path = f"META-INF/jarjar/{filename}"
-                    out_b.writestr(path, pack_zip.read(filename), compress_type=zipfile.ZIP_STORED)
+                    patched = patch_nested_jar(filename, pack_zip.read(filename))
+                    out_b.writestr(path, patched, compress_type=zipfile.ZIP_STORED)
                     bs_jars_meta.append(make_entry(group, artifact, version, f"[{version},)", path))
 
                 out_b.writestr(

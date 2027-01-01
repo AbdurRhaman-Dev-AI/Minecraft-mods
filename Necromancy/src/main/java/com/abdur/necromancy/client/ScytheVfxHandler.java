@@ -110,6 +110,10 @@ public final class ScytheVfxHandler {
     }
 
     private static void spawnParticle(Player player, ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.particles().get() == net.minecraft.client.ParticleStatus.MINIMAL) {
+            return;
+        }
         player.level().addParticle(particle, x, y, z, vx, vy, vz);
     }
 

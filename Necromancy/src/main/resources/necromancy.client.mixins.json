@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.abdur.necromancy.client.mixin",
+  "plugin": "com.abdur.necromancy.client.mixin.NecromancyClientMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GeckoLibLazyCacheMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

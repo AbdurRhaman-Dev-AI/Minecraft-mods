@@ -110,8 +110,8 @@ public class NecromancyServerTest {
                 assertNotNull(is, "Missing texture resource: " + texPath);
                 BufferedImage img = ImageIO.read(is);
                 assertNotNull(img, "Unreadable PNG texture: " + texPath);
-                assertEquals(1024, img.getWidth(), texPath + " width must be 1024 (detailed & VRAM-safe)");
-                assertEquals(1024, img.getHeight(), texPath + " height must be 1024 (detailed & VRAM-safe)");
+                assertEquals(512, img.getWidth(), texPath + " width must be 512 (detailed & VRAM-safe)");
+                assertEquals(512, img.getHeight(), texPath + " height must be 512 (detailed & VRAM-safe)");
             }
         }
 
@@ -227,14 +227,14 @@ public class NecromancyServerTest {
         try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/entity/hell_wolf.png")) {
             assertNotNull(is);
             BufferedImage img = ImageIO.read(is);
-            assertEquals(2048, img.getWidth());
-            assertEquals(2048, img.getHeight());
+            assertEquals(512, img.getWidth());
+            assertEquals(512, img.getHeight());
         }
         try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/entity/hell_wolf_emissive.png")) {
             assertNotNull(is);
             BufferedImage img = ImageIO.read(is);
-            assertEquals(1024, img.getWidth());
-            assertEquals(1024, img.getHeight());
+            assertEquals(512, img.getWidth());
+            assertEquals(512, img.getHeight());
         }
         try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/item/black_bone.png")) {
             assertNotNull(is);

@@ -30,8 +30,15 @@ public final class DemonworldGlow {
             return;
         if ((game.level.getGameTime() & 1L) != 0L)
             return;
+        int count = switch (game.options.particles().get()) {
+            case ALL -> 6;
+            case DECREASED -> 3;
+            case MINIMAL -> 0;
+        };
+        if (count == 0)
+            return;
         RandomSource random = game.level.random;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < count; i++) {
             int x = game.player.getBlockX() + random.nextInt(49) - 24, z = game.player.getBlockZ() + random.nextInt(49) - 24;
             POS.set(x, game.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
             if (game.level.getFluidState(POS).is(FluidTags.WATER))

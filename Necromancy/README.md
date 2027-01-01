@@ -164,9 +164,15 @@ To prevent wall-to-wall flower and ornamental-grass carpets (such as `more_orn_p
 
 ### Option A — 2-Mod Pack Setup (`create-mod-1.0.0.jar` + `broken-seal-2.2.0.jar`, Recommended)
 1. Install **Minecraft 1.21.1** with **NeoForge 21.1.265+**.
-2. Allocate at least **6 GB RAM** to the client (and server).
+2. Allocate **`3.5–4 GB` RAM** on **8 GB RAM / integrated GPU PCs** (or **`5–6 GB`** on 16 GB PCs).
 3. Empty your instance's `mods/` folder so no duplicate mods remain.
-4. Drop **`create-mod-1.0.0.jar`** and **`broken-seal-2.2.0.jar`** into `mods/` and launch. *(You can also run either JAR by itself.)*
+4. Drop **`create-mod-1.0.0.jar`** and **`broken-seal-2.2.0.jar`** into `mods/` and launch. *(You can also run either JAR by itself — both include Sodium, FerriteCore, EntityCulling, and ImmediatelyFast.)*
+
+### Low-End / 8 GB RAM & No-GPU Optimizations (Built In)
+- **Demand-Loaded GeckoLib Cache (`LazyGeckoCache`):** Defers Broken Seal's 152 heavy boss/realm models (~118,483 cubes) until rendered using a 16-entry LRU + `SoftReference` cache (other mods keep stock eager loading).
+- **Optimized Texture Footprint:** Custom meshes (`hell_wolf`, `necromancy_scythe_3d`) resized to `512×512`, entity base + glowmask pairs capped at `256px` (fixing mismatched `crystal_shardling_void_glowmask.png`), cutting uncompressed RGBA memory from **`106.15 MB` → `47.22 MB`**.
+- **One-Time Safe Config Tuner (`LowSpecTuner`):** Writes `config/broken-seal-lite-v2.marker` after tuning FerriteCore (`compactFastMap = true`), Sodium, ImmediatelyFast, EntityCulling (`tracingDistance = 64`), Iris (`enableShaders = false` when no shaderpack is selected), Flywheel, Sable, Wover (disables HTTP 401 version check), and default Minecraft graphics options.
+- **Third-Party Pack Error Patches (`scripts/build_two_mods.py`):** Patches 9 unsigned bundled JARs in memory (without altering source packs) to eliminate `wdUtils` missing AT, `Stellarity` conflicting `rendertype_text` shader & invalid 1.21.5 `firefly_bush` loot entry, 38 `more_orn_plants` optional `farmersdelight` recipe errors, `tracks` namespace/rotation/tag errors, `tfmg`/`create_the_air_wars` invalid rotations, `create_connected` missing `dye_depot` loot tables, orphaned `createdieselgenerators` loot table, and `simulatedcoasters` missing blockstate variants.
 
 ### Option B — Standalone Core Mod (`necromancy-2.2.0.jar`)
 1. Install **Minecraft 1.21.1** with **NeoForge 21.1+**.
