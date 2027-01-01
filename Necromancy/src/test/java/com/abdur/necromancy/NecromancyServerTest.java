@@ -287,7 +287,7 @@ public class NecromancyServerTest {
     @Test
     void testBushyTreesAndFallingLeavesAssets() throws Exception {
         assertTrue(ModParticles.FALLING_LEAF.isBound(), "necromancy:falling_leaf must be registered");
-        assertEquals("broken-seal-lite-v5.marker", EarlyLowSpecConfig.MARKER_FILE);
+        assertEquals("broken-seal-lite-v6.marker", EarlyLowSpecConfig.MARKER_FILE);
         assertEquals("mod/necromancy:resourcepacks/bushy_trees", EarlyLowSpecConfig.BUSHY_TREES_PACK_ID);
 
         ClassLoader cl = NecromancyMod.class.getClassLoader();
@@ -653,7 +653,7 @@ public class NecromancyServerTest {
 
     @Test
     void testBlocksAtlasFilterAndLowSpecV5() throws Exception {
-        assertEquals("broken-seal-lite-v5.marker", EarlyLowSpecConfig.MARKER_FILE);
+        assertEquals("broken-seal-lite-v6.marker", EarlyLowSpecConfig.MARKER_FILE);
         ClassLoader cl = NecromancyMod.class.getClassLoader();
         // Use getResources so NeoForge/vanilla's blocks.json does not shadow the mod's copy
         var urls = cl.getResources("assets/minecraft/atlases/blocks.json");

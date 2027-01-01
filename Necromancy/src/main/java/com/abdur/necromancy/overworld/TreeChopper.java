@@ -196,23 +196,27 @@ public final class TreeChopper {
         Set<BlockPos> seedLeaves = new HashSet<>();
         Set<BlockPos> seedWarts = new HashSet<>();
         boolean touchesBuild = false;
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
         for (BlockPos logPos : visitedLogs) {
+            int lx = logPos.getX();
+            int ly = logPos.getY();
+            int lz = logPos.getZ();
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dy = -1; dy <= 2; dy++) {
                     for (int dz = -2; dz <= 2; dz++) {
                         if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 3)
                             continue;
-                        BlockPos p = logPos.offset(dx, dy, dz);
-                        if (!level.isLoaded(p))
+                        probe.set(lx + dx, ly + dy, lz + dz);
+                        if (!level.isLoaded(probe))
                             continue;
-                        BlockState bs = level.getBlockState(p);
+                        BlockState bs = level.getBlockState(probe);
                         if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && Math.abs(dz) <= 1 && isBuildingBlock(bs)) {
                             touchesBuild = true;
                         }
                         if (isNaturalLeaf(bs)) {
-                            seedLeaves.add(p.immutable());
+                            seedLeaves.add(probe.immutable());
                         } else if (isWartBlock(bs)) {
-                            seedWarts.add(p.immutable());
+                            seedWarts.add(probe.immutable());
                         }
                     }
                 }
@@ -345,13 +349,17 @@ public final class TreeChopper {
     }
 
     private static boolean hasNearbyLog(ServerLevel level, BlockPos pos) {
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        int px = pos.getX();
+        int py = pos.getY();
+        int pz = pos.getZ();
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     if (dx == 0 && dy == 0 && dz == 0)
                         continue;
-                    BlockPos p = pos.offset(dx, dy, dz);
-                    if (level.isLoaded(p) && isLog(level.getBlockState(p))) {
+                    probe.set(px + dx, py + dy, pz + dz);
+                    if (level.isLoaded(probe) && isLog(level.getBlockState(probe))) {
                         return true;
                     }
                 }

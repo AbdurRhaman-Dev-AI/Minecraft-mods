@@ -42,7 +42,7 @@ public final class FrostMusic {
         double rangeSq = RANGE * RANGE;
         // Each realm has its own themes; its boss and its zones share them
         boolean demon = game.level.dimension() == com.abdur.necromancy.registry.ModDemon.DEMON_REALM;
-        for (Entity entity : game.level.entitiesForRendering())
+        for (Entity entity : ClientBossTracker.tracked())
             if (entity instanceof FrostQueen queen && !queen.isEcho() && queen.isAlive() && queen.distanceToSqr(game.player) < rangeSq)
                 level = Math.max(level, queen.phase());
             else if (entity instanceof com.abdur.necromancy.demon.DemonGeneral general && !general.isEcho() && general.isAlive()

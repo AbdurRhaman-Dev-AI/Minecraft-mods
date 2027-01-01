@@ -69,7 +69,7 @@ public final class DemonMoves {
                 return amount;
             }
             case WANDERER -> {
-                if (revealedNow(self))
+                if (revealed(self))
                     return amount;
                 if (source.getEntity() instanceof net.minecraft.world.entity.player.Player player)
                     player.displayClientMessage(net.minecraft.network.chat.Component.translatable("dialogue.necromancy.masked_wanderer.hidden"), true);

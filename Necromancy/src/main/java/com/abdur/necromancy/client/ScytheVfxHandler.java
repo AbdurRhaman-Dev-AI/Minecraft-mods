@@ -51,6 +51,7 @@ public final class ScytheVfxHandler {
     private static final List<ActiveSlash> ACTIVE_SLASHES = new ArrayList<>();
     private static final List<ActiveSlash> RENDER_SNAPSHOT = new ArrayList<>();
     private static final Map<UUID, Long> LAST_TRIGGER_TICK = new ConcurrentHashMap<>();
+    private static volatile boolean hasActiveSlashes = false;
     private static boolean flipSlashAngle = false;
 
     private record ActiveSlash(
@@ -298,6 +299,7 @@ public final class ScytheVfxHandler {
                 ACTIVE_SLASHES.removeFirst();
             }
             ACTIVE_SLASHES.add(new ActiveSlash(origin, look, arcRight, arcUp, Util.getMillis(), SLASH_DURATION_MS));
+            hasActiveSlashes = true;
         }
 
         // Sweep crisp glowing purple smoke & violet star sparks across the attack arc
@@ -327,7 +329,7 @@ public final class ScytheVfxHandler {
     }
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || !hasActiveSlashes) {
             return;
         }
         long now = Util.getMillis();
@@ -340,6 +342,7 @@ public final class ScytheVfxHandler {
                 }
             }
             if (ACTIVE_SLASHES.isEmpty()) {
+                hasActiveSlashes = false;
                 return;
             }
             RENDER_SNAPSHOT.addAll(ACTIVE_SLASHES);
@@ -467,6 +470,7 @@ public final class ScytheVfxHandler {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         synchronized (ACTIVE_SLASHES) {
             ACTIVE_SLASHES.clear();
+            hasActiveSlashes = false;
         }
         LAST_TRIGGER_TICK.clear();
     }

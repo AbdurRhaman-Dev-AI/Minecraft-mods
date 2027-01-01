@@ -43,7 +43,7 @@ public final class VoidMusic {
         int serpentLevel = 0;
         double rangeSq = RANGE * RANGE;
         double serpentRangeSq = 40.0 * 40.0;
-        for (Entity entity : game.level.entitiesForRendering()) {
+        for (Entity entity : ClientBossTracker.tracked()) {
             if (entity instanceof VoidLeviathan boss && !boss.isEcho() && boss.isAlive() && boss.distanceToSqr(game.player) < rangeSq)
                 level = Math.max(level, boss.phase());
             else if (level == 0 && entity instanceof VoidCreature serpent && serpent.serpent() && serpent.isAlive()

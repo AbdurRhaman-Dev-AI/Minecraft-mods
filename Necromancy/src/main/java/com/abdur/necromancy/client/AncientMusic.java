@@ -40,7 +40,7 @@ public final class AncientMusic {
             return;
         int level = 0;
         double rangeSq = RANGE * RANGE;
-        for (Entity entity : game.level.entitiesForRendering())
+        for (Entity entity : ClientBossTracker.tracked())
             if (entity instanceof AncientGuardian boss && !boss.isEcho() && boss.isAlive() && boss.distanceToSqr(game.player) < rangeSq)
                 level = Math.max(level, boss.phase());
         int theme = level - 1;

@@ -38,6 +38,7 @@ public final class FallingLeavesHandler {
     private static final int MAX_CACHE_SIZE = 256;
     private static final float SPAWN_CHANCE = 0.18F;
     private static final int MIN_FPS_THRESHOLD = 25;
+    private static final boolean LOW_RAM = EarlyLowSpecConfig.isLowRamJvm();
 
     private static final Map<Block, Integer> TEXTURE_COLOR_CACHE = new HashMap<>();
     private static final BlockPos.MutableBlockPos PROBE_POS = new BlockPos.MutableBlockPos();
@@ -69,7 +70,7 @@ public final class FallingLeavesHandler {
             return;
         }
 
-        int probes = (particleStatus == ParticleStatus.DECREASED || EarlyLowSpecConfig.isLowRamJvm()) ? 4 : 8;
+        int probes = (particleStatus == ParticleStatus.DECREASED || LOW_RAM) ? 4 : 8;
         RandomSource rng = level.getRandom();
         int px = Mth.floor(mc.player.getX());
         int py = Mth.floor(mc.player.getY());

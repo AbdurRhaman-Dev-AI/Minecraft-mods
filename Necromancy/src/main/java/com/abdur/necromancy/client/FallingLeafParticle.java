@@ -71,15 +71,18 @@ public class FallingLeafParticle extends TextureSheetParticle {
             this.xd *= 0.6D;
             this.zd *= 0.6D;
             this.yd = 0.0D;
+            // Skip full VoxelShape collision once a fallen leaf has come to rest
+            if (Math.abs(this.xd) + Math.abs(this.zd) > 1.0E-4D) {
+                this.move(this.xd, this.yd, this.zd);
+            }
         } else {
             float sway = Mth.sin(this.age * this.swayFreq + this.swayPhase) * this.swayAmp;
             this.xd = this.xd * 0.94D + sway;
             this.zd = this.zd * 0.94D + Mth.cos(this.age * this.swayFreq * 0.8F + this.swayPhase) * this.swayAmp * 0.7D;
             this.yd = Mth.clamp(this.yd - 0.0006D, -0.032D, -0.014D);
             this.roll += this.spinSpeed;
+            this.move(this.xd, this.yd, this.zd);
         }
-
-        this.move(this.xd, this.yd, this.zd);
 
         int remaining = this.lifetime - this.age;
         if (this.age < 8) {

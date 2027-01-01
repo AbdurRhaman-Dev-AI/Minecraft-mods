@@ -89,7 +89,7 @@ public final class FlowerLimiter {
     }
 
     public static boolean isThinnedGroundPlant(BlockState state) {
-        if (state == null || state.isAir())
+        if (state == null || state.isAir() || state.canOcclude())
             return false;
         Block block = state.getBlock();
         Boolean cached = THINNED_CACHE.get(block);
@@ -163,8 +163,14 @@ public final class FlowerLimiter {
         return ClearedData.of(level.getServer()).cells.contains(packCell(pos.getX() >> 3, pos.getZ() >> 3));
     }
 
-    @SuppressWarnings("deprecation")
     public static int countNearby(LevelReader level, BlockPos origin, int xzRadius) {
+        return countNearby(level, origin, xzRadius, Integer.MAX_VALUE);
+    }
+
+    @SuppressWarnings("deprecation")
+    public static int countNearby(LevelReader level, BlockPos origin, int xzRadius, int cap) {
+        if (cap <= 0)
+            return 0;
         int count = 0;
         BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
         int ox = origin.getX();
@@ -183,8 +189,10 @@ public final class FlowerLimiter {
                     if (level.isOutsideBuildHeight(probe))
                         continue;
                     BlockState state = level.getBlockState(probe);
-                    if (isThinnedGroundPlant(state) && !isUpperDoubleHalf(state))
-                        count++;
+                    if (isThinnedGroundPlant(state) && !isUpperDoubleHalf(state)) {
+                        if (++count >= cap)
+                            return count;
+                    }
                 }
             }
         }
@@ -208,7 +216,7 @@ public final class FlowerLimiter {
         h ^= (h >>> 27);
         if (Math.floorMod(h, 100) >= 25)
             return false;
-        return countNearby(level, pos, 4) < maxNearby;
+        return countNearby(level, pos, 4, maxNearby) < maxNearby;
     }
 
     public static boolean allowLiveFeaturePlacement(ServerLevel level, BlockPos pos, BlockState state) {
@@ -222,11 +230,12 @@ public final class FlowerLimiter {
         if (isCleared(level, pos)) {
             if (level.random.nextInt(10) != 0)
                 return false;
-            return countNearby(level, pos, 5) < Math.min(1, maxNearby);
+            int cap = Math.min(1, maxNearby);
+            return countNearby(level, pos, 5, cap) < cap;
         }
         if (level.random.nextInt(10) >= 3)
             return false;
-        return countNearby(level, pos, 4) < maxNearby;
+        return countNearby(level, pos, 4, maxNearby) < maxNearby;
     }
 
     public static boolean allowRandomTick(ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {
@@ -235,9 +244,11 @@ public final class FlowerLimiter {
         int maxNearby = limit(level);
         if (maxNearby <= 0)
             return false;
-        if (isCleared(level, pos))
-            return random.nextInt(20) == 0 && countNearby(level, pos, 5) <= Math.min(1, maxNearby);
-        return random.nextInt(5) == 0 && countNearby(level, pos, 4) <= maxNearby;
+        if (isCleared(level, pos)) {
+            int cap = Math.min(1, maxNearby);
+            return random.nextInt(20) == 0 && countNearby(level, pos, 5, cap + 1) <= cap;
+        }
+        return random.nextInt(5) == 0 && countNearby(level, pos, 4, maxNearby + 1) <= maxNearby;
     }
 
     @SuppressWarnings("deprecation")
@@ -320,11 +331,12 @@ public final class FlowerLimiter {
     }
 
     private static final class ClearedData extends SavedData {
+        private static final SavedData.Factory<ClearedData> FACTORY =
+                new SavedData.Factory<>(ClearedData::new, ClearedData::load);
         final Set<Long> cells = new HashSet<>();
 
         static ClearedData of(MinecraftServer server) {
-            return server.overworld().getDataStorage().computeIfAbsent(
-                    new SavedData.Factory<>(ClearedData::new, ClearedData::load), DATA_NAME);
+            return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
         }
 
         static ClearedData load(CompoundTag tag, HolderLookup.Provider registries) {

@@ -193,23 +193,54 @@ public final class RedShipbreaker {
         Vec3 headPos = points.get(headIdx);
         Vec3 breakPos = points.get(breakIdx);
 
-        if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        long now = level.getGameTime();
+        if ((now & 1L) == 0L && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             breakIceAndStructures(level, breakPos);
         }
 
-        long now = level.getGameTime();
         // Clean stale cooldown entries occasionally
         if (LAST_HIT_TICK.size() > 128) {
             LAST_HIT_TICK.entrySet().removeIf(e -> now - e.getValue() > HIT_COOLDOWN_TICKS * 4);
         }
 
-        // Head strike: heavy survivable hit (5 hearts)
-        damageEntitiesNear(level, headPos, HEAD_DAMAGE_RADIUS, HEAD_DAMAGE, now, true);
-
-        // Front body graze (points behind head)
+        // Single union AABB query covering head + front body segments (16x fewer spatial lookups)
         int tailEnd = Math.max(0, headIdx - 90);
+        double maxR = Math.max(HEAD_DAMAGE_RADIUS, BODY_DAMAGE_RADIUS);
+        double minX = headPos.x, maxX = headPos.x;
+        double minY = headPos.y, maxY = headPos.y;
+        double minZ = headPos.z, maxZ = headPos.z;
         for (int i = headIdx - 6; i >= tailEnd; i -= 6) {
-            damageEntitiesNear(level, points.get(i), BODY_DAMAGE_RADIUS, BODY_DAMAGE, now, false);
+            Vec3 p = points.get(i);
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+            if (p.z < minZ) minZ = p.z;
+            if (p.z > maxZ) maxZ = p.z;
+        }
+        AABB union = new AABB(minX - maxR, minY - maxR, minZ - maxR, maxX + maxR, maxY + maxR, maxZ + maxR);
+        List<LivingEntity> candidates = level.getEntitiesOfClass(
+                LivingEntity.class, union,
+                e -> e.isAlive() && !e.isSpectator() && !(e instanceof ServerPlayer sp && sp.isCreative())
+        );
+        if (candidates.isEmpty()) {
+            return;
+        }
+        double headRSq = HEAD_DAMAGE_RADIUS * HEAD_DAMAGE_RADIUS;
+        double bodyRSq = BODY_DAMAGE_RADIUS * BODY_DAMAGE_RADIUS;
+        for (LivingEntity entity : candidates) {
+            Vec3 epos = entity.position();
+            if (epos.distanceToSqr(headPos) <= headRSq) {
+                applyHitIfReady(level, entity, headPos, HEAD_DAMAGE, now, true);
+                continue;
+            }
+            for (int i = headIdx - 6; i >= tailEnd; i -= 6) {
+                Vec3 seg = points.get(i);
+                if (epos.distanceToSqr(seg) <= bodyRSq) {
+                    applyHitIfReady(level, entity, seg, BODY_DAMAGE, now, false);
+                    break;
+                }
+            }
         }
     }
 
@@ -324,44 +355,32 @@ public final class RedShipbreaker {
         return inCore || rng.nextFloat() < 0.45F;
     }
 
-    private static void damageEntitiesNear(ServerLevel level, Vec3 center, double radius,
-                                           float damage, long now, boolean headStrike) {
-        AABB box = new AABB(
-                center.x - radius, center.y - radius, center.z - radius,
-                center.x + radius, center.y + radius, center.z + radius
-        );
-        List<LivingEntity> victims = new ArrayList<>(level.getEntitiesOfClass(
-                LivingEntity.class, box,
-                e -> e.isAlive() && !e.isSpectator()
-                        && !(e instanceof ServerPlayer sp && sp.isCreative())
-                        && e.position().distanceToSqr(center) <= radius * radius
-        ));
-        for (LivingEntity entity : victims) {
-            UUID eid = entity.getUUID();
-            Long last = LAST_HIT_TICK.get(eid);
-            if (last != null && now - last < HIT_COOLDOWN_TICKS) {
-                continue;
-            }
-            if (!entity.hurt(level.damageSources().freeze(), damage)) {
-                continue;
-            }
-            LAST_HIT_TICK.put(eid, now);
-            entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), headStrike ? 200 : 140));
-            if (headStrike) {
-                entity.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, true));
-            }
-            Vec3 away = entity.position().subtract(center);
-            double dist = away.length();
-            Vec3 dir = dist > 0.01D ? away.scale(1.0D / dist) : new Vec3(0.0D, 1.0D, 0.0D);
-            double push = headStrike ? 1.5D : 0.95D;
-            entity.push(dir.x * push, headStrike ? 0.65D : 0.4D, dir.z * push);
-            entity.hurtMarked = true;
-
-            level.sendParticles(
-                    ColorParticleOption.create(ModParticles.GLOW_SPARK.get(), 1.0F, 0.18F, 0.18F),
-                    entity.getX(), entity.getY() + entity.getBbHeight() * 0.5D, entity.getZ(),
-                    10, 0.45D, 0.45D, 0.45D, 0.14D
-            );
+    private static void applyHitIfReady(ServerLevel level, LivingEntity entity, Vec3 center,
+                                        float damage, long now, boolean headStrike) {
+        UUID eid = entity.getUUID();
+        Long last = LAST_HIT_TICK.get(eid);
+        if (last != null && now - last < HIT_COOLDOWN_TICKS) {
+            return;
         }
+        if (!entity.hurt(level.damageSources().freeze(), damage)) {
+            return;
+        }
+        LAST_HIT_TICK.put(eid, now);
+        entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), headStrike ? 200 : 140));
+        if (headStrike) {
+            entity.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, true));
+        }
+        Vec3 away = entity.position().subtract(center);
+        double dist = away.length();
+        Vec3 dir = dist > 0.01D ? away.scale(1.0D / dist) : new Vec3(0.0D, 1.0D, 0.0D);
+        double push = headStrike ? 1.5D : 0.95D;
+        entity.push(dir.x * push, headStrike ? 0.65D : 0.4D, dir.z * push);
+        entity.hurtMarked = true;
+
+        level.sendParticles(
+                ColorParticleOption.create(ModParticles.GLOW_SPARK.get(), 1.0F, 0.18F, 0.18F),
+                entity.getX(), entity.getY() + entity.getBbHeight() * 0.5D, entity.getZ(),
+                10, 0.45D, 0.45D, 0.45D, 0.14D
+        );
     }
 }

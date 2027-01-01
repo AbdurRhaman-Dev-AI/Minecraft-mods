@@ -193,10 +193,21 @@ public class RealmCreature extends Monster implements GeoEntity {
         if (--cooldown > 0 || target == null || !target.isAlive() || sitting())
             return;
         double distance = distanceTo(target) - getBbWidth() / 2;
-        List<Abilities.Ability> ready = Abilities.of(kind().id()).stream().filter(a -> distance <= a.range()).toList();
-        if (ready.isEmpty())
+        List<Abilities.Ability> all = Abilities.of(kind().id());
+        Abilities.Ability chosen = null;
+        int readyCount = 0;
+        for (int i = 0; i < all.size(); i++) {
+            Abilities.Ability a = all.get(i);
+            if (distance <= a.range()) {
+                readyCount++;
+                if (random.nextInt(readyCount) == 0) {
+                    chosen = a;
+                }
+            }
+        }
+        if (chosen == null)
             return;
-        use(ready.get(random.nextInt(ready.size())));
+        use(chosen);
     }
 
     /** Starts a move: the animation now, its effect shortly after. */

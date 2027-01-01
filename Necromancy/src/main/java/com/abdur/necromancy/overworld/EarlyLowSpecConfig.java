@@ -26,7 +26,7 @@ import org.apache.logging.log4j.Logger;
  */
 public final class EarlyLowSpecConfig {
     private static final Logger LOGGER = LogManager.getLogger("BrokenSeal/LowSpecConfig");
-    public static final String MARKER_FILE = "broken-seal-lite-v5.marker";
+    public static final String MARKER_FILE = "broken-seal-lite-v6.marker";
     public static final String BUSHY_TREES_PACK_ID = "mod/necromancy:resourcepacks/bushy_trees";
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -110,6 +110,9 @@ public final class EarlyLowSpecConfig {
             updateIniKey(xaeroCfg, "minimap_terrain_depth", "false");
             updateIniKey(xaeroCfg, "minimap_terrain_slopes", "0");
             updateIniKey(xaeroCfg, "minimap_display_flowers", "false");
+            updateIniKey(xaeroCfg, "minimap_biome_blending", "false");
+            updateIniKey(xaeroCfg, "minimap_anti_aliasing", "false");
+            updateIniKey(xaeroCfg, "minimap_block_transparency", "false");
         }
         if (hasMod("flywheel") || hasMod("create")) {
             Path fw = cfg.resolve("flywheel-client.toml");
@@ -140,7 +143,40 @@ public final class EarlyLowSpecConfig {
         updateTomlKey(vortex, "mist", "false");
         updateTomlKey(vortex, "haze", "false");
         updateTomlKey(cfg.resolve("fml.toml"), "maxThreads", "4");
-        enableBuiltInPackInOptions(FMLPaths.GAMEDIR.get().resolve("options.txt"), BUSHY_TREES_PACK_ID);
+        Path optionsFile = FMLPaths.GAMEDIR.get().resolve("options.txt");
+        setOptionKey(optionsFile, "syncChunkWrites", "false");
+        enableBuiltInPackInOptions(optionsFile, BUSHY_TREES_PACK_ID);
+    }
+
+    /** Updates an existing {@code key:value} line in {@code options.txt} without touching other settings. */
+    public static boolean setOptionKey(Path optionsFile, String key, String value) {
+        try {
+            if (!Files.exists(optionsFile)) {
+                return false;
+            }
+            List<String> lines = Files.readAllLines(optionsFile, StandardCharsets.UTF_8);
+            String prefix = key + ":";
+            String target = prefix + value;
+            boolean found = false;
+            for (int i = 0; i < lines.size(); i++) {
+                if (lines.get(i).startsWith(prefix)) {
+                    if (lines.get(i).equals(target)) {
+                        return false;
+                    }
+                    lines.set(i, target);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                lines.add(target);
+            }
+            Files.write(optionsFile, lines, StandardCharsets.UTF_8);
+            return true;
+        } catch (IOException e) {
+            LOGGER.warn("Could not set option {} in {}", key, optionsFile, e);
+            return false;
+        }
     }
 
     /**
@@ -201,7 +237,7 @@ public final class EarlyLowSpecConfig {
             Path marker = FMLPaths.CONFIGDIR.get().resolve(MARKER_FILE);
             Files.createDirectories(marker.getParent());
             Files.writeString(marker,
-                    "Applied Broken Seal low-spec defaults v5 (low-RAM commit & atlas safe + Vortex off + FML threads capped + Bushy Trees).\n",
+                    "Applied Broken Seal low-spec defaults v6 (low-RAM commit & atlas safe + Vortex off + FML threads 4 + async chunk writes + zero menu blur + light Xaero + Bushy Trees).\n",
                     StandardCharsets.UTF_8);
         } catch (IOException e) {
             LOGGER.warn("Could not write marker {}", MARKER_FILE, e);

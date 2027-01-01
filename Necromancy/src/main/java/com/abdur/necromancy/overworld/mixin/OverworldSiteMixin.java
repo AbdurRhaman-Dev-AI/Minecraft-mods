@@ -58,6 +58,9 @@ public class OverworldSiteMixin {
         int h = minY, floor = minY;
         boolean foundSurface = false;
         for (int y = maxY; y >= minY; y--) {
+            if (!foundSurface && y < baseline - maxDiff - 2) {
+                return false;
+            }
             var state = col.getBlock(y);
             if (!state.isAir()) {
                 if (!foundSurface) {
