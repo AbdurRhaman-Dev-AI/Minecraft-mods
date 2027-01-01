@@ -58,6 +58,7 @@ public class NecromancyMod {
         com.abdur.necromancy.registry.ModAncient.register(modEventBus);
         com.abdur.necromancy.temple.TempleStory.register(modEventBus);
         com.abdur.necromancy.realm.RealmZone.register(modEventBus);
+        com.abdur.necromancy.frostworld.RedShipbreakerPayload.register(modEventBus);
         SoulCombat.register();
         ToolLuck.register();
         SetBonus.register();

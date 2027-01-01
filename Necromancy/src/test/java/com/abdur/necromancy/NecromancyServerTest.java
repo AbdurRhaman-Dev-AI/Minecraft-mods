@@ -3,6 +3,8 @@ package com.abdur.necromancy;
 import com.abdur.necromancy.client.HellWolfModelData;
 import com.abdur.necromancy.client.ScytheModelData;
 import com.abdur.necromancy.entity.HellWolfEntity;
+import com.abdur.necromancy.frostworld.FrostShipbreaker;
+import com.abdur.necromancy.frostworld.RedShipbreaker;
 import com.abdur.necromancy.item.NecromancyScytheItem;
 import com.abdur.necromancy.overworld.EarlyLowSpecConfig;
 import com.abdur.necromancy.registry.ModCreativeTabs;
@@ -40,6 +42,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -550,5 +553,101 @@ public class NecromancyServerTest {
                 assertTrue(faces.has("north") && faces.has("south"));
             }
         }
+    }
+
+    @Test
+    void testRedShipbreakerAssetsAndScheduler() throws Exception {
+        ClassLoader cl = NecromancyMod.class.getClassLoader();
+
+        // 1. Verify all 5 crimson textures match Aquamirae UV dimensions and glow bright crimson
+        var dims = List.of(
+                List.of("red_shipbreaker.png", 72, 192),
+                List.of("red_shipbreaker_overlay.png", 72, 192),
+                List.of("red_shipbreaker_crest.png", 72, 72),
+                List.of("red_shipbreaker_head.png", 512, 512),
+                List.of("red_shipbreaker_head_overlay.png", 256, 256)
+        );
+        for (var spec : dims) {
+            String name = (String) spec.get(0);
+            int ew = (Integer) spec.get(1);
+            int eh = (Integer) spec.get(2);
+            try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/entity/" + name)) {
+                assertNotNull(is, "Missing red shipbreaker texture: " + name);
+                BufferedImage img = ImageIO.read(is);
+                assertEquals(ew, img.getWidth(), name + " width");
+                assertEquals(eh, img.getHeight(), name + " height");
+                if (name.contains("overlay")) {
+                    int redGlow = 0;
+                    int transparent = 0;
+                    for (int y = 0; y < eh; y++) {
+                        for (int x = 0; x < ew; x++) {
+                            int argb = img.getRGB(x, y);
+                            int a = (argb >>> 24) & 0xFF;
+                            if (a == 0) {
+                                transparent++;
+                            } else {
+                                int r = (argb >> 16) & 0xFF;
+                                int b = argb & 0xFF;
+                                if (r >= 190 && r > b * 2) {
+                                    redGlow++;
+                                }
+                            }
+                        }
+                    }
+                    assertTrue(transparent > 0, name + " must keep transparent background");
+                    assertTrue(redGlow >= 200, name + " must contain bright crimson glow pixels, got " + redGlow);
+                }
+            }
+        }
+
+        // 2. Verify client mixin config lists all 3 new Shipbreaker client mixins
+        try (InputStream is = cl.getResourceAsStream("necromancy.client.mixins.json")) {
+            assertNotNull(is);
+            String txt = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(txt.contains("ShipbreakerClientEventMixin"));
+            assertTrue(txt.contains("SplineBodyRendererMixin"));
+            assertTrue(txt.contains("ModelShipbreakerHeadMixin"));
+        }
+
+        // 3. Verify RedShipbreaker flag & ID tracking lifecycle
+        UUID id = UUID.randomUUID();
+        RedShipbreaker.beginSpawningRed();
+        assertTrue(RedShipbreaker.consumeSpawningRed());
+        assertFalse(RedShipbreaker.consumeSpawningRed());
+        RedShipbreaker.markRed(id);
+        assertTrue(RedShipbreaker.isServerRed(id));
+        RedShipbreaker.handleClientSync(id, true);
+        assertTrue(RedShipbreaker.isClientRed(id));
+        RedShipbreaker.setRenderingRed(true);
+        assertTrue(RedShipbreaker.isRenderingRed());
+        RedShipbreaker.setRenderingRed(false);
+        assertFalse(RedShipbreaker.isRenderingRed());
+        RedShipbreaker.handleClientSync(id, false);
+        assertFalse(RedShipbreaker.isClientRed(id));
+        RedShipbreaker.resetServer();
+        assertFalse(RedShipbreaker.isServerRed(id));
+
+        // 4. Verify Scheduler triggers both day and night after entry grace
+        FrostShipbreaker.Scheduler sched = new FrostShipbreaker.Scheduler();
+        var rng = net.minecraft.util.RandomSource.create(42L);
+        assertFalse(sched.poll(1000L, rng), "Should honor entry grace");
+        boolean dayFired = false;
+        for (long t = 1020L; t < 11000L; t += 20L) {
+            if (sched.poll(t, rng)) {
+                dayFired = true;
+                break;
+            }
+        }
+        assertTrue(dayFired, "Scheduler must trigger during day in Frost Realm");
+        sched.reset();
+        assertFalse(sched.poll(14000L, rng), "Should honor entry grace at night");
+        boolean nightFired = false;
+        for (long t = 14020L; t < 22000L; t += 20L) {
+            if (sched.poll(t, rng)) {
+                nightFired = true;
+                break;
+            }
+        }
+        assertTrue(nightFired, "Scheduler must trigger during night in Frost Realm");
     }
 }

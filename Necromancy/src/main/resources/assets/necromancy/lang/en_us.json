@@ -997,5 +997,7 @@
   "pack.necromancy.bushy_trees.title": "Broken Seal: Bushy Trees",
   "block.necromancy.frost_runic_log": "Runic Frost Log",
   "block.necromancy.blossom_runic_log": "Runic Blossom Log",
-  "block.necromancy.frost_willow_vine": "Frost Willow Vines"
+  "block.necromancy.frost_willow_vine": "Frost Willow Vines",
+  "message.necromancy.red_shipbreaker_spawn": "A Crimson Shipbreaker breaches the ice nearby!",
+  "message.necromancy.white_shipbreaker_spawn": "A Frost Shipbreaker glides beneath the ice..."
 }

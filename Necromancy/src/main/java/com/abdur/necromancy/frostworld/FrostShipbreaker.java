@@ -7,7 +7,12 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import org.slf4j.Logger;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,20 +22,26 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 /**
- * Triggers Aquamirae's Shipbreaker event 1 to 2 times per night in the Frost realm.
+ * Spawns both White-Light and Crimson (Red-Light) Aquamirae Shipbreakers randomly
+ * near players in the Frost Realm ({@code necromancy:frost_realm}), day or night.
  * Uses optional reflection so the mod runs cleanly whether or not Aquamirae is installed.
  */
 @EventBusSubscriber(modid = NecromancyMod.MODID)
 public final class FrostShipbreaker {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String AQUAMIRAE_MOD_ID = "aquamirae";
+    private static final int MAX_ACTIVE_SHIPBREAKERS = 2;
     private static final Scheduler SCHEDULER = new Scheduler();
+    private static final Set<UUID> ACTIVE_EVENTS = ConcurrentHashMap.newKeySet();
 
     private static volatile boolean reflectionChecked;
     private static volatile boolean reflectionWarned;
@@ -55,73 +66,107 @@ public final class FrostShipbreaker {
         return level != null && level.dimension() == ModRealm.FROST_REALM;
     }
 
-    /** Tracks planned nightly Shipbreaker triggers (1 or 2 per night) without spawning during daytime. */
+    public static void onEventStarted(@Nullable UUID id) {
+        if (id != null) {
+            ACTIVE_EVENTS.add(id);
+        }
+    }
+
+    public static void onEventStopped(@Nullable UUID id) {
+        if (id != null) {
+            ACTIVE_EVENTS.remove(id);
+        }
+    }
+
+    /**
+     * Tracks random Shipbreaker triggers in the Frost Realm (faster at night,
+     * still active during the day so both White and Red variants can surprise players).
+     */
     public static final class Scheduler {
         public static final long DAY_LENGTH = 24000L;
         public static final int NIGHT_START = 13000;
         public static final int NIGHT_END = 22500;
-        public static final int MIN_GAP = 1200;
-        public static final int ENTRY_GRACE = 200;
+        public static final int ENTRY_GRACE = 300;
+        public static final int NIGHT_MIN_INTERVAL = 2800;
+        public static final int NIGHT_MAX_INTERVAL = 6000;
+        public static final int DAY_MIN_INTERVAL = 4400;
+        public static final int DAY_MAX_INTERVAL = 8000;
 
-        private long plannedNight = Long.MIN_VALUE;
-        private int lastTimeOfDay = -1;
-        private final int[] plannedTicks = new int[2];
-        private int plannedCount;
-        private int nextIndex;
+        private long nextTriggerGameTime = -1L;
 
         public boolean poll(long dayTime, RandomSource random) {
-            long dayIndex = Math.floorDiv(dayTime, DAY_LENGTH);
             int timeOfDay = (int) Math.floorMod(dayTime, DAY_LENGTH);
-            if (timeOfDay < NIGHT_START || timeOfDay >= NIGHT_END) {
-                lastTimeOfDay = timeOfDay;
+            boolean night = timeOfDay >= NIGHT_START && timeOfDay < NIGHT_END;
+            if (nextTriggerGameTime < 0L) {
+                int initialDelay = ENTRY_GRACE + random.nextInt(night ? 900 : 1500);
+                nextTriggerGameTime = dayTime + initialDelay;
                 return false;
             }
-            if (dayIndex != plannedNight || timeOfDay < lastTimeOfDay) {
-                plannedNight = dayIndex;
-                nextIndex = 0;
-                int start = Math.max(NIGHT_START, timeOfDay + ENTRY_GRACE);
-                if (start >= NIGHT_END) {
-                    plannedCount = 0;
-                    lastTimeOfDay = timeOfDay;
-                    return false;
-                }
-                int count = 1 + random.nextInt(2);
-                int window = NIGHT_END - start;
-                if (count == 2 && window >= 3000) {
-                    int mid = start + window / 2;
-                    int firstEnd = Math.max(start, mid - MIN_GAP / 2);
-                    int secondStart = Math.min(NIGHT_END - 400, mid + MIN_GAP / 2);
-                    int secondEnd = Math.max(secondStart, NIGHT_END - 400);
-                    plannedTicks[0] = start + random.nextInt(Math.max(1, firstEnd - start + 1));
-                    plannedTicks[1] = secondStart + random.nextInt(Math.max(1, secondEnd - secondStart + 1));
-                    plannedCount = 2;
-                } else {
-                    int end = Math.max(start, NIGHT_END - 400);
-                    plannedTicks[0] = start + random.nextInt(Math.max(1, end - start + 1));
-                    plannedCount = 1;
-                }
+            if (dayTime < nextTriggerGameTime) {
+                return false;
             }
-            lastTimeOfDay = timeOfDay;
-            if (nextIndex < plannedCount && timeOfDay >= plannedTicks[nextIndex]) {
-                nextIndex++;
-                return true;
-            }
-            return false;
+            int min = night ? NIGHT_MIN_INTERVAL : DAY_MIN_INTERVAL;
+            int max = night ? NIGHT_MAX_INTERVAL : DAY_MAX_INTERVAL;
+            nextTriggerGameTime = dayTime + min + random.nextInt(max - min + 1);
+            return true;
         }
 
         public void reset() {
-            plannedNight = Long.MIN_VALUE;
-            lastTimeOfDay = -1;
-            plannedCount = 0;
-            nextIndex = 0;
-            plannedTicks[0] = 0;
-            plannedTicks[1] = 0;
+            nextTriggerGameTime = -1L;
         }
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         SCHEDULER.reset();
+        ACTIVE_EVENTS.clear();
+        RedShipbreaker.resetServer();
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getTo() == ModRealm.FROST_REALM) {
+            RedShipbreaker.syncAllToPlayer(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && player.level().dimension() == ModRealm.FROST_REALM) {
+            RedShipbreaker.syncAllToPlayer(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("frostshipbreaker")
+                .requires(src -> src.hasPermission(2))
+                .then(Commands.literal("white").executes(ctx -> summonCommand(ctx.getSource().getPlayerOrException(), false)))
+                .then(Commands.literal("red").executes(ctx -> summonCommand(ctx.getSource().getPlayerOrException(), true))));
+    }
+
+    private static int summonCommand(ServerPlayer player, boolean red) {
+        ServerLevel level = player.serverLevel();
+        if (level.dimension() != ModRealm.FROST_REALM) {
+            player.sendSystemMessage(Component.literal("Shipbreakers can only be summoned in the Frost Realm.")
+                    .withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        if (!ModList.get().isLoaded(AQUAMIRAE_MOD_ID)) {
+            player.sendSystemMessage(Component.literal("Aquamirae is not loaded.")
+                    .withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        boolean ok = triggerNearPlayer(level, player, red, 18.0D);
+        if (ok) {
+            player.sendSystemMessage(Component.literal(red
+                    ? "Summoned a Crimson (Red-Light) Shipbreaker nearby!"
+                    : "Summoned a Frost (White-Light) Shipbreaker nearby!")
+                    .withStyle(red ? ChatFormatting.RED : ChatFormatting.AQUA));
+            return 1;
+        }
+        return 0;
     }
 
     @SubscribeEvent
@@ -138,20 +183,84 @@ public final class FrostShipbreaker {
             return;
         if (level.players().isEmpty())
             return;
+        if (ACTIVE_EVENTS.size() >= MAX_ACTIVE_SHIPBREAKERS)
+            return;
         if (!isAquamiraeSpawningEnabled())
             return;
         if (!SCHEDULER.poll(level.getDayTime(), level.getRandom()))
             return;
 
         List<ServerPlayer> candidates = new ArrayList<>();
-        for (ServerPlayer player : level.players())
-            if (player.isAlive() && !player.isSpectator())
+        for (ServerPlayer player : level.players()) {
+            if (player.isAlive() && !player.isSpectator()) {
                 candidates.add(player);
+            }
+        }
         if (candidates.isEmpty())
             return;
 
         ServerPlayer target = candidates.get(level.getRandom().nextInt(candidates.size()));
-        triggerShipbreaker(level, target);
+        boolean spawnRed = level.getRandom().nextBoolean(); // 50/50 white vs red
+        double offsetDist = 25.0D + level.getRandom().nextDouble() * 25.0D;
+        triggerNearPlayer(level, target, spawnRed, offsetDist);
+    }
+
+    private static boolean triggerNearPlayer(ServerLevel level, ServerPlayer player, boolean red, double offsetDist) {
+        initReflection();
+        Method trigger = triggerMethod;
+        if (trigger == null) {
+            return false;
+        }
+        double angle = level.getRandom().nextDouble() * Math.PI * 2.0D;
+        Vec3 spawnPos = player.position().add(Math.cos(angle) * offsetDist, 0.0D, Math.sin(angle) * offsetDist);
+        if (red) {
+            RedShipbreaker.beginSpawningRed();
+        }
+        try {
+            Object created = trigger.invoke(null, level, spawnPos);
+            if (created != null) {
+                notifyNearbyPlayers(level, spawnPos, red);
+                sendEarthquake(player);
+                return true;
+            }
+            return false;
+        } catch (ReflectiveOperationException ex) {
+            warnOnce("Failed to trigger Aquamirae Shipbreaker in the Frost realm", ex);
+            return false;
+        } finally {
+            if (red) {
+                RedShipbreaker.endSpawningRed();
+            }
+        }
+    }
+
+    private static void notifyNearbyPlayers(ServerLevel level, Vec3 origin, boolean red) {
+        Component msg = Component.translatable(red
+                ? "message.necromancy.red_shipbreaker_spawn"
+                : "message.necromancy.white_shipbreaker_spawn")
+                .withStyle(red ? ChatFormatting.RED : ChatFormatting.AQUA, ChatFormatting.BOLD);
+        for (ServerPlayer sp : level.players()) {
+            if (sp.position().distanceToSqr(origin) <= 256.0D * 256.0D) {
+                sp.displayClientMessage(msg, true);
+            }
+        }
+    }
+
+    private static void sendEarthquake(ServerPlayer player) {
+        Object payload = earthquakePayload;
+        if (payload == null) {
+            return;
+        }
+        try {
+            Method sendTo = sendToMethod;
+            if (sendTo != null) {
+                sendTo.invoke(networkingInstance, player, payload);
+            } else if (payload instanceof CustomPacketPayload customPayload) {
+                PacketDistributor.sendToPlayer(player, customPayload);
+            }
+        } catch (ReflectiveOperationException ex) {
+            warnOnce("Failed to send Aquamirae earthquake payload", ex);
+        }
     }
 
     private static void initReflection() {
@@ -188,7 +297,7 @@ public final class FrostShipbreaker {
             }
         } catch (ReflectiveOperationException ex) {
             triggerMethod = null;
-            warnOnce("Could not hook Aquamirae ShipbreakerEvent; nightly Frost spawns disabled", ex);
+            warnOnce("Could not hook Aquamirae ShipbreakerEvent; random Frost spawns disabled", ex);
         }
     }
 
@@ -204,27 +313,6 @@ public final class FrostShipbreaker {
         } catch (ReflectiveOperationException ex) {
             warnOnce("Could not read Aquamirae ENABLE_SHIPBREAKER_SPAWNING config", ex);
             return true;
-        }
-    }
-
-    private static void triggerShipbreaker(ServerLevel level, ServerPlayer player) {
-        initReflection();
-        Method trigger = triggerMethod;
-        if (trigger == null)
-            return;
-        try {
-            trigger.invoke(null, level, player.position());
-            Object payload = earthquakePayload;
-            if (payload != null) {
-                Method sendTo = sendToMethod;
-                if (sendTo != null) {
-                    sendTo.invoke(networkingInstance, player, payload);
-                } else if (payload instanceof CustomPacketPayload customPayload) {
-                    PacketDistributor.sendToPlayer(player, customPayload);
-                }
-            }
-        } catch (ReflectiveOperationException ex) {
-            warnOnce("Failed to trigger Aquamirae Shipbreaker in the Frost realm", ex);
         }
     }
 

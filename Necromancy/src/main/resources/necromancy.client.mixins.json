@@ -5,7 +5,10 @@
   "plugin": "com.abdur.necromancy.client.mixin.NecromancyClientMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "GeckoLibLazyCacheMixin"
+    "GeckoLibLazyCacheMixin",
+    "ShipbreakerClientEventMixin",
+    "SplineBodyRendererMixin",
+    "ModelShipbreakerHeadMixin"
   ],
   "injectors": {
     "defaultRequire": 0

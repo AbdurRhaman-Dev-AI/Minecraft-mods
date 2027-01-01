@@ -1,6 +1,7 @@
 package com.abdur.necromancy.client;
 
 import com.abdur.necromancy.NecromancyMod;
+import com.abdur.necromancy.frostworld.RedShipbreaker;
 import com.abdur.necromancy.registry.ModEntities;
 import com.abdur.necromancy.registry.ModItems;
 import com.abdur.necromancy.registry.ModParticles;
@@ -49,6 +50,7 @@ public final class NecromancyClientSetup {
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, ScytheVfxHandler::onLogout);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, FallingLeavesHandler::onClientTick);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, FallingLeavesHandler::onLogout);
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> RedShipbreaker.clearClient());
     }
 
     @SubscribeEvent
