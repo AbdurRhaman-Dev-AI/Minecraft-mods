@@ -213,7 +213,38 @@ DIRECT_MAP = {
 }
 
 # Valid properties for blocks whose replacement might have different state schemas
-SHELF_OR_FULL = {"minecraft:bookshelf", "minecraft:moss_block", "minecraft:moss_carpet", "minecraft:fern", "minecraft:poppy", "minecraft:vine", "minecraft:potted_oak_sapling", "minecraft:crafting_table", "minecraft:stone_bricks"}
+SHELF_OR_FULL = {
+    "minecraft:bookshelf", "minecraft:moss_block", "minecraft:moss_carpet", "minecraft:fern",
+    "minecraft:poppy", "minecraft:vine", "minecraft:potted_oak_sapling", "minecraft:crafting_table",
+    "minecraft:stone_bricks",
+    "minecraft:waxed_copper_block", "minecraft:waxed_exposed_copper",
+    "minecraft:waxed_weathered_copper", "minecraft:waxed_oxidized_copper",
+    "minecraft:copper_block", "minecraft:exposed_copper",
+    "minecraft:weathered_copper", "minecraft:oxidized_copper",
+}
+
+DIAGONAL_PROPS = {"north_east", "north_west", "south_east", "south_west"}
+CARDINAL_PROPS = ("north", "south", "east", "west")
+
+
+def _sanitize_props(block_name: str, props: dict) -> dict:
+    """Strips modded/unsupported blockstate properties and converts diagonal wall booleans to WallSide."""
+    if not props:
+        return {}
+    out = {}
+    is_wall = block_name.endswith("_wall")
+    for k, v in props.items():
+        if k in DIAGONAL_PROPS:
+            continue
+        if block_name == "minecraft:water_cauldron" and k == "boiling":
+            continue
+        if block_name == "minecraft:grindstone" and k == "waterlogged":
+            continue
+        if is_wall and k in CARDINAL_PROPS and v in ("true", "false"):
+            out[k] = "low" if v == "true" else "none"
+            continue
+        out[k] = v
+    return out
 
 
 def load_valid_vanilla_blocks():
@@ -235,20 +266,22 @@ def map_block_state(name: str, props: dict, valid_blocks: set):
             return new_name, {"east": "false", "north": "false", "south": "false", "up": "true", "west": "false"}
         if new_name in SHELF_OR_FULL:
             return new_name, {}
-        return new_name, dict(props)
+        return new_name, _sanitize_props(new_name, dict(props))
     if name.startswith("diagonalfences:minecraft/"):
-        return "minecraft:" + name.split("/", 1)[1], dict(props)
+        new_name = "minecraft:" + name.split("/", 1)[1]
+        return new_name, _sanitize_props(new_name, dict(props))
     if name.startswith("diagonalwalls:minecraft/"):
-        return "minecraft:" + name.split("/", 1)[1], dict(props)
+        new_name = "minecraft:" + name.split("/", 1)[1]
+        return new_name, _sanitize_props(new_name, dict(props))
     if "pale_oak" in name:
         new_name = name.replace("pale_oak", "birch")
         if new_name not in valid_blocks:
             return "minecraft:birch_planks", {}
-        return new_name, dict(props)
+        return new_name, _sanitize_props(new_name, dict(props))
     if name not in valid_blocks:
         # Fallback for any rare unknown modded/future block
         return "minecraft:air", {}
-    return name, dict(props)
+    return name, _sanitize_props(name, dict(props))
 
 
 # ---- Pure-Python NBT Reader & Writer ----

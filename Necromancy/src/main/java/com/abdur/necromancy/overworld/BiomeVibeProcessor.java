@@ -49,7 +49,7 @@ public final class BiomeVibeProcessor extends StructureProcessor {
         String biomePath = biomeHolder.unwrapKey()
                 .map(k -> k.location().toString())
                 .orElse("");
-        int h = hashPos(placed.pos()) & 99; // 0..99 deterministic roll
+        int h = Math.floorMod(hashPos(placed.pos()), 100); // true 0..99 deterministic roll
 
         BlockState swapped = state;
         if (biomeHolder.is(Tags.Biomes.IS_SWAMP) || biomePath.contains("swamp")) {
@@ -69,6 +69,9 @@ public final class BiomeVibeProcessor extends StructureProcessor {
                 BlockState blossom = FloweringTree.foliage(false);
                 if (blossom.hasProperty(LeavesBlock.PERSISTENT)) {
                     blossom = blossom.setValue(LeavesBlock.PERSISTENT, true);
+                }
+                if (state.hasProperty(LeavesBlock.WATERLOGGED) && blossom.hasProperty(LeavesBlock.WATERLOGGED)) {
+                    blossom = blossom.setValue(LeavesBlock.WATERLOGGED, state.getValue(LeavesBlock.WATERLOGGED));
                 }
                 swapped = blossom;
             }

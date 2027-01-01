@@ -743,12 +743,27 @@ public class NecromancyServerTest {
                         var palette = tag.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);
                         assertTrue(palette.size() > 0, nbtPath + " has empty palette");
                         for (int i = 0; i < palette.size(); i++) {
-                            String bn = palette.getCompound(i).getString("Name");
+                            var entry = palette.getCompound(i);
+                            String bn = entry.getString("Name");
                             var rl = net.minecraft.resources.ResourceLocation.tryParse(bn);
                             assertNotNull(rl, nbtPath + " invalid block id: " + bn);
                             assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(rl),
                                     nbtPath + " unknown block: " + bn);
+                            var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(rl);
+                            if (entry.contains("Properties", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                                var propsTag = entry.getCompound("Properties");
+                                for (String key : propsTag.getAllKeys()) {
+                                    var prop = block.getStateDefinition().getProperty(key);
+                                    assertNotNull(prop, nbtPath + " invalid property '" + key + "' on " + bn);
+                                    String val = propsTag.getString(key);
+                                    assertTrue(prop.getValue(val).isPresent(),
+                                            nbtPath + " invalid value '" + val + "' for '" + key + "' on " + bn);
+                                }
+                            }
                         }
+                        // Also run Minecraft's real runtime StructureTemplate loader!
+                        var tmpl = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate();
+                        tmpl.load(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), tag);
                         var blocks = tag.getList("blocks", net.minecraft.nbt.Tag.TAG_COMPOUND);
                         assertTrue(blocks.size() > 0, nbtPath + " has zero blocks");
                         totalTemplates++;
