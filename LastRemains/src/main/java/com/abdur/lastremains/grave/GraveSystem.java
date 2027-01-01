@@ -33,18 +33,6 @@ public final class GraveSystem {
         int y = Math.max(minY, Math.min(maxY, (int) Math.floor(rawPos.y)));
         BlockPos pos = new BlockPos(x, y, z);
 
-        // If inside lava, float up until air/surface
-        if (level.getFluidState(pos).is(FluidTags.LAVA)) {
-            BlockPos scan = pos;
-            for (int i = 0; i < 16 && scan.getY() < maxY; i++) {
-                scan = scan.above();
-                if (!level.getFluidState(scan).is(FluidTags.LAVA) && level.getBlockState(scan).canBeReplaced()) {
-                    pos = scan;
-                    break;
-                }
-            }
-        }
-
         // If killed in the void or falling far down, build/find a safe resting block
         if (rawPos.y < level.getMinBuildHeight() + 1) {
             BlockPos platform = new BlockPos(x, minY, z);
@@ -54,7 +42,29 @@ public final class GraveSystem {
             return new Vec3(x + 0.5D, platform.getY(), z + 0.5D);
         }
 
-        return new Vec3(rawPos.x, Math.max(minY, Math.min(maxY, pos.getY() + 0.05D)), rawPos.z);
+        // If inside lava, float up until air/surface and place a support block underneath
+        if (level.getFluidState(pos).is(FluidTags.LAVA)) {
+            BlockPos scan = pos;
+            for (int i = 0; i < 24 && scan.getY() < maxY; i++) {
+                scan = scan.above();
+                if (!level.getFluidState(scan).is(FluidTags.LAVA) && level.getBlockState(scan).canBeReplaced()) {
+                    BlockPos below = scan.below();
+                    if (level.getFluidState(below).is(FluidTags.LAVA) || level.getBlockState(below).isAir()) {
+                        level.setBlock(below, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                    return new Vec3(x + 0.5D, scan.getY(), z + 0.5D);
+                }
+            }
+            BlockPos below = pos.below();
+            if (level.getFluidState(below).is(FluidTags.LAVA) || level.getBlockState(below).isAir()) {
+                level.setBlock(below, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            return new Vec3(x + 0.5D, pos.getY(), z + 0.5D);
+        }
+
+        // Preserve exact Y on slabs, stairs, carpets, and solid ground
+        double clampedY = Math.max(minY, Math.min(maxY, rawPos.y));
+        return new Vec3(rawPos.x, clampedY, rawPos.z);
     }
 
     /**
@@ -110,7 +120,14 @@ public final class GraveSystem {
                 }
             }
         }
-        return clamped;
+        // Scan upward for the nearest replaceable spot so we never overwrite bedrock/chests/graves
+        for (int y = clamped.getY() + 5; y <= maxY; y++) {
+            BlockPos p = new BlockPos(clamped.getX(), y, clamped.getZ());
+            if (isReplaceableForGrave(level, p)) {
+                return p;
+            }
+        }
+        return null;
     }
 
     private static boolean isReplaceableForGrave(ServerLevel level, BlockPos pos) {

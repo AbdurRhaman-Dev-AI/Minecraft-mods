@@ -78,6 +78,29 @@ public final class CorpseInventory extends SimpleContainer {
             inv.offhand.set(0, ItemStack.EMPTY);
         }
 
+        // Also capture any item held on the player's GUI cursor at the moment of death
+        if (player.containerMenu != null) {
+            ItemStack carried = player.containerMenu.getCarried();
+            if (!carried.isEmpty()) {
+                if (!EnchantmentHelper.has(carried, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+                    ItemStack leftover = addItem(carried.copy());
+                    if (leftover.isEmpty()) {
+                        captured++;
+                    } else {
+                        // Try placing into first completely empty main slot if stacking failed
+                        for (int i = MAIN_START; i < MAIN_START + MAIN_COUNT; i++) {
+                            if (getItem(i).isEmpty()) {
+                                setItem(i, leftover);
+                                captured++;
+                                break;
+                            }
+                        }
+                    }
+                }
+                player.containerMenu.setCarried(ItemStack.EMPTY);
+            }
+        }
+
         if (captured > 0) {
             inv.setChanged();
             setChanged();
@@ -188,27 +211,25 @@ public final class CorpseInventory extends SimpleContainer {
     }
 
     /**
-     * Compact NBT tag containing the 4 armor slots + mainhand + offhand for client visual sync.
+     * Compact NBT tag containing the 4 equipped armor slots for client visual sync.
      */
     public synchronized CompoundTag saveEquipmentSnapshot(HolderLookup.Provider registries) {
-        NonNullList<ItemStack> eq = NonNullList.withSize(6, ItemStack.EMPTY);
+        NonNullList<ItemStack> eq = NonNullList.withSize(ARMOR_COUNT, ItemStack.EMPTY);
         for (int i = 0; i < ARMOR_COUNT; i++) {
             eq.set(i, getItem(ARMOR_START + i));
         }
-        eq.set(4, getItem(0)); // Hotbar slot 0 as mainhand fallback visual
-        eq.set(5, getItem(OFFHAND_SLOT));
         CompoundTag tag = new CompoundTag();
         ContainerHelper.saveAllItems(tag, eq, registries);
         return tag;
     }
 
     public static ItemStack[] loadEquipmentSnapshot(CompoundTag tag, HolderLookup.Provider registries) {
-        NonNullList<ItemStack> eq = NonNullList.withSize(6, ItemStack.EMPTY);
+        NonNullList<ItemStack> eq = NonNullList.withSize(ARMOR_COUNT, ItemStack.EMPTY);
         if (tag != null && !tag.isEmpty()) {
             ContainerHelper.loadAllItems(tag, eq, registries);
         }
-        ItemStack[] arr = new ItemStack[6];
-        for (int i = 0; i < 6; i++) {
+        ItemStack[] arr = new ItemStack[ARMOR_COUNT];
+        for (int i = 0; i < ARMOR_COUNT; i++) {
             arr[i] = eq.get(i);
         }
         return arr;

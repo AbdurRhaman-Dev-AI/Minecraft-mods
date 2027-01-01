@@ -106,7 +106,14 @@ public final class CorpseScreen extends AbstractContainerScreen<CorpseMenu> {
                     case CorpseData.STAGE_DECAYED -> "gui.lastremains.status_decayed";
                     default -> "gui.lastremains.status_fresh";
                 };
-        graphics.drawString(font, Component.translatable(statusKey), 34, 20, 0xFFAFA7BA, false);
+        String subtitle = Component.translatable(statusKey).getString();
+        if (menu.getDeathPos() != null) {
+            String coords = String.format(" (%d,%d,%d)", menu.getDeathPos().getX(), menu.getDeathPos().getY(), menu.getDeathPos().getZ());
+            if (font.width(subtitle + coords) <= 74) {
+                subtitle += coords;
+            }
+        }
+        graphics.drawString(font, subtitle, 34, 20, 0xFFAFA7BA, false);
     }
 
     @Override

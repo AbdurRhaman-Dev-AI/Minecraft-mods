@@ -29,6 +29,8 @@ public final class CorpseModel extends EntityModel<PlayerCorpseEntity> {
             ResourceLocation.fromNamespaceAndPath(LastRemainsMod.MODID, "player_corpse"), "armor_inner");
     public static final ModelLayerLocation ARMOR_OUTER_LAYER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(LastRemainsMod.MODID, "player_corpse"), "armor_outer");
+    public static final ModelLayerLocation SKELETON_LAYER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(LastRemainsMod.MODID, "player_corpse"), "skeleton");
 
     private final ModelPart head;
     private final ModelPart hat;

@@ -48,6 +48,8 @@ public final class CorpseConfig {
                 .define("safePlacementEnabled", true);
         NOTIFY_COORDS_ON_DEATH = common.comment("Send the player their exact death coordinates and dimension in chat.")
                 .define("notifyCoordinatesOnDeath", true);
+        RANDOM_POSES_ENABLED = common.comment("Use one of 5 random death poses. When false, always uses BACK_DEATH.")
+                .define("randomPosesEnabled", true);
         AUTO_DESPAWN_EMPTY_SECONDS = common.comment("Seconds after becoming empty before a corpse fades away (0 = stay until buried or expired).")
                 .defineInRange("autoDespawnEmptySeconds", 0, 0, 3600);
         common.pop();
@@ -77,9 +79,7 @@ public final class CorpseConfig {
         client.push("visuals");
         DEATH_ANIMATION_ENABLED = client.comment("Play the short falling/settling animation when a corpse spawns.")
                 .define("deathAnimationEnabled", true);
-        RANDOM_POSES_ENABLED = client.comment("Use one of 5 random death poses. When false, always uses BACK_DEATH.")
-                .define("randomPosesEnabled", true);
-        ARMOR_RENDERING_ENABLED = client.comment("Render equipped armor and held items on the corpse.")
+        ARMOR_RENDERING_ENABLED = client.comment("Render equipped armor layers on the corpse (supports dyed leather armor).")
                 .define("armorRenderingEnabled", true);
         SOUL_PARTICLES_ENABLED = client.comment("Spawn subtle floating soul marker particles above corpses.")
                 .define("soulParticlesEnabled", true);
@@ -149,7 +149,7 @@ public final class CorpseConfig {
     }
 
     public static boolean isRandomPosesEnabled() {
-        return CLIENT_SPEC.isLoaded() ? RANDOM_POSES_ENABLED.get() : true;
+        return COMMON_SPEC.isLoaded() ? RANDOM_POSES_ENABLED.get() : true;
     }
 
     public static boolean isArmorRenderingEnabled() {

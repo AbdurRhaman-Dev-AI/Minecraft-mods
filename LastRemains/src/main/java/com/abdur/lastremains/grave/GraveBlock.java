@@ -38,13 +38,13 @@ public final class GraveBlock extends BaseEntityBlock {
     public static final MapCodec<GraveBlock> CODEC = simpleCodec(GraveBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    private static final VoxelShape SHAPE_NS = Shapes.or(
+    private static final VoxelShape SHAPE_NORTH = Shapes.or(
             Block.box(2.0D, 0.0D, 1.0D, 14.0D, 2.0D, 15.0D),
             Block.box(3.0D, 2.0D, 11.0D, 13.0D, 14.0D, 14.0D)
     );
-    private static final VoxelShape SHAPE_EW = Shapes.or(
+    private static final VoxelShape SHAPE_EAST = Shapes.or(
             Block.box(1.0D, 0.0D, 2.0D, 15.0D, 2.0D, 14.0D),
-            Block.box(11.0D, 2.0D, 3.0D, 14.0D, 14.0D, 13.0D)
+            Block.box(2.0D, 2.0D, 3.0D, 5.0D, 14.0D, 13.0D)
     );
     private static final VoxelShape SHAPE_SOUTH = Shapes.or(
             Block.box(2.0D, 0.0D, 1.0D, 14.0D, 2.0D, 15.0D),
@@ -52,7 +52,7 @@ public final class GraveBlock extends BaseEntityBlock {
     );
     private static final VoxelShape SHAPE_WEST = Shapes.or(
             Block.box(1.0D, 0.0D, 2.0D, 15.0D, 2.0D, 14.0D),
-            Block.box(2.0D, 2.0D, 3.0D, 5.0D, 14.0D, 13.0D)
+            Block.box(11.0D, 2.0D, 3.0D, 14.0D, 14.0D, 13.0D)
     );
 
     public GraveBlock() {
@@ -92,9 +92,9 @@ public final class GraveBlock extends BaseEntityBlock {
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(FACING)) {
             case SOUTH -> SHAPE_SOUTH;
-            case EAST -> SHAPE_EW;
+            case EAST -> SHAPE_EAST;
             case WEST -> SHAPE_WEST;
-            default -> SHAPE_NS;
+            default -> SHAPE_NORTH;
         };
     }
 
@@ -124,7 +124,7 @@ public final class GraveBlock extends BaseEntityBlock {
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof GraveBlockEntity grave) {
             long now = player.level().getGameTime();
-            if (!grave.getCorpseData().canAccess(player, now) && !grave.getCorpseInventory().isCompletelyEmpty()) {
+            if (!grave.getCorpseData().canAccess(player, now) && grave.hasStoredItems()) {
                 return 0.0F;
             }
         }
@@ -133,7 +133,7 @@ public final class GraveBlock extends BaseEntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof GraveBlockEntity grave) {
+        if (!level.isClientSide && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof GraveBlockEntity grave) {
             CorpseInventory inv = grave.getCorpseInventory();
             for (int i = 0; i < CorpseInventory.SLOT_COUNT; i++) {
                 ItemStack stack = inv.getItem(i);

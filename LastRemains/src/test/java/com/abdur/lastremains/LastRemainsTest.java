@@ -6,21 +6,28 @@ import com.abdur.lastremains.config.CorpseConfig;
 import com.abdur.lastremains.data.CorpseData;
 import com.abdur.lastremains.data.DeathHistorySavedData;
 import com.abdur.lastremains.entity.PlayerCorpseEntity;
+import com.abdur.lastremains.grave.GraveBlock;
 import com.abdur.lastremains.grave.GraveBlockEntity;
-import com.abdur.lastremains.grave.GraveSystem;
 import com.abdur.lastremains.inventory.CorpseInventory;
 import com.abdur.lastremains.registry.ModRegistries;
 import com.mojang.authlib.GameProfile;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -127,13 +134,11 @@ public class LastRemainsTest {
         assertEquals(Items.DIAMOND_HELMET, reloaded.getItem(39).getItem());
         assertEquals(Items.TOTEM_OF_UNDYING, reloaded.getItem(40).getItem());
 
-        // Verify equipment snapshot round-trip (4 armor + mainhand + offhand)
+        // Verify equipment snapshot round-trip (4 armor slots only)
         CompoundTag eqTag = reloaded.saveEquipmentSnapshot(server.registryAccess());
         ItemStack[] eq = CorpseInventory.loadEquipmentSnapshot(eqTag, server.registryAccess());
-        assertEquals(6, eq.length);
+        assertEquals(4, eq.length);
         assertEquals(Items.DIAMOND_HELMET, eq[3].getItem());
-        assertEquals(Items.DIAMOND_SWORD, eq[4].getItem());
-        assertEquals(Items.TOTEM_OF_UNDYING, eq[5].getItem());
 
         // Verify atomic moveAllTo (corpse creation & corpse-to-grave conversion) has ZERO loss & ZERO duplication
         CorpseInventory corpseInv = new CorpseInventory();
@@ -164,5 +169,71 @@ public class LastRemainsTest {
         assertEquals(1, reloadedHist.getEntries(owner).size());
         assertEquals(data.getCorpseId(), reloadedHist.getEntries(owner).get(0).corpseId());
         assertEquals(new BlockPos(0, 100, 0), reloadedHist.getEntries(owner).get(0).pos());
+    }
+
+    @Test
+    void testGraveShapesClientItemCountAndHistoryCap(MinecraftServer server) {
+        GraveBlock block = ModRegistries.GRAVE_BLOCK.get();
+
+        // Headstone rotates with model: NORTH->Z>0.6, SOUTH->Z<0.4, EAST->X<0.4, WEST->X>0.6
+        VoxelShape north = block.getShape(block.defaultBlockState().setValue(GraveBlock.FACING, Direction.NORTH), EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+        VoxelShape south = block.getShape(block.defaultBlockState().setValue(GraveBlock.FACING, Direction.SOUTH), EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+        VoxelShape east = block.getShape(block.defaultBlockState().setValue(GraveBlock.FACING, Direction.EAST), EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+        VoxelShape west = block.getShape(block.defaultBlockState().setValue(GraveBlock.FACING, Direction.WEST), EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+
+        // Check upper headstone slab bounds (y > 0.5)
+        assertTrue(north.toAabbs().stream().anyMatch(b -> b.maxY > 0.5D && b.minZ > 0.6D), "NORTH headstone must be at high Z");
+        assertTrue(south.toAabbs().stream().anyMatch(b -> b.maxY > 0.5D && b.maxZ < 0.4D), "SOUTH headstone must be at low Z");
+        assertTrue(east.toAabbs().stream().anyMatch(b -> b.maxY > 0.5D && b.maxX < 0.4D), "EAST headstone must be at low X (matches y:90 rotation)");
+        assertTrue(west.toAabbs().stream().anyMatch(b -> b.maxY > 0.5D && b.minX > 0.6D), "WEST headstone must be at high X (matches y:270 rotation)");
+
+        // Verify DeathHistorySavedData enforces MAX_ENTRIES_PER_PLAYER = 20 cap
+        UUID player = UUID.randomUUID();
+        DeathHistorySavedData history = new DeathHistorySavedData();
+        for (int i = 0; i < 25; i++) {
+            CorpseData d = new CorpseData(
+                    UUID.randomUUID(), player, "CapTester",
+                    new ResolvableProfile(new GameProfile(player, "CapTester")),
+                    i * 20L, i * 1000L, new BlockPos(i, 64, 0),
+                    ResourceLocation.withDefaultNamespace("overworld"), CorpsePose.BACK_DEATH, 0.0F, false
+            );
+            history.record(player, d);
+        }
+        assertEquals(20, history.getEntries(player).size(), "History must cap at 20 entries per player");
+        assertEquals(24, history.getEntries(player).get(0).pos().getX(), "Most recent death must be first");
+
+        // Verify randomPosesEnabled getter works safely in COMMON config
+        assertTrue(CorpseConfig.isRandomPosesEnabled());
+    }
+
+    @Test
+    void testModLogoAndManifest() throws Exception {
+        ClassLoader cl = LastRemainsMod.class.getClassLoader();
+        for (String name : new String[]{"logo.png", "pack.png"}) {
+            boolean found512 = false;
+            var urls = cl.getResources(name);
+            while (urls.hasMoreElements()) {
+                try (InputStream is = urls.nextElement().openStream()) {
+                    BufferedImage img = ImageIO.read(is);
+                    if (img != null && img.getWidth() == 512 && img.getHeight() == 512) {
+                        found512 = true;
+                        break;
+                    }
+                }
+            }
+            assertTrue(found512, "Missing mod's 512x512 " + name + " on classpath");
+        }
+        boolean foundLogo = false;
+        var urls = cl.getResources("META-INF/neoforge.mods.toml");
+        while (urls.hasMoreElements()) {
+            try (InputStream is = urls.nextElement().openStream()) {
+                String txt = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                if (txt.contains("modId = \"lastremains\"") && txt.contains("logoFile = \"logo.png\"")) {
+                    foundLogo = true;
+                    break;
+                }
+            }
+        }
+        assertTrue(foundLogo, "META-INF/neoforge.mods.toml must declare logoFile = \"logo.png\"");
     }
 }

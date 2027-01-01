@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class GraveBlockEntity extends BlockEntity implements CorpseContainerAccess, MenuProvider {
     private CorpseData data = CorpseData.createDefault();
     private final CorpseInventory inventory = new CorpseInventory();
+    private int clientItemCount = 0;
 
     public GraveBlockEntity(BlockPos pos, BlockState state) {
         super(ModRegistries.GRAVE_BLOCK_ENTITY.get(), pos, state);
@@ -53,6 +54,16 @@ public final class GraveBlockEntity extends BlockEntity implements CorpseContain
         if (tag.contains("Inventory", Tag.TAG_COMPOUND)) {
             this.inventory.load(tag.getCompound("Inventory"), registries);
         }
+        if (tag.contains("ItemCount", Tag.TAG_INT)) {
+            this.clientItemCount = tag.getInt("ItemCount");
+        }
+    }
+
+    public boolean hasStoredItems() {
+        if (level != null && level.isClientSide) {
+            return clientItemCount > 0;
+        }
+        return !inventory.isCompletelyEmpty();
     }
 
     @Override

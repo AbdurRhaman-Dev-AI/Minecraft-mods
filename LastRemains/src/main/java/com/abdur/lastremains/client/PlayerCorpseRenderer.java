@@ -29,6 +29,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.neoforged.neoforge.client.ClientHooks;
 
@@ -48,6 +49,7 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
 
     private final CorpseModel classicModel;
     private final CorpseModel slimModel;
+    private final HumanoidModel<?> skeletonModel;
     private final HumanoidModel<?> innerArmor;
     private final HumanoidModel<?> outerArmor;
 
@@ -55,6 +57,7 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         super(context);
         this.classicModel = new CorpseModel(context.bakeLayer(CorpseModel.CLASSIC_LAYER));
         this.slimModel = new CorpseModel(context.bakeLayer(CorpseModel.SLIM_LAYER));
+        this.skeletonModel = new HumanoidModel<>(context.bakeLayer(CorpseModel.SKELETON_LAYER));
         this.innerArmor = new HumanoidModel<>(context.bakeLayer(CorpseModel.ARMOR_INNER_LAYER));
         this.outerArmor = new HumanoidModel<>(context.bakeLayer(CorpseModel.ARMOR_OUTER_LAYER));
         this.shadowRadius = 0.65F;
@@ -98,10 +101,19 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         poseStack.translate(0.0F, -1.501F, 0.0F);
 
         model.applyPose(pose, clampedSettle);
-        model.setAllVisible(true);
 
-        VertexConsumer bodyConsumer = buffer.getBuffer(RenderType.entityTranslucent(bodyTex));
-        model.renderToBuffer(poseStack, bodyConsumer, packedLight, OverlayTexture.NO_OVERLAY, tint);
+        if (stage >= CorpseData.STAGE_SKELETON) {
+            // Use dedicated 64x32 model so vanilla skeleton.png UVs map accurately
+            model.copyPoseTo(skeletonModel);
+            skeletonModel.setAllVisible(true);
+            skeletonModel.hat.visible = false;
+            VertexConsumer skelConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(SKELETON_TEXTURE));
+            skeletonModel.renderToBuffer(poseStack, skelConsumer, packedLight, OverlayTexture.NO_OVERLAY, FRESH_TINT);
+        } else {
+            model.setAllVisible(true);
+            VertexConsumer bodyConsumer = buffer.getBuffer(RenderType.entityTranslucent(bodyTex));
+            model.renderToBuffer(poseStack, bodyConsumer, packedLight, OverlayTexture.NO_OVERLAY, tint);
+        }
 
         // Render equipped armor layers in all stages (stays visible over skeleton too!)
         if (CorpseConfig.isArmorRenderingEnabled()) {
@@ -112,18 +124,20 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
     }
 
     private void applyGroundTransform(PoseStack poseStack, CorpsePose pose, float settle) {
+        // After scale(-1, -1, 1) the face points toward -Z, so XP +90 lies face-up on back
+        // and XP -90 lies face-down. Y=0.26 clears the ground plane cleanly without clipping.
         switch (pose) {
             case BACK_DEATH -> {
-                poseStack.translate(0.0F, Mth.lerp(settle, 0.0F, 0.14F), Mth.lerp(settle, 0.0F, -0.72F));
-                poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(settle, 0.0F, -90.0F)));
-            }
-            case FACE_DOWN -> {
-                poseStack.translate(0.0F, Mth.lerp(settle, 0.0F, 0.14F), Mth.lerp(settle, 0.0F, 0.72F));
+                poseStack.translate(0.0F, Mth.lerp(settle, 0.0F, 0.26F), Mth.lerp(settle, 0.0F, -0.72F));
                 poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(settle, 0.0F, 90.0F)));
             }
-            case SIDE_DEATH -> {
-                poseStack.translate(Mth.lerp(settle, 0.0F, 0.12F), Mth.lerp(settle, 0.0F, 0.22F), Mth.lerp(settle, 0.0F, -0.58F));
+            case FACE_DOWN -> {
+                poseStack.translate(0.0F, Mth.lerp(settle, 0.0F, 0.26F), Mth.lerp(settle, 0.0F, 0.72F));
                 poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(settle, 0.0F, -90.0F)));
+            }
+            case SIDE_DEATH -> {
+                poseStack.translate(Mth.lerp(settle, 0.0F, 0.12F), Mth.lerp(settle, 0.0F, 0.28F), Mth.lerp(settle, 0.0F, -0.58F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(settle, 0.0F, 90.0F)));
                 poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(settle, 0.0F, 72.0F)));
             }
             case KNEELING_DEATH -> {
@@ -131,8 +145,8 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
                 poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(settle, 0.0F, 18.0F)));
             }
             case COMBAT_DEATH -> {
-                poseStack.translate(0.0F, Mth.lerp(settle, 0.0F, 0.14F), Mth.lerp(settle, 0.0F, -0.75F));
-                poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(settle, 0.0F, -90.0F)));
+                poseStack.translate(0.0F, Mth.lerp(settle, 0.0F, 0.26F), Mth.lerp(settle, 0.0F, -0.75F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(settle, 0.0F, 90.0F)));
                 poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(settle, 0.0F, -18.0F)));
             }
         }
@@ -163,8 +177,11 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
 
             for (ArmorMaterial.Layer layer : armorItem.getMaterial().value().layers()) {
                 ResourceLocation tex = ClientHooks.getArmorTexture(entity, stack, layer, isInner, slot);
+                int color = layer.dyeable()
+                        ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(stack, -6265536))
+                        : 0xFFFFFFFF;
                 VertexConsumer vc = buffer.getBuffer(RenderType.armorCutoutNoCull(tex));
-                armorModel.renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                armorModel.renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, color);
             }
         }
     }
@@ -207,7 +224,9 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         GameProfile gp = profile != null ? profile.gameProfile() : new GameProfile(uuid, name != null ? name : "Unknown");
         if (profile != null && !profile.isResolved()) {
             CompletableFuture<ResolvableProfile> future = RESOLVED_CACHE.computeIfAbsent(uuid, k -> profile.resolve());
-            if (future.isDone() && !future.isCompletedExceptionally()) {
+            if (future.isCompletedExceptionally()) {
+                RESOLVED_CACHE.remove(uuid, future);
+            } else if (future.isDone()) {
                 ResolvableProfile resolved = future.getNow(null);
                 if (resolved != null && resolved.gameProfile() != null) {
                     gp = resolved.gameProfile();

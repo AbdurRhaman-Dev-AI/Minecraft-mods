@@ -24,6 +24,8 @@ public final class LastRemainsClient {
                 () -> LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(0.5F), 0.0F), 64, 32));
         event.registerLayerDefinition(CorpseModel.ARMOR_OUTER_LAYER,
                 () -> LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(1.0F), 0.0F), 64, 32));
+        event.registerLayerDefinition(CorpseModel.SKELETON_LAYER,
+                () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 32));
     }
 
     @SubscribeEvent

@@ -71,6 +71,11 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
     private final CorpseInventory inventory = new CorpseInventory();
     private int emptyTicks = 0;
 
+    // Client-side caches to eliminate per-frame NBT deserialization and 10-tick animation stutter
+    private ResolvableProfile cachedClientProfile;
+    private ItemStack[] cachedClientEquipment;
+    private int clientAnimTicks = -1;
+
     public PlayerCorpseEntity(EntityType<? extends PlayerCorpseEntity> type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
@@ -135,6 +140,13 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
         }
 
         if (level().isClientSide) {
+            if (clientAnimTicks < 0) {
+                long deathTime = entityData.get(DEATH_GAME_TIME);
+                long elapsed = deathTime > 0L ? Math.max(0L, level().getGameTime() - deathTime) : 0L;
+                clientAnimTicks = (int) Math.min(CorpseAnimation.SETTLE_DURATION_TICKS, elapsed);
+            } else if (clientAnimTicks < CorpseAnimation.SETTLE_DURATION_TICKS) {
+                clientAnimTicks++;
+            }
             tickClientParticles();
             return;
         }
@@ -179,7 +191,7 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
     }
 
     private void tickClientParticles() {
-        int anim = entityData.get(ANIM_TICKS);
+        int anim = getAnimTicks();
         if (CorpseConfig.isDeathAnimationEnabled() && CorpseAnimation.shouldEmitImpactDust(anim)) {
             for (int i = 0; i < 2; i++) {
                 double ox = (random.nextDouble() - 0.5D) * 0.9D;
@@ -360,7 +372,19 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
         return new CorpseMenu(containerId, playerInventory, this);
     }
 
-    // ---- Client-safe synced getters ----
+    // ---- Client-safe synced getters (cached, invalidated on sync updates) ----
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (PROFILE_TAG.equals(key) || OWNER_UUID.equals(key) || OWNER_NAME.equals(key)) {
+            cachedClientProfile = null;
+        } else if (EQUIPMENT_TAG.equals(key)) {
+            cachedClientEquipment = null;
+        } else if (ANIM_TICKS.equals(key) && level().isClientSide && clientAnimTicks < 0) {
+            clientAnimTicks = entityData.get(ANIM_TICKS);
+        }
+    }
 
     public UUID getClientOwnerUuid() {
         return entityData.get(OWNER_UUID).orElse(data.getOwnerUuid());
@@ -371,13 +395,15 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
     }
 
     public ResolvableProfile getClientProfile() {
-        CompoundTag tag = entityData.get(PROFILE_TAG);
-        UUID uuid = getClientOwnerUuid();
-        String name = getClientOwnerName();
-        if (tag == null || tag.isEmpty()) {
-            return new ResolvableProfile(new GameProfile(uuid, name));
+        if (cachedClientProfile == null) {
+            CompoundTag tag = entityData.get(PROFILE_TAG);
+            UUID uuid = getClientOwnerUuid();
+            String name = getClientOwnerName();
+            cachedClientProfile = (tag == null || tag.isEmpty())
+                    ? new ResolvableProfile(new GameProfile(uuid, name))
+                    : CorpseData.decodeProfile(tag, uuid, name);
         }
-        return CorpseData.decodeProfile(tag, uuid, name);
+        return cachedClientProfile;
     }
 
     public CorpsePose getClientPose() {
@@ -385,6 +411,9 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
     }
 
     public int getAnimTicks() {
+        if (level().isClientSide && clientAnimTicks >= 0) {
+            return clientAnimTicks;
+        }
         return entityData.get(ANIM_TICKS);
     }
 
@@ -397,6 +426,10 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
     }
 
     public ItemStack[] getClientEquipment() {
-        return CorpseInventory.loadEquipmentSnapshot(entityData.get(EQUIPMENT_TAG), level().registryAccess());
+        if (cachedClientEquipment == null) {
+            cachedClientEquipment = CorpseInventory.loadEquipmentSnapshot(
+                    entityData.get(EQUIPMENT_TAG), level().registryAccess());
+        }
+        return cachedClientEquipment;
     }
 }
