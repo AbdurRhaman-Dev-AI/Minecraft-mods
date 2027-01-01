@@ -1,0 +1,402 @@
+package com.abdur.lastremains.entity;
+
+import com.abdur.lastremains.animation.CorpseAnimation;
+import com.abdur.lastremains.animation.CorpsePose;
+import com.abdur.lastremains.config.CorpseConfig;
+import com.abdur.lastremains.data.CorpseData;
+import com.abdur.lastremains.grave.GraveSystem;
+import com.abdur.lastremains.inventory.CorpseContainerAccess;
+import com.abdur.lastremains.inventory.CorpseInventory;
+import com.abdur.lastremains.inventory.CorpseMenu;
+import com.abdur.lastremains.registry.ModRegistries;
+import com.mojang.authlib.GameProfile;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Persistent grounded player corpse entity storing the dead player's profile, pose,
+ * decay stage, and 41-slot recoverable inventory. Fire, lava, void, and damage immune.
+ */
+public final class PlayerCorpseEntity extends Entity implements CorpseContainerAccess, MenuProvider {
+    private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<String> OWNER_NAME =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<CompoundTag> PROFILE_TAG =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Integer> POSE_ID =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DEATH_GAME_TIME =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> DECAY_STAGE =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ANIM_TICKS =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<CompoundTag> EQUIPMENT_TAG =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Boolean> SLIM_MODEL =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DEATH_YAW =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.FLOAT);
+
+    private CorpseData data = CorpseData.createDefault();
+    private final CorpseInventory inventory = new CorpseInventory();
+    private int emptyTicks = 0;
+
+    public PlayerCorpseEntity(EntityType<? extends PlayerCorpseEntity> type, Level level) {
+        super(type, level);
+        this.blocksBuilding = true;
+    }
+
+    public static PlayerCorpseEntity create(ServerLevel level, CorpseData data, CorpseInventory capturedInventory) {
+        PlayerCorpseEntity entity = ModRegistries.PLAYER_CORPSE.get().create(level);
+        if (entity == null) {
+            throw new IllegalStateException("Failed to create PlayerCorpseEntity");
+        }
+        entity.data = CorpseData.copyOf(data);
+        capturedInventory.moveAllTo(entity.inventory);
+        entity.setYRot(data.getDeathYaw());
+        entity.syncAllFromData();
+        entity.syncEquipmentSnapshot();
+        return entity;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(OWNER_UUID, Optional.empty());
+        builder.define(OWNER_NAME, "Unknown");
+        builder.define(PROFILE_TAG, new CompoundTag());
+        builder.define(POSE_ID, CorpsePose.BACK_DEATH.getId());
+        builder.define(DEATH_GAME_TIME, 0L);
+        builder.define(DECAY_STAGE, CorpseData.STAGE_FRESH);
+        builder.define(ANIM_TICKS, 0);
+        builder.define(EQUIPMENT_TAG, new CompoundTag());
+        builder.define(SLIM_MODEL, false);
+        builder.define(DEATH_YAW, 0.0F);
+    }
+
+    private void syncAllFromData() {
+        entityData.set(OWNER_UUID, Optional.of(data.getOwnerUuid()));
+        entityData.set(OWNER_NAME, data.getOwnerName());
+        entityData.set(PROFILE_TAG, CorpseData.encodeProfile(data.getProfile()));
+        entityData.set(POSE_ID, data.getPose().getId());
+        entityData.set(DEATH_GAME_TIME, data.getDeathGameTime());
+        entityData.set(DECAY_STAGE, data.computeDecayStage(level().getGameTime()));
+        entityData.set(SLIM_MODEL, data.isSlimModel());
+        entityData.set(DEATH_YAW, data.getDeathYaw());
+    }
+
+    public void syncEquipmentSnapshot() {
+        if (!level().isClientSide) {
+            entityData.set(EQUIPMENT_TAG, inventory.saveEquipmentSnapshot(level().registryAccess()));
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        // Gently settle onto ground if spawned slightly airborne
+        if (!isNoGravity()) {
+            Vec3 motion = getDeltaMovement();
+            double dy = onGround() ? Math.max(0.0D, motion.y) : Math.max(-0.6D, motion.y - 0.06D);
+            setDeltaMovement(motion.x * 0.6D, dy, motion.z * 0.6D);
+            if (getDeltaMovement().lengthSqr() > 1.0E-6D || !onGround()) {
+                move(MoverType.SELF, getDeltaMovement());
+            }
+        }
+
+        if (level().isClientSide) {
+            tickClientParticles();
+            return;
+        }
+
+        // Advance settling animation ticks up to SETTLE_DURATION_TICKS
+        int anim = entityData.get(ANIM_TICKS);
+        if (anim < CorpseAnimation.SETTLE_DURATION_TICKS) {
+            entityData.set(ANIM_TICKS, anim + 1);
+        }
+
+        // Safety net if entity somehow falls below build min
+        if (getY() < level().getMinBuildHeight() + 1) {
+            setPos(getX(), level().getMinBuildHeight() + 2.0D, getZ());
+            setDeltaMovement(Vec3.ZERO);
+        }
+
+        // Low-overhead server checks once per second
+        if (tickCount % 20 != 0) {
+            return;
+        }
+
+        long now = level().getGameTime();
+        int newStage = data.computeDecayStage(now);
+        if (newStage != entityData.get(DECAY_STAGE)) {
+            entityData.set(DECAY_STAGE, newStage);
+        }
+
+        if (CorpseConfig.isGraveConversionEnabled() && data.isExpired(now)) {
+            GraveSystem.convertCorpseToGrave(this);
+            return;
+        }
+
+        int emptyDespawnSeconds = CorpseConfig.getAutoDespawnEmptySeconds();
+        if (emptyDespawnSeconds > 0 && inventory.isCompletelyEmpty()) {
+            emptyTicks += 20;
+            if (emptyTicks >= emptyDespawnSeconds * 20) {
+                discard();
+            }
+        } else {
+            emptyTicks = 0;
+        }
+    }
+
+    private void tickClientParticles() {
+        int anim = entityData.get(ANIM_TICKS);
+        if (CorpseConfig.isDeathAnimationEnabled() && CorpseAnimation.shouldEmitImpactDust(anim)) {
+            for (int i = 0; i < 2; i++) {
+                double ox = (random.nextDouble() - 0.5D) * 0.9D;
+                double oz = (random.nextDouble() - 0.5D) * 0.9D;
+                level().addParticle(ParticleTypes.POOF, getX() + ox, getY() + 0.08D, getZ() + oz, 0.0D, 0.02D, 0.0D);
+            }
+        }
+
+        if (CorpseConfig.isSoulParticlesEnabled()) {
+            int interval = CorpseConfig.getSoulParticleIntervalTicks();
+            if (tickCount % interval == 0) {
+                double ox = (random.nextDouble() - 0.5D) * 0.45D;
+                double oz = (random.nextDouble() - 0.5D) * 0.45D;
+                level().addParticle(
+                        getDecayStage() >= CorpseData.STAGE_DECAYED ? ParticleTypes.SOUL : ParticleTypes.SOUL_FIRE_FLAME,
+                        getX() + ox, getY() + 0.45D, getZ() + oz, 0.0D, 0.03D, 0.0D
+                );
+            }
+        }
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        if (level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.PASS;
+        }
+
+        long now = level().getGameTime();
+        if (!data.canAccess(serverPlayer, now)) {
+            sendProtectionMessage(serverPlayer, data, now);
+            return InteractionResult.FAIL;
+        }
+
+        ItemStack held = serverPlayer.getItemInHand(hand);
+        if (CorpseConfig.isBurialEnabled() && held.getItem() instanceof ShovelItem) {
+            if (tryBury(serverPlayer)) {
+                return InteractionResult.CONSUME;
+            }
+        }
+
+        serverPlayer.openMenu(this, buf -> CorpseMenu.writeOpenData(buf, this, now));
+        return InteractionResult.CONSUME;
+    }
+
+    public static void sendProtectionMessage(ServerPlayer player, CorpseData data, long now) {
+        long rem = data.remainingProtectionSeconds(now);
+        Component msg;
+        if (rem < 0L) {
+            msg = Component.translatable("message.lastremains.protected_owner", data.getOwnerName())
+                    .withStyle(ChatFormatting.RED);
+        } else {
+            msg = Component.translatable("message.lastremains.protected_timer", data.getOwnerName(), formatDuration(rem))
+                    .withStyle(ChatFormatting.GOLD);
+        }
+        player.displayClientMessage(msg, true);
+    }
+
+    public static String formatDuration(long seconds) {
+        long m = seconds / 60L;
+        long s = seconds % 60L;
+        return m > 0 ? String.format("%dm %02ds", m, s) : String.format("%ds", s);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return false;
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return true;
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        this.data = CorpseData.load(tag, level().registryAccess());
+        if (tag.contains("Inventory", Tag.TAG_COMPOUND)) {
+            this.inventory.load(tag.getCompound("Inventory"), level().registryAccess());
+        }
+        entityData.set(ANIM_TICKS, tag.getInt("AnimTicks"));
+        this.emptyTicks = tag.getInt("EmptyTicks");
+        syncAllFromData();
+        syncEquipmentSnapshot();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        data.save(tag, level().registryAccess());
+        tag.put("Inventory", inventory.save(new CompoundTag(), level().registryAccess()));
+        tag.putInt("AnimTicks", entityData.get(ANIM_TICKS));
+        tag.putInt("EmptyTicks", emptyTicks);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 4096.0D;
+    }
+
+    @Override
+    public CorpseInventory getCorpseInventory() {
+        return inventory;
+    }
+
+    @Override
+    public CorpseData getCorpseData() {
+        return data;
+    }
+
+    @Override
+    public int getDecayStage() {
+        return entityData.get(DECAY_STAGE);
+    }
+
+    @Override
+    public boolean isGrave() {
+        return false;
+    }
+
+    @Override
+    public boolean isStillValidFor(Player player) {
+        return !isRemoved()
+                && player.distanceToSqr(this) <= 64.0D
+                && data.canAccess(player, level().getGameTime());
+    }
+
+    @Override
+    public boolean tryBury(ServerPlayer actor) {
+        if (isRemoved() || !(level() instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        BlockPos placed = GraveSystem.convertCorpseToGrave(this);
+        if (placed != null) {
+            serverLevel.playSound(null, placed, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.9F, 0.85F);
+            actor.displayClientMessage(
+                    Component.translatable("message.lastremains.buried", data.getOwnerName()).withStyle(ChatFormatting.GRAY),
+                    true
+            );
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void markContainerDirty() {
+        syncEquipmentSnapshot();
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("entity.lastremains.player_corpse.named", getClientOwnerName());
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new CorpseMenu(containerId, playerInventory, this);
+    }
+
+    // ---- Client-safe synced getters ----
+
+    public UUID getClientOwnerUuid() {
+        return entityData.get(OWNER_UUID).orElse(data.getOwnerUuid());
+    }
+
+    public String getClientOwnerName() {
+        return entityData.get(OWNER_NAME);
+    }
+
+    public ResolvableProfile getClientProfile() {
+        CompoundTag tag = entityData.get(PROFILE_TAG);
+        UUID uuid = getClientOwnerUuid();
+        String name = getClientOwnerName();
+        if (tag == null || tag.isEmpty()) {
+            return new ResolvableProfile(new GameProfile(uuid, name));
+        }
+        return CorpseData.decodeProfile(tag, uuid, name);
+    }
+
+    public CorpsePose getClientPose() {
+        return CorpsePose.byId(entityData.get(POSE_ID));
+    }
+
+    public int getAnimTicks() {
+        return entityData.get(ANIM_TICKS);
+    }
+
+    public boolean isClientSlimModel() {
+        return entityData.get(SLIM_MODEL);
+    }
+
+    public float getClientDeathYaw() {
+        return entityData.get(DEATH_YAW);
+    }
+
+    public ItemStack[] getClientEquipment() {
+        return CorpseInventory.loadEquipmentSnapshot(entityData.get(EQUIPMENT_TAG), level().registryAccess());
+    }
+}

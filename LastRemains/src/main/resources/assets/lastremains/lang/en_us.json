@@ -1,0 +1,18 @@
+{
+  "entity.lastremains.player_corpse": "Player Corpse",
+  "entity.lastremains.player_corpse.named": "%s's Corpse",
+  "block.lastremains.grave": "Player Grave",
+  "block.lastremains.grave.named": "%s's Grave",
+  "gui.lastremains.take_all": "Take All",
+  "gui.lastremains.bury": "Bury",
+  "gui.lastremains.status_fresh": "Fresh Body",
+  "gui.lastremains.status_decayed": "Decayed",
+  "gui.lastremains.status_skeleton": "Skeleton",
+  "gui.lastremains.status_grave": "Grave",
+  "message.lastremains.death_coords": "Your remains rest at %s, %s, %s (%s).",
+  "message.lastremains.protected_owner": "These remains belong to %s.",
+  "message.lastremains.protected_timer": "Protected (%s's remains) - unlocks in %s.",
+  "message.lastremains.buried": "%s's remains have been laid to rest.",
+  "command.lastremains.empty": "No recorded deaths yet.",
+  "command.lastremains.header": "Your last %s recorded death(s):"
+}

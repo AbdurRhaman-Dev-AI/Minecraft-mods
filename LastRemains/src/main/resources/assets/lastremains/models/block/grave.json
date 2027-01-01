@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "lastremains:block/grave_stone",
+    "dirt": "lastremains:block/grave_dirt",
+    "particle": "lastremains:block/grave_stone"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 1],
+      "to": [14, 2, 15],
+      "faces": {
+        "north": { "uv": [2, 14, 14, 16], "texture": "#dirt" },
+        "south": { "uv": [2, 14, 14, 16], "texture": "#dirt" },
+        "east":  { "uv": [1, 14, 15, 16], "texture": "#dirt" },
+        "west":  { "uv": [1, 14, 15, 16], "texture": "#dirt" },
+        "up":    { "uv": [2, 1, 14, 15], "texture": "#dirt" },
+        "down":  { "uv": [2, 1, 14, 15], "texture": "#dirt", "cullface": "down" }
+      }
+    },
+    {
+      "from": [3, 2, 11],
+      "to": [13, 13, 14],
+      "faces": {
+        "north": { "uv": [3, 3, 13, 14], "texture": "#stone" },
+        "south": { "uv": [3, 3, 13, 14], "texture": "#stone" },
+        "east":  { "uv": [11, 3, 14, 14], "texture": "#stone" },
+        "west":  { "uv": [11, 3, 14, 14], "texture": "#stone" },
+        "up":    { "uv": [3, 11, 13, 14], "texture": "#stone" }
+      }
+    },
+    {
+      "from": [4, 13, 11],
+      "to": [12, 14, 14],
+      "faces": {
+        "north": { "uv": [4, 2, 12, 3], "texture": "#stone" },
+        "south": { "uv": [4, 2, 12, 3], "texture": "#stone" },
+        "east":  { "uv": [11, 2, 14, 3], "texture": "#stone" },
+        "west":  { "uv": [11, 2, 14, 3], "texture": "#stone" },
+        "up":    { "uv": [4, 11, 12, 14], "texture": "#stone" }
+      }
+    }
+  ]
+}

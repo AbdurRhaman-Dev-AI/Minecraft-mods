@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "lastremains:block/grave" },
+    "facing=east":  { "model": "lastremains:block/grave", "y": 90 },
+    "facing=south": { "model": "lastremains:block/grave", "y": 180 },
+    "facing=west":  { "model": "lastremains:block/grave", "y": 270 }
+  }
+}

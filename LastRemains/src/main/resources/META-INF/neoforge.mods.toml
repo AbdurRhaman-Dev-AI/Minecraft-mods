@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "lastremains"
+version = "1.0.0"
+displayName = "Last Remains"
+authors = "Abdur, Abdullah Al Kafi (abdullahalkafi-dev)"
+description = '''
+Realistic Player Death Body (Corpse) & Grave system for Minecraft 1.21.1 NeoForge.
+Replaces normal player death drops with a grounded, skin-accurate corpse featuring 5 death poses,
+settling animation, 3-stage server-time decay, configurable UUID loot protection, grave conversion,
+burial action, soul particles, and a server-authoritative recovery GUI with a Take All button.
+'''
+
+[[dependencies.lastremains]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.174,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lastremains]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
