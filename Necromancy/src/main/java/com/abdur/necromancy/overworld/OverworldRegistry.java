@@ -13,8 +13,6 @@ public final class OverworldRegistry {
     private static final DeferredRegister<StructureProcessorType<?>> PROCESSORS = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, "necromancy");
     public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<GardenProcessor>> GARDENS =
             PROCESSORS.register("overworld_garden", () -> () -> GardenProcessor.CODEC);
-    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<BiomeVibeProcessor>> BIOME_VIBE =
-            PROCESSORS.register("biome_vibe", () -> () -> BiomeVibeProcessor.CODEC);
     static {
         FEATURES.register("overworld_maple", () -> new FloweringTree(true));
         FEATURES.register("overworld_sakura", () -> new FloweringTree(false));
