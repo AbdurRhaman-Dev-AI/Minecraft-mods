@@ -25,7 +25,9 @@ This pack contains ALL 67 mods bundled into ONLY 2 clean JAR files
 Optimization built in for old 8 GB RAM / integrated GPU PCs:
   - Lazy GeckoLib model loading (models load on demand, not at boot)
   - 55% lower texture VRAM usage (down from 141 MB to 63 MB mipmapped)
-  - Automatic Low-Spec Config Tuner v3 on first launch
+  - Automatic Low-Spec Config Tuner v4 on first launch
+  - Built-in "Broken Seal: Bushy Trees" 3D leaf pack (toggleable)
+  - Smart Sodium Fancy leaves + gentle biome/texture-matched falling leaves
 
 
 2. REQUIREMENTS
@@ -73,22 +75,46 @@ or the other player will not be able to join.
 
 6. AUTOMATIC LOW-SPEC OPTIMIZATION (FIRST RUN)
 ----------------------------------------------
-On systems allocated <= 4 GB heap, Low-Spec Tuner v3 automatically
+On systems allocated <= 4 GB heap, Low-Spec Tuner v4 automatically
 applies smooth, lag-free settings on first launch:
   - Render Distance: 6  |  Simulation Distance: 5
-  - Graphics: FAST  |  Clouds: OFF  |  Entity Shadows: OFF
+  - Graphics: FAST (with Sodium Leaves Quality: FANCY for see-through canopies)
+  - Clouds: OFF  |  Entity Shadows: OFF
   - Mipmaps: 0  |  Biome Blend: 0  |  Particles: DECREASED
   - Sodium: threads=1, render-ahead=1, no-error-GL=false
   - Flywheel: workerThreads=1  |  EntityCulling: tracingDistance=48
   - JEI: tooltipSearchMode=REQUIRE_PREFIX (saves ~80-150 MB RAM)
   - Xaero's Minimap: terrain depth, slopes & flowers OFF
   - Iris shaders: OFF when unselected
+  - Built-in Resource Pack: "Broken Seal: Bushy Trees" auto-enabled once
 
 Tip: If your friend wants even higher FPS on an older PC, lower
-Render Distance from 6 to 5 in Video Settings.
+Render Distance from 6 to 5 in Video Settings, or toggle off
+"Broken Seal: Bushy Trees" in Options -> Resource Packs (client-only,
+never breaks multiplayer).
 
 
-7. KEY FEATURES & COMMANDS
+7. REALISTIC BUSHY TREES & FALLING LEAVES
+-----------------------------------------
+  - Toggleable 3D Bushy Leaf Pack ("Broken Seal: Bushy Trees"):
+      Enabled automatically on first launch for vanilla trees,
+      azalea trees, 75 ornamental trees (ginkgo/maple/plum/etc.),
+      and all 9 Broken Seal custom realm trees.
+      Can be turned ON/OFF anytime in Options -> Resource Packs.
+  - Gentle Falling Leaves:
+      Soft colored leaves drift down from exposed canopies,
+      automatically matched to each biome tint or leaf texture.
+      Automatically skips cherry leaves (avoids double petals),
+      pauses if FPS drops below 25, and disables when Particles = MINIMAL.
+  - Optional Client-Side Shaders (for strong PCs):
+      Iris Shaders is already included in create-mod-1.0.0.jar.
+      You can optionally add your own shader pack (e.g. Complementary
+      Reimagined / Bliss) or HD texture pack into your own client
+      while your friend stays on lightweight settings — 100% compatible
+      in multiplayer!
+
+
+8. KEY FEATURES & COMMANDS
 --------------------------
   - Smooth Tree Chopping (cascade break, house-safe, auto-replants):
       /gamerule necromancyTreeChop true
@@ -104,7 +130,7 @@ Render Distance from 6 to 5 in Video Settings.
       * Aquamirae Shipbreaker is permanently Frost-Dimension-only.
 
 
-8. CREDITS (50/50 EQUAL CO-AUTHORS)
+9. CREDITS (50/50 EQUAL CO-AUTHORS)
 -----------------------------------
 Created by Abdur & Abdullah Al Kafi (abdullahalkafi-dev)
   - Boss models & co-author: https://github.com/abdullahalkafi-dev

@@ -4,10 +4,15 @@ import com.abdur.necromancy.client.HellWolfModelData;
 import com.abdur.necromancy.client.ScytheModelData;
 import com.abdur.necromancy.entity.HellWolfEntity;
 import com.abdur.necromancy.item.NecromancyScytheItem;
+import com.abdur.necromancy.overworld.EarlyLowSpecConfig;
 import com.abdur.necromancy.registry.ModCreativeTabs;
 import com.abdur.necromancy.registry.ModEntities;
 import com.abdur.necromancy.registry.ModItems;
 import com.abdur.necromancy.registry.ModParticles;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -30,7 +35,10 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -270,5 +278,137 @@ public class NecromancyServerTest {
 
         assertEquals(SpawnPlacementTypes.ON_GROUND, SpawnPlacements.getPlacementType(ModEntities.HELL_WOLF.get()),
                 "Hell Wolf SpawnPlacement must be ON_GROUND");
+    }
+
+    @Test
+    void testBushyTreesAndFallingLeavesAssets() throws Exception {
+        assertTrue(ModParticles.FALLING_LEAF.isBound(), "necromancy:falling_leaf must be registered");
+        assertEquals("broken-seal-lite-v4.marker", EarlyLowSpecConfig.MARKER_FILE);
+        assertEquals("mod/necromancy:resourcepacks/bushy_trees", EarlyLowSpecConfig.BUSHY_TREES_PACK_ID);
+
+        ClassLoader cl = NecromancyMod.class.getClassLoader();
+
+        // 1. Verify built-in pack.mcmeta
+        try (InputStream is = cl.getResourceAsStream("resourcepacks/bushy_trees/pack.mcmeta")) {
+            assertNotNull(is, "Missing resourcepacks/bushy_trees/pack.mcmeta");
+            JsonObject root = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            assertEquals(34, root.getAsJsonObject("pack").get("pack_format").getAsInt());
+        }
+
+        // 2. Verify bushy leaves.json geometry, valid angles, bounds [-16, 32], and tintindex: 0
+        Set<Float> validAngles = Set.of(-45f, -22.5f, 0f, 22.5f, 45f);
+        try (InputStream is = cl.getResourceAsStream("resourcepacks/bushy_trees/assets/minecraft/models/block/leaves.json")) {
+            assertNotNull(is, "Missing bushy leaves.json");
+            JsonObject model = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            assertNull(model.get("render_type"), "leaves.json must omit render_type so Sodium controls Fancy/Fast");
+            JsonArray elements = model.getAsJsonArray("elements");
+            assertNotNull(elements);
+            assertEquals(4, elements.size(), "Expected 4 lightweight elements in bushy leaves.json");
+            for (JsonElement el : elements) {
+                JsonObject obj = el.getAsJsonObject();
+                for (String key : List.of("from", "to")) {
+                    for (JsonElement coord : obj.getAsJsonArray(key)) {
+                        float v = coord.getAsFloat();
+                        assertTrue(v >= -16f && v <= 32f, "Element coordinate out of bounds: " + v);
+                    }
+                }
+                if (obj.has("rotation")) {
+                    float angle = obj.getAsJsonObject("rotation").get("angle").getAsFloat();
+                    assertTrue(validAngles.contains(angle), "Invalid MC block model rotation angle: " + angle);
+                }
+                JsonObject faces = obj.getAsJsonObject("faces");
+                for (String faceKey : faces.keySet()) {
+                    assertEquals(0, faces.getAsJsonObject(faceKey).get("tintindex").getAsInt(),
+                            "Face " + faceKey + " must have tintindex 0");
+                }
+            }
+            // Canopy crown element (#4) must not cull its underside face
+            JsonObject crownDown = elements.get(3).getAsJsonObject().getAsJsonObject("faces").getAsJsonObject("down");
+            assertNull(crownDown.get("cullface"), "Crown element down face should not cullface:up");
+        }
+
+        // 3. Verify azalea models in built-in pack
+        for (String path : List.of(
+                "resourcepacks/bushy_trees/assets/minecraft/models/block/azalea_leaves.json",
+                "resourcepacks/bushy_trees/assets/minecraft/models/block/flowering_azalea_leaves.json"
+        )) {
+            try (InputStream is = cl.getResourceAsStream(path)) {
+                assertNotNull(is, "Missing " + path);
+                JsonObject m = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                assertEquals("minecraft:block/leaves", m.get("parent").getAsString());
+            }
+        }
+
+        // 4. Verify all 9 necromancy leaf models inherit minecraft:block/leaves
+        for (String name : List.of(
+                "demonworld_scarlet_leaves.json",
+                "elder_leaves.json",
+                "grove_aurora_leaves.json",
+                "grove_crystal_leaves.json",
+                "grove_eclipse_leaves.json",
+                "grove_sakura_leaves.json",
+                "pastel_leaves_blue.json",
+                "pastel_leaves_purple.json",
+                "void_leaves.json"
+        )) {
+            try (InputStream is = cl.getResourceAsStream("assets/necromancy/models/block/" + name)) {
+                assertNotNull(is, "Missing necromancy leaf model: " + name);
+                JsonObject m = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                assertEquals("minecraft:block/leaves", m.get("parent").getAsString(), name + " must inherit minecraft:block/leaves");
+            }
+        }
+
+        // 5. Verify falling_leaf particle definition and 3 transparent PNG sprites
+        try (InputStream is = cl.getResourceAsStream("assets/necromancy/particles/falling_leaf.json")) {
+            assertNotNull(is, "Missing falling_leaf.json");
+            JsonArray texs = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonArray("textures");
+            assertEquals(3, texs.size());
+        }
+        for (int i = 0; i < 3; i++) {
+            try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/particle/falling_leaf_" + i + ".png")) {
+                assertNotNull(is, "Missing falling_leaf_" + i + ".png");
+                BufferedImage img = ImageIO.read(is);
+                assertEquals(8, img.getWidth());
+                assertEquals(8, img.getHeight());
+                boolean hasTransparent = false;
+                boolean hasOpaque = false;
+                for (int y = 0; y < img.getHeight(); y++) {
+                    for (int x = 0; x < img.getWidth(); x++) {
+                        int a = (img.getRGB(x, y) >>> 24) & 0xFF;
+                        if (a == 0) hasTransparent = true;
+                        if (a >= 200) hasOpaque = true;
+                    }
+                }
+                assertTrue(hasTransparent && hasOpaque, "falling_leaf_" + i + ".png must have both transparent and opaque pixels");
+            }
+        }
+
+        // 6. Verify enableBuiltInPackInOptions handles existing, missing-key, and missing-file cases idempotently
+        Path tmpDir = Files.createTempDirectory("necromancy-pack-test");
+        try {
+            Path missing = tmpDir.resolve("does_not_exist.txt");
+            assertFalse(EarlyLowSpecConfig.enableBuiltInPackInOptions(missing, EarlyLowSpecConfig.BUSHY_TREES_PACK_ID));
+
+            Path noKey = tmpDir.resolve("options_nokey.txt");
+            Files.writeString(noKey, "renderDistance:6\n", StandardCharsets.UTF_8);
+            assertTrue(EarlyLowSpecConfig.enableBuiltInPackInOptions(noKey, EarlyLowSpecConfig.BUSHY_TREES_PACK_ID));
+            assertFalse(EarlyLowSpecConfig.enableBuiltInPackInOptions(noKey, EarlyLowSpecConfig.BUSHY_TREES_PACK_ID));
+            assertTrue(Files.readString(noKey, StandardCharsets.UTF_8)
+                    .contains("resourcePacks:[\"vanilla\",\"" + EarlyLowSpecConfig.BUSHY_TREES_PACK_ID + "\"]"));
+
+            Path opts = tmpDir.resolve("options.txt");
+            Files.writeString(opts, "renderDistance:6\nresourcePacks:[\"vanilla\"]\ngraphicsMode:0\n", StandardCharsets.UTF_8);
+            assertTrue(EarlyLowSpecConfig.enableBuiltInPackInOptions(opts, EarlyLowSpecConfig.BUSHY_TREES_PACK_ID));
+            assertFalse(EarlyLowSpecConfig.enableBuiltInPackInOptions(opts, EarlyLowSpecConfig.BUSHY_TREES_PACK_ID));
+            String updated = Files.readString(opts, StandardCharsets.UTF_8);
+            assertTrue(updated.contains("renderDistance:6"));
+            assertTrue(updated.contains("graphicsMode:0"));
+            assertTrue(updated.contains("[\"vanilla\",\"" + EarlyLowSpecConfig.BUSHY_TREES_PACK_ID + "\"]"), updated);
+        } finally {
+            Files.deleteIfExists(tmpDir.resolve("options_nokey.txt"));
+            Files.deleteIfExists(tmpDir.resolve("options.txt"));
+            Files.deleteIfExists(tmpDir);
+        }
     }
 }

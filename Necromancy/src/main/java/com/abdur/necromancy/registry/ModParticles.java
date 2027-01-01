@@ -38,6 +38,9 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> GLOW_SPARK = tinted("glow_spark");
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> GLOW_GHOST = tinted("glow_ghost");
 
+    // Ambient falling leaf tinted dynamically per biome / leaf texture
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> FALLING_LEAF = tinted("falling_leaf");
+
     private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> tinted(String name) {
         return PARTICLE_TYPES.register(name, () -> new ParticleType<>(false) {
             @Override

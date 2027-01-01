@@ -6,6 +6,12 @@ import com.abdur.necromancy.registry.ModItems;
 import com.abdur.necromancy.registry.ModParticles;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -17,11 +23,13 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 /**
  * Registers client item extensions and animated purple light/smoke VFX for the Necromancy Scythe.
@@ -39,12 +47,34 @@ public final class NecromancyClientSetup {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ScytheVfxHandler::onClientTick);
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, ScytheVfxHandler::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, ScytheVfxHandler::onLogout);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, FallingLeavesHandler::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, FallingLeavesHandler::onLogout);
+    }
+
+    @SubscribeEvent
+    public static void onAddPackFinders(AddPackFindersEvent event) {
+        if (event.getPackType() == PackType.CLIENT_RESOURCES) {
+            event.addPackFinders(
+                    ResourceLocation.fromNamespaceAndPath(NecromancyMod.MODID, "resourcepacks/bushy_trees"),
+                    PackType.CLIENT_RESOURCES,
+                    Component.translatable("pack.necromancy.bushy_trees.title"),
+                    PackSource.BUILT_IN,
+                    false,
+                    Pack.Position.TOP
+            );
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) mgr -> FallingLeavesHandler.clearColorCache());
     }
 
     @SubscribeEvent
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.PURPLE_SMOKE.get(), PurpleSmokeParticle.Provider::new);
         event.registerSpriteSet(ModParticles.PURPLE_SPARK.get(), PurpleSparkParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.FALLING_LEAF.get(), FallingLeafParticle.Provider::new);
     }
 
     @SubscribeEvent

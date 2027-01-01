@@ -54,12 +54,16 @@ public final class LowSpecTuner {
                 if (Boolean.TRUE.equals(opts.entityShadows().get())) { opts.entityShadows().set(false); changed = true; }
                 if (opts.framerateLimit().get() > 60) { opts.framerateLimit().set(60); changed = true; }
                 if (Boolean.TRUE.equals(opts.enableVsync().get())) { opts.enableVsync().set(false); changed = true; }
+                if (!opts.resourcePacks.contains(EarlyLowSpecConfig.BUSHY_TREES_PACK_ID)) {
+                    opts.resourcePacks.add(EarlyLowSpecConfig.BUSHY_TREES_PACK_ID);
+                    changed = true;
+                }
                 if (changed) {
                     opts.save();
                 }
             }
             EarlyLowSpecConfig.writeMarker();
-            LOGGER.info("Applied Broken Seal low-spec profile v3 (lowRamMode={})", lowRam);
+            LOGGER.info("Applied Broken Seal low-spec profile v4 (lowRamMode={})", lowRam);
         } catch (Throwable t) {
             LOGGER.warn("Could not apply client low-spec options", t);
         }

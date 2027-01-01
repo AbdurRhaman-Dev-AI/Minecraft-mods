@@ -2,12 +2,15 @@ package com.abdur.necromancy.overworld;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,7 +26,8 @@ import org.apache.logging.log4j.Logger;
  */
 public final class EarlyLowSpecConfig {
     private static final Logger LOGGER = LogManager.getLogger("BrokenSeal/LowSpecConfig");
-    public static final String MARKER_FILE = "broken-seal-lite-v3.marker";
+    public static final String MARKER_FILE = "broken-seal-lite-v4.marker";
+    public static final String BUSHY_TREES_PACK_ID = "mod/necromancy:resourcepacks/bushy_trees";
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private EarlyLowSpecConfig() {
@@ -127,6 +131,60 @@ public final class EarlyLowSpecConfig {
             updateJsonIfExists(cfg.resolve("wover/main.json"), root ->
                     ensureObj(root, "log").addProperty("verbose", false));
         }
+        enableBuiltInPackInOptions(FMLPaths.GAMEDIR.get().resolve("options.txt"), BUSHY_TREES_PACK_ID);
+    }
+
+    /**
+     * Appends {@code packId} to the {@code resourcePacks:[...]} line in {@code options.txt}
+     * once (idempotent) so players upgrading from earlier versions get the built-in pack
+     * enabled automatically without overriding future manual toggles.
+     */
+    public static boolean enableBuiltInPackInOptions(Path optionsFile, String packId) {
+        try {
+            if (!Files.exists(optionsFile)) {
+                return false;
+            }
+            List<String> lines = Files.readAllLines(optionsFile, StandardCharsets.UTF_8);
+            boolean found = false;
+            boolean changed = false;
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                if (!line.startsWith("resourcePacks:")) {
+                    continue;
+                }
+                found = true;
+                String jsonPart = line.substring("resourcePacks:".length()).trim();
+                JsonElement parsed = JsonParser.parseString(jsonPart);
+                if (!parsed.isJsonArray()) {
+                    return false;
+                }
+                JsonArray arr = parsed.getAsJsonArray();
+                for (JsonElement el : arr) {
+                    if (el.isJsonPrimitive() && packId.equals(el.getAsString())) {
+                        return false;
+                    }
+                }
+                arr.add(packId);
+                lines.set(i, "resourcePacks:" + arr);
+                changed = true;
+                break;
+            }
+            if (!found) {
+                JsonArray arr = new JsonArray();
+                arr.add("vanilla");
+                arr.add(packId);
+                lines.add("resourcePacks:" + arr);
+                changed = true;
+            }
+            if (changed) {
+                Files.write(optionsFile, lines, StandardCharsets.UTF_8);
+                return true;
+            }
+            return false;
+        } catch (RuntimeException | IOException e) {
+            LOGGER.warn("Could not enable built-in pack {} in {}", packId, optionsFile, e);
+            return false;
+        }
     }
 
     public static void writeMarker() {
@@ -134,7 +192,7 @@ public final class EarlyLowSpecConfig {
             Path marker = FMLPaths.CONFIGDIR.get().resolve(MARKER_FILE);
             Files.createDirectories(marker.getParent());
             Files.writeString(marker,
-                    "Applied Broken Seal low-spec defaults v3 (old 8 GB RAM / integrated GPU safe).\n",
+                    "Applied Broken Seal low-spec defaults v4 (old 8 GB RAM / integrated GPU safe + smart Fancy leaves + Bushy Trees).\n",
                     StandardCharsets.UTF_8);
         } catch (IOException e) {
             LOGGER.warn("Could not write marker {}", MARKER_FILE, e);
@@ -145,7 +203,7 @@ public final class EarlyLowSpecConfig {
         updateJsonIfExists(file, root -> {
             JsonObject quality = ensureObj(root, "quality");
             quality.addProperty("weather_quality", "FAST");
-            quality.addProperty("leaves_quality", "FAST");
+            quality.addProperty("leaves_quality", "FANCY");
             quality.addProperty("enable_vignette", false);
 
             JsonObject adv = ensureObj(root, "advanced");
