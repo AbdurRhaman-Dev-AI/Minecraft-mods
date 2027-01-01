@@ -7,10 +7,12 @@
 ![Mobs](https://img.shields.io/badge/Entities-62_Living_Mobs-2980B9?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
-**The Broken Seal** is a shadow-forged, 4-Act adventure, boss-rush, and world-overhaul experience for **Minecraft 1.21.1 (NeoForge)**. It ships both as:
+**The Broken Seal** is a shadow-forged, 4-Act adventure, boss-rush, and world-overhaul experience for **Minecraft 1.21.1 (NeoForge)**. The full modpack is cleanly split into **2 self-contained, mutually compatible JARs** (each works standalone **and** both work together with zero duplicates):
 
-1. **Standalone core mod (`necromancy-2.2.0.jar`)** — All 4 custom realms, 4 Legendary Bosses (72 abilities), 62 living mobs, custom biomes, Necro Arsenal gear, story trials, ending, and Overworld flower density limiter (`GeckoLib 4.9.6` bundled via Jar-in-Jar).
-2. **All-in-One Modpack JAR (`broken-seal-2.2.0.jar`)** — **Everything unified into 1 single drop-in file** containing **51 nested JARs (`67` loaded mods total)**: Necromancy v2.2.0 + GodTech: Ascension + Create & addons + BetterEnd + BetterNether + Aquamirae + Stellarity + Cult of Azazel + More Ornamental Plants + TerraBlender + Iris/Sodium + JEI/JER + Xaero's Minimap.
+1. **`create-mod-1.0.0.jar`** (`161 MB`, **38 nested JARs** / `54` loaded mods standalone) — All **Create** mod stuff, addons, Aeronautics, Sable, **GodTech: Ascension**, BridgingMod, Xaero's Minimap, JEI, **Iris + Sodium**, ImmediatelyFast, EntityCulling, FerriteCore, GeckoLib, and YACL.
+2. **`broken-seal-2.2.0.jar`** (`219 MB`, `modId = "necromancy"` + **15 nested JARs** / `20` loaded mods standalone) — **Broken Seal (Necromancy v2.2.0)** directly as the mod, carrying all 4 custom realms, 4 Legendary Bosses (72 abilities), 62 living mobs, custom biomes, Necro Arsenal gear, Overworld flower limiter, **plus** GeckoLib, GodTech: Ascension, JEI, JER, BetterEnd, BetterNether, BCLib, WorldWeaver, WunderLib, Stellarity, Cult of Azazel, Aquamirae, Fragmentum, More Ornamental Plants, and TerraBlender.
+
+*(Running both together deduplicates shared libraries `geckolib`, `godtechascension`, `jei`, and `yet-another-config-lib` automatically for **67 loaded mods** with zero conflicts. Standalone `exports/necromancy-2.2.0.jar` is also tracked in this repository.)*
 
 ---
 
@@ -27,15 +29,14 @@ This project is equally credited to both creators:
 
 ---
 
-## Architecture: One Unified Mod (`broken-seal-2.2.0.jar`)
+## Architecture: Clean 2-Mod Split
 
-Everything is contained inside the **same single JAR** — there is no separate worldgen or dimension mod required:
+| Mod File | Contents | Standalone | Together |
+| :--- | :--- | :---: | :---: |
+| **`create-mod-1.0.0.jar`** | Create `6.0.10` & all addons, Aeronautics, Sable, TFMG, Power Grid, GodTech `3.0.0`, Iris + Sodium, performance mods, Xaero's Minimap, JEI, GeckoLib, YACL | **54 mods** | **67 mods** *(shared libs auto-deduplicated)* |
+| **`broken-seal-2.2.0.jar`** | Broken Seal / Necromancy `2.2.0` (`4` realms, `10` biomes, `4` bosses, `62` mobs, flower limiter) + GeckoLib, GodTech `3.0.0`, JEI, JER, BetterEnd, BetterNether, BCLib, WorldWeaver, WunderLib, Stellarity, Cult of Azazel, Aquamirae, Fragmentum, More Ornamental Plants, TerraBlender | **20 mods** | **67 mods** *(shared libs auto-deduplicated)* |
 
-- **Core Campaign & Dimensions (`necromancy`):** Custom dimensions (`frost_realm`, `demon_realm`, `ancient_realm`, `void_realm`), 10 custom biomes, custom structures/villages, all 4 Legendary Bosses, 3 mini-bosses, 3 giant apex creatures, 62 living mobs, Necro Arsenal gear sets, custom music/voices, and the Overworld flower density & regrowth limiter.
-- **Bundled Worldgen & Biome Overhauls (inside the same JAR):** `More Ornamental Plants`, `TerraBlender`, `BetterEnd`, `BetterNether`, `BCLib`, `WorldWeaver`, `WunderLib`, `Stellarity`, `Cult of Azazel`, and `Aquamirae` (with `Fragmentum`).
-- **Bundled Tech, Performance & QoL (inside the same JAR):** `GodTech: Ascension`, `Create` & full addon suite, `Iris`, `Sodium`, `ImmediatelyFast`, `EntityCulling`, `FerriteCore`, `JEI`, `JER`, `Xaero's Minimap`, `BridgingMod`, `GeckoLib 4.9.6`, and `YACL 3.8.2`.
-
-> **Note:** GitHub enforces a 100 MB per-file limit, so the full `broken-seal-2.2.0.jar` (`~373 MB`) is built locally using `scripts/build_all_in_one_jar.py` (or distributed via Releases/direct share), while the standalone `exports/necromancy-2.2.0.jar` (`~28 MB`) is tracked directly in this repository.
+> **Note:** GitHub enforces a 100 MB per-file limit, so `create-mod-1.0.0.jar` (`~161 MB`) and `broken-seal-2.2.0.jar` (`~219 MB`) are built locally using `scripts/build_two_mods.py` (or distributed via Releases/direct share), while standalone `exports/necromancy-2.2.0.jar` (`~28 MB`) is tracked directly in this repository.
 
 ---
 
@@ -161,11 +162,11 @@ To prevent wall-to-wall flower and ornamental-grass carpets (such as `more_orn_p
 
 ## Installation
 
-### Option A — All-in-One (`broken-seal-2.2.0.jar`, Recommended)
+### Option A — 2-Mod Pack Setup (`create-mod-1.0.0.jar` + `broken-seal-2.2.0.jar`, Recommended)
 1. Install **Minecraft 1.21.1** with **NeoForge 21.1.265+**.
 2. Allocate at least **6 GB RAM** to the client (and server).
 3. Empty your instance's `mods/` folder so no duplicate mods remain.
-4. Drop **`broken-seal-2.2.0.jar`** into `mods/` and launch.
+4. Drop **`create-mod-1.0.0.jar`** and **`broken-seal-2.2.0.jar`** into `mods/` and launch. *(You can also run either JAR by itself.)*
 
 ### Option B — Standalone Core Mod (`necromancy-2.2.0.jar`)
 1. Install **Minecraft 1.21.1** with **NeoForge 21.1+**.
@@ -195,7 +196,10 @@ To prevent wall-to-wall flower and ornamental-grass carpets (such as `more_orn_p
 # Run all 180 NeoForge GameTests
 ./gradlew runGameTestServer
 
-# Bundle all 51 nested JARs into ready to upload/broken-seal-2.2.0.jar
+# Build the 2 self-contained JARs: create-mod-1.0.0.jar + broken-seal-2.2.0.jar
+python scripts/build_two_mods.py
+
+# (Optional) Build the single combined JAR instead
 python scripts/build_all_in_one_jar.py
 ```
 

@@ -6,6 +6,7 @@ import com.abdur.necromancy.people.RealmVillager;
 import com.abdur.necromancy.realm.Act;
 import com.abdur.necromancy.realm.Outposts;
 import com.abdur.necromancy.realm.RealmSites;
+import com.abdur.necromancy.registry.ModCreativeTabs;
 import com.abdur.necromancy.registry.ModFrost;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -61,6 +63,10 @@ public final class FrostStory {
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == ModCreativeTabs.NECROMANCY_TAB.getKey())
+                event.accept(PLAQUE_ITEM.get());
+        });
         Outposts.register("frost",
                 new Outposts.Site("frost_lake", 130, 0, FrostPlaces::lake),
                 new Outposts.Site("mystic_grove", 160, .2, FrostPlaces::grove));

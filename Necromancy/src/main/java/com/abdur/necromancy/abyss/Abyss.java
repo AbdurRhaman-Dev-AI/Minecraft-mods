@@ -1,13 +1,17 @@
 package com.abdur.necromancy.abyss;
 
 import com.abdur.necromancy.NecromancyMod;
+import com.abdur.necromancy.registry.ModCreativeTabs;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -22,9 +26,7 @@ public final class Abyss {
             () -> new RuneMooringBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).sound(SoundType.STONE)
                     .strength(-1, 3600000).noLootTable().lightLevel(state -> 10).pushReaction(PushReaction.BLOCK)));
 
-    static {
-        ITEMS.registerSimpleBlockItem(MOORING);
-    }
+    public static final DeferredItem<BlockItem> MOORING_ITEM = ITEMS.registerSimpleBlockItem(MOORING);
 
     private Abyss() {
     }
@@ -32,6 +34,10 @@ public final class Abyss {
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == ModCreativeTabs.NECROMANCY_TAB.getKey())
+                event.accept(MOORING_ITEM.get());
+        });
         NeoForge.EVENT_BUS.addListener(AbyssSites::tick);
         NeoForge.EVENT_BUS.addListener(DivineShield::tick);
         NeoForge.EVENT_BUS.addListener(DivineShield::save);

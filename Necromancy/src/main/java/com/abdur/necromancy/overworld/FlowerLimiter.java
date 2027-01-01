@@ -151,6 +151,7 @@ public final class FlowerLimiter {
         return ClearedData.of(level.getServer()).cells.contains(packCell(pos.getX() >> 3, pos.getZ() >> 3));
     }
 
+    @SuppressWarnings("deprecation")
     public static int countNearby(LevelReader level, BlockPos origin, int xzRadius) {
         int count = 0;
         BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
@@ -227,6 +228,7 @@ public final class FlowerLimiter {
         return random.nextInt(5) == 0 && countNearby(level, pos, 4) <= maxNearby;
     }
 
+    @SuppressWarnings("deprecation")
     public static int clearArea(ServerLevel level, BlockPos center, int radius) {
         int removed = 0;
         int minY = Math.max(level.getMinBuildHeight(), center.getY() - 16);
