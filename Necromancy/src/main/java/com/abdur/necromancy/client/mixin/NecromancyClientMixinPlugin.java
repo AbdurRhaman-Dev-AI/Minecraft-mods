@@ -1,6 +1,6 @@
 package com.abdur.necromancy.client.mixin;
 
-import com.abdur.necromancy.client.LowSpecTuner;
+import com.abdur.necromancy.overworld.EarlyLowSpecConfig;
 import java.util.List;
 import java.util.Set;
 import net.neoforged.fml.loading.FMLLoader;
@@ -8,13 +8,11 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-/** Applies early low-spec defaults before other mods read config files, and guards GeckoLib mixin. */
+/** Applies early file-only low-spec defaults (no client class imports) and guards GeckoLib mixin. */
 public class NecromancyClientMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {
-        if (FMLLoader.getDist().isClient()) {
-            LowSpecTuner.applyEarlyConfigDefaultsIfFirstRun();
-        }
+        EarlyLowSpecConfig.applyEarlyIfFirstRun();
     }
 
     @Override

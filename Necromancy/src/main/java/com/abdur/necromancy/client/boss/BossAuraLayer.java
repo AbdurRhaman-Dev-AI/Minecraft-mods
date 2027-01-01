@@ -5,7 +5,9 @@ import com.abdur.necromancy.boss.BossAmbience;
 import com.abdur.necromancy.boss.BossEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -36,7 +38,11 @@ public class BossAuraLayer<T extends BossEntity> extends GeoRenderLayer<T> {
             return;
         if (!boss.flag(BossEntity.CASTING | BossEntity.TRANSFORMING | BossEntity.ENRAGED))
             return;
-        Entity camera = Minecraft.getInstance().getCameraEntity();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.graphicsMode().get() == GraphicsStatus.FAST
+                || mc.options.particles().get() != ParticleStatus.ALL)
+            return;
+        Entity camera = mc.getCameraEntity();
         if (camera == null || camera.distanceToSqr(boss) > MAX_DIST_SQ)
             return;
         float time = boss.tickCount + partialTick;

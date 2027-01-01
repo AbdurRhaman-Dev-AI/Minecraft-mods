@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -21,6 +22,11 @@ public final class OverworldRegistry {
         PROCESSORS.register(bus);
         FlowerLimiter.register();
         TreeChopper.register();
+        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            if (EarlyLowSpecConfig.isFirstRunPending()) {
+                EarlyLowSpecConfig.applyCommonDefaults();
+            }
+        }));
     }
     private OverworldRegistry() {}
 }

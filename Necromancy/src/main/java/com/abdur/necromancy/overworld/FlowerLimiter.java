@@ -3,7 +3,9 @@ package com.abdur.necromancy.overworld;
 import com.abdur.necromancy.NecromancyMod;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -66,6 +68,7 @@ public final class FlowerLimiter {
     /** Maximum thinned plants allowed in a local patch (0 disables automatic generation and regrowth). */
     public static GameRules.Key<GameRules.IntegerValue> FLOWER_LIMIT;
 
+    private static final Map<Block, Boolean> THINNED_CACHE = new ConcurrentHashMap<>();
     private static boolean registered;
 
     private FlowerLimiter() {
@@ -89,6 +92,15 @@ public final class FlowerLimiter {
         if (state == null || state.isAir())
             return false;
         Block block = state.getBlock();
+        Boolean cached = THINNED_CACHE.get(block);
+        if (cached != null)
+            return cached;
+        boolean result = computeIsThinned(state, block);
+        THINNED_CACHE.put(block, result);
+        return result;
+    }
+
+    private static boolean computeIsThinned(BlockState state, Block block) {
         if (state.is(BlockTags.LEAVES)
                 || state.is(BlockTags.LOGS)
                 || state.is(BlockTags.CLIMBABLE)

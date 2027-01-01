@@ -2,6 +2,7 @@ package com.abdur.necromancy.overworld.mixin;
 
 import com.abdur.necromancy.overworld.FlowerLimiter;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
@@ -19,7 +20,7 @@ public class SimpleBlockFeatureMixin {
             CallbackInfoReturnable<Boolean> cir) {
         if (!(context.level() instanceof ServerLevel serverLevel))
             return;
-        BlockState state = context.config().toPlace().getState(context.random(), context.origin());
+        BlockState state = context.config().toPlace().getState(RandomSource.create(context.origin().asLong()), context.origin());
         if (!FlowerLimiter.allowLiveFeaturePlacement(serverLevel, context.origin(), state)) {
             cir.setReturnValue(false);
         }

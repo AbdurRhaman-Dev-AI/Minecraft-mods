@@ -8,10 +8,9 @@ Builds two clean, self-contained, mutually compatible NeoForge 1.21.1 JARs:
 
   2. ready to upload/broken-seal-2.2.0.jar
      Necromancy / Broken Seal v2.2.0 as the outer mod directly (modId="necromancy",
-     displayName="Broken Seal"), bundling its 15 dependencies via Jar-in-Jar:
-     GeckoLib, GodTech: Ascension (newer build), JEI, JER, BetterEnd, BetterNether,
-     BCLib, WorldWeaver, WunderLib, Stellarity, Cult of Azazel, Aquamirae,
-     Fragmentum, More Ornamental Plants, and TerraBlender.
+     displayName="Broken Seal"), bundling 24 nested JARs (12 shared canonical JARs
+     including GeckoLib, GodTech, JEI, Sodium, FerriteCore, EntityCulling, and
+     ImmediatelyFast + 12 Broken Seal worldgen/adventure dependencies).
 
 Shared libraries (geckolib, godtechascension, jei, yet-another-config-lib) use
 identical canonical group:artifact coordinates in both JARs so each works

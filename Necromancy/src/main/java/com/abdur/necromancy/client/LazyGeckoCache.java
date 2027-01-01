@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -33,14 +34,14 @@ import software.bernie.geckolib.loading.object.GeometryTree;
 
 /**
  * Replaces GeckoLib's eager full-bake cache for the {@code necromancy} namespace with a
- * demand-loaded LRU + SoftReference cache. Other mods continue to load eagerly for 100%
- * compatibility while Broken Seal's 152 heavy boss/realm models (~118,000 cubes) stay out
- * of Java heap until actually rendered.
+ * demand-loaded adaptive LRU + SoftReference cache. On low-RAM PCs (<= 4 GB heap) only
+ * 6 active models are kept strongly pinned so unused boss/realm models are reclaimed
+ * immediately by GC.
  */
 public final class LazyGeckoCache {
     private static final Logger LOGGER = LogManager.getLogger("BrokenSeal/LazyGeckoCache");
     private static final Set<String> EXCLUDED_NAMESPACES = Set.of("moreplayermodels", "customnpcs", "gunsrpg");
-    private static final int STRONG_CACHE_LIMIT = 16;
+    private static final int STRONG_CACHE_LIMIT = Runtime.getRuntime().maxMemory() <= 4_300_000_000L ? 6 : 16;
 
     private LazyGeckoCache() {
     }
@@ -85,20 +86,31 @@ public final class LazyGeckoCache {
                     Map<ResourceLocation, BakedAnimations> animMap = new LazyCacheMap<>(
                             eagerAnims,
                             frozenAnimKeys,
-                            loc -> loadAnimationSafe(loc, resourceManager)
+                            loc -> loadAnimationSafe(loc, liveResourceManager(resourceManager))
                     );
                     Map<ResourceLocation, BakedGeoModel> modelMap = new LazyCacheMap<>(
                             eagerModels,
                             frozenModelKeys,
-                            loc -> bakeModelSafe(loc, resourceManager)
+                            loc -> bakeModelSafe(loc, liveResourceManager(resourceManager))
                     );
 
                     setter.accept(animMap, modelMap);
                     LOGGER.info(
-                            "Lazy GeckoLib cache active: {} necromancy models and {} animations deferred (other mods eager: {} models, {} animations)",
-                            frozenModelKeys.size(), frozenAnimKeys.size(), eagerModels.size(), eagerAnims.size()
+                            "Lazy GeckoLib cache active (LRU={}): {} necromancy models and {} animations deferred (other mods eager: {} models, {} animations)",
+                            STRONG_CACHE_LIMIT, frozenModelKeys.size(), frozenAnimKeys.size(), eagerModels.size(), eagerAnims.size()
                     );
                 }, gameExecutor);
+    }
+
+    private static ResourceManager liveResourceManager(ResourceManager fallback) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null) {
+            ResourceManager current = mc.getResourceManager();
+            if (current != null) {
+                return current;
+            }
+        }
+        return fallback;
     }
 
     private static <T> CompletableFuture<Void> loadResources(
@@ -156,7 +168,7 @@ public final class LazyGeckoCache {
         try {
             return bakeModel(loc, resourceManager);
         } catch (Throwable t) {
-            LOGGER.error("Lazy load failed for geo model {}", loc, t);
+            LOGGER.error("Lazy load failed for geo model {} (cached as failed until reload)", loc, t);
             return null;
         }
     }
@@ -165,19 +177,21 @@ public final class LazyGeckoCache {
         try {
             return FileLoader.loadAnimationsFile(loc, resourceManager);
         } catch (Throwable t) {
-            LOGGER.error("Lazy load failed for animation {}", loc, t);
+            LOGGER.error("Lazy load failed for animation {} (cached as failed until reload)", loc, t);
             return null;
         }
     }
 
     /**
-     * Thread-safe hybrid map: eager entries for external mods, plus a bounded strong LRU +
-     * SoftReference cache for {@code necromancy} entries so unused realm/boss models are
-     * reclaimed by GC automatically under tight RAM.
+     * Thread-safe hybrid map: eager entries for external mods, plus an adaptive strong LRU +
+     * SoftReference cache + negative failure cache for {@code necromancy}. Overrides {@link #keySet()}
+     * so inspecting keys never triggers eager baking of all 152 models.
      */
     private static final class LazyCacheMap<T> extends AbstractMap<ResourceLocation, T> {
         private final Map<ResourceLocation, T> eager;
         private final Set<ResourceLocation> lazyKeys;
+        private final Set<ResourceLocation> allKeys;
+        private final Set<ResourceLocation> failedKeys = ConcurrentHashMap.newKeySet();
         private final Function<ResourceLocation, T> loader;
         private final Map<ResourceLocation, SoftReference<T>> softCache = new ConcurrentHashMap<>();
         private final LinkedHashMap<ResourceLocation, T> strongLru = new LinkedHashMap<>(STRONG_CACHE_LIMIT + 4, 0.75F, true) {
@@ -190,6 +204,9 @@ public final class LazyGeckoCache {
         private LazyCacheMap(Map<ResourceLocation, T> eager, Set<ResourceLocation> lazyKeys, Function<ResourceLocation, T> loader) {
             this.eager = eager;
             this.lazyKeys = lazyKeys;
+            LinkedHashSet<ResourceLocation> union = new LinkedHashSet<>(eager.keySet());
+            union.addAll(lazyKeys);
+            this.allKeys = Collections.unmodifiableSet(union);
             this.loader = loader;
         }
 
@@ -202,7 +219,7 @@ public final class LazyGeckoCache {
             if (hit != null) {
                 return hit;
             }
-            if (!lazyKeys.contains(loc)) {
+            if (!lazyKeys.contains(loc) || failedKeys.contains(loc)) {
                 return null;
             }
             synchronized (strongLru) {
@@ -219,8 +236,10 @@ public final class LazyGeckoCache {
                 }
                 return soft;
             }
-            // Bake outside LRU lock to avoid blocking reads of already-cached entities
             synchronized (this) {
+                if (failedKeys.contains(loc)) {
+                    return null;
+                }
                 SoftReference<T> recheck = softCache.get(loc);
                 T already = recheck == null ? null : recheck.get();
                 if (already != null) {
@@ -235,6 +254,8 @@ public final class LazyGeckoCache {
                     synchronized (strongLru) {
                         strongLru.put(loc, loaded);
                     }
+                } else {
+                    failedKeys.add(loc);
                 }
                 return loaded;
             }
@@ -242,12 +263,17 @@ public final class LazyGeckoCache {
 
         @Override
         public boolean containsKey(Object key) {
-            return (key instanceof ResourceLocation loc) && (eager.containsKey(loc) || lazyKeys.contains(loc));
+            return (key instanceof ResourceLocation loc) && allKeys.contains(loc) && !failedKeys.contains(loc);
+        }
+
+        @Override
+        public Set<ResourceLocation> keySet() {
+            return allKeys;
         }
 
         @Override
         public int size() {
-            return eager.size() + lazyKeys.size();
+            return allKeys.size();
         }
 
         @Override

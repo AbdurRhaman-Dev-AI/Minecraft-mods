@@ -15,5 +15,9 @@ CreateModAddons/mods/
 CreateModAddons/bin/
 CreateModAddons/*.jar
 Necromancy/bin/
+GodTechAscension/bin/
+GodTrades5050/bin/
+exports/create_mod-*.jar
 **/hs_err_pid*.log
+**/replay_pid*.log
 **/__pycache__/

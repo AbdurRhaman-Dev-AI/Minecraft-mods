@@ -15,7 +15,7 @@ Shadow-forged 4-Act adventure & Necromancy mod featuring 4 Legendary Bosses (Fro
 [[dependencies.necromancy]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[21.1.174,)"
 ordering = "NONE"
 side = "BOTH"
 

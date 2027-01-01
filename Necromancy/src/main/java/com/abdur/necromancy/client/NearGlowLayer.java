@@ -3,6 +3,7 @@ package com.abdur.necromancy.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.function.Predicate;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -34,15 +35,18 @@ public class NearGlowLayer<T extends GeoAnimatable> extends AutoGlowingGeoLayer<
             VertexConsumer buffer, float partialTick, int light, int overlay) {
         if (!predicate.test(animatable))
             return;
-        Entity camera = Minecraft.getInstance().getCameraEntity();
+        Minecraft mc = Minecraft.getInstance();
+        Entity camera = mc.getCameraEntity();
         if (camera == null)
             return;
+        double limitSq = mc.options.graphicsMode().get() == GraphicsStatus.FAST
+                ? Math.min(maxDistSq, 28.0 * 28.0) : maxDistSq;
         if (animatable instanceof Entity entity) {
-            if (camera.distanceToSqr(entity) > maxDistSq)
+            if (camera.distanceToSqr(entity) > limitSq)
                 return;
         } else if (animatable instanceof BlockEntity be) {
             Vec3 center = Vec3.atCenterOf(be.getBlockPos());
-            if (center.distanceToSqr(camera.position()) > maxDistSq)
+            if (center.distanceToSqr(camera.position()) > limitSq)
                 return;
         }
         super.render(pose, animatable, model, type, buffers, buffer, partialTick, light, overlay);
