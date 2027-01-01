@@ -7,7 +7,7 @@ modId = "lastremains"
 version = "1.0.0"
 displayName = "Last Remains"
 logoFile = "logo.png"
-authors = "Abdur, Abdullah Al Kafi (abdullahalkafi-dev)"
+authors = "Abdur"
 description = '''
 Realistic Player Death Body (Corpse) & Grave system for Minecraft 1.21.1 NeoForge.
 Replaces normal player death drops with a grounded, skin-accurate corpse featuring 5 death poses,

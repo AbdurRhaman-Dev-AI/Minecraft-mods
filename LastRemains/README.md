@@ -109,9 +109,6 @@ When an hour passes—or when a friend raises a shovel to lay them to rest—the
 
 ---
 
-## Credits (50/50 Equal Co-Authors)
+## Author
 
-| Creator | Role | Share |
-| :--- | :--- | :---: |
-| **[Abdur (`AbdurRhaman-Dev-AI`)](https://github.com/AbdurRhaman-Dev-AI)** | Architecture, Gameplay Systems, Rendering, Persistence & Testing | **50%** |
-| **[Abdullah Al Kafi (`abdullahalkafi-dev`)](https://github.com/abdullahalkafi-dev)** | Co-Author & Visual Direction | **50%** |
+Created by **[Abdur (`AbdurRhaman-Dev-AI`)](https://github.com/AbdurRhaman-Dev-AI)**.
