@@ -412,4 +412,29 @@ public class NecromancyServerTest {
             Files.deleteIfExists(tmpDir);
         }
     }
+
+    @Test
+    void testDragonsSealKeyDisplayTransforms() throws Exception {
+        ClassLoader cl = NecromancyMod.class.getClassLoader();
+        try (InputStream is = cl.getResourceAsStream("assets/necromancy/models/item/dragons_seal_key.json")) {
+            assertNotNull(is, "Missing dragons_seal_key.json");
+            JsonObject root = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject display = root.getAsJsonObject("display");
+            assertNotNull(display, "dragons_seal_key.json must define display transforms");
+            for (String slot : List.of(
+                    "firstperson_righthand",
+                    "firstperson_lefthand",
+                    "thirdperson_righthand",
+                    "thirdperson_lefthand"
+            )) {
+                JsonObject t = display.getAsJsonObject(slot);
+                assertNotNull(t, "Missing display transform slot: " + slot);
+                assertEquals(3, t.getAsJsonArray("rotation").size());
+                assertEquals(3, t.getAsJsonArray("translation").size());
+                assertEquals(3, t.getAsJsonArray("scale").size());
+            }
+            assertEquals(100, display.getAsJsonObject("firstperson_righthand").getAsJsonArray("rotation").get(1).getAsInt());
+            assertEquals(90, display.getAsJsonObject("thirdperson_righthand").getAsJsonArray("rotation").get(1).getAsInt());
+        }
+    }
 }

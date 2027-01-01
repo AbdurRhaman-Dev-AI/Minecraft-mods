@@ -2,5 +2,27 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "necromancy:item/dragons_seal_key"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [0, 100, 58],
+      "translation": [0, 3.2, -1.5],
+      "scale": [0.68, 0.68, 0.68]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, -80, -58],
+      "translation": [0, 3.2, -1.5],
+      "scale": [0.68, 0.68, 0.68]
+    },
+    "thirdperson_righthand": {
+      "rotation": [0, 90, 130],
+      "translation": [0, 3.0, -1.0],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, -90, -130],
+      "translation": [0, 3.0, -1.0],
+      "scale": [0.7, 0.7, 0.7]
+    }
   }
 }

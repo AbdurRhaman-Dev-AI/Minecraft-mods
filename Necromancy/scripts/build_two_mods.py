@@ -17,6 +17,7 @@ identical canonical group:artifact coordinates in both JARs so each works
 standalone AND deduplicates cleanly when both JARs are installed together.
 """
 
+import hashlib
 import io
 import json
 import os
@@ -28,6 +29,12 @@ PACK_ZIP = os.path.join(ROOT, "for friend", "server", "server-mods-client.zip")
 NECRO_JAR = os.path.join(ROOT, "boss_mod", "build", "libs", "necromancy-2.2.0.jar")
 OUT_CREATE = os.path.join(ROOT, "ready to upload", "create-mod-1.0.0.jar")
 OUT_BROKEN_SEAL = os.path.join(ROOT, "ready to upload", "broken-seal-2.2.0.jar")
+
+GODTECH_JAR_PATH = "META-INF/jarjar/godtechascension-3.0.0.jar"
+GODTECH_JAR_CANDIDATES = [
+    r"D:\minecraft-model\gravity mod\GodTechAscension\build\libs\godtechascension-3.0.0.jar",
+    r"D:\minecraft-model\gravity mod\exports\godtechascension-3.0.0.jar",
+]
 
 # Canonical coordinates shared identically across both JARs for clean JiJ deduplication
 CANONICAL_OVERRIDES = {
@@ -398,6 +405,16 @@ def verify_jar(jar_path: str, expected_count: int) -> None:
             seen_ga.add(ga)
             sz_mb = z.getinfo(p).file_size / (1024 * 1024)
             print(f"  {idx:2d}. {sz_mb:6.2f} MB  {ga:<58} {entry['version']['artifactVersion']}")
+        if GODTECH_JAR_PATH in name_set:
+            gt_bytes = z.read(GODTECH_JAR_PATH)
+            gt_sha = hashlib.sha256(gt_bytes).hexdigest()[:16]
+            with zipfile.ZipFile(io.BytesIO(gt_bytes), "r") as gt_zip:
+                clean_glass = [n for n in gt_zip.namelist() if n.startswith("resourcepacks/clean_glass/")]
+                if clean_glass:
+                    raise AssertionError(
+                        f"Stale clean_glass pack found inside {jar_path} -> {GODTECH_JAR_PATH}: {len(clean_glass)} files"
+                    )
+            print(f"  [verify] {GODTECH_JAR_PATH}: sha256={gt_sha}... clean_glass=0 files")
     total_mb = os.path.getsize(jar_path) / (1024 * 1024)
     print(f"OK: {expected_count} nested JARs verified, 0 duplicates, 0 missing paths. Total: {total_mb:.2f} MB")
 
@@ -407,6 +424,13 @@ def main() -> None:
         raise FileNotFoundError(f"Missing pack zip: {PACK_ZIP}")
     if not os.path.isfile(NECRO_JAR):
         raise FileNotFoundError(f"Missing Necromancy JAR: {NECRO_JAR}")
+    godtech_src = next((p for p in GODTECH_JAR_CANDIDATES if os.path.isfile(p)), None)
+    if godtech_src is None:
+        raise FileNotFoundError(f"Missing latest GodTech JAR. Checked: {GODTECH_JAR_CANDIDATES}")
+    with open(godtech_src, "rb") as f:
+        godtech_bytes = f.read()
+    godtech_sha = hashlib.sha256(godtech_bytes).hexdigest()
+    print(f"  [override] {GODTECH_JAR_PATH} <- {godtech_src} ({len(godtech_bytes) / (1024 * 1024):.2f} MB, sha256={godtech_sha[:16]}...)")
     os.makedirs(os.path.dirname(OUT_CREATE), exist_ok=True)
 
     with zipfile.ZipFile(PACK_ZIP, "r") as pack_zip:
@@ -436,7 +460,10 @@ def main() -> None:
                         g, a, v, r = CANONICAL_OVERRIDES[path]
                         entry = make_entry(g, a, v, r, path)
                     create_jars_meta.append(entry)
-                    patched = patch_nested_jar(os.path.basename(path), base_create.read(path))
+                    if path == GODTECH_JAR_PATH:
+                        patched = godtech_bytes
+                    else:
+                        patched = patch_nested_jar(os.path.basename(path), base_create.read(path))
                     out_c.writestr(path, patched, compress_type=zipfile.ZIP_STORED)
 
                 for filename, group, artifact, version in CREATE_EXTRA:
@@ -468,10 +495,11 @@ def main() -> None:
 
                 out_b.writestr(zipfile.ZipInfo("META-INF/jarjar/"), b"")
 
-                # Add shared canonical JARs (taking newest godtechascension from create_mod-1.0.0.jar!)
+                # Add shared canonical JARs (overriding GodTech with latest clean build without clean_glass)
                 for path in SHARED_FOR_BROKEN_SEAL:
                     g, a, v, r = CANONICAL_OVERRIDES[path]
-                    out_b.writestr(path, base_create.read(path), compress_type=zipfile.ZIP_STORED)
+                    nested_bytes = godtech_bytes if path == GODTECH_JAR_PATH else base_create.read(path)
+                    out_b.writestr(path, nested_bytes, compress_type=zipfile.ZIP_STORED)
                     bs_jars_meta.append(make_entry(g, a, v, r, path))
 
                 # Add the 12 Broken Seal worldgen/adventure/utility dependencies
@@ -489,6 +517,12 @@ def main() -> None:
 
     verify_jar(OUT_CREATE, len(base_meta["jars"]) + len(CREATE_EXTRA))
     verify_jar(OUT_BROKEN_SEAL, len(SHARED_FOR_BROKEN_SEAL) + len(BROKEN_SEAL_FROM_PACK_ZIP))
+    with zipfile.ZipFile(OUT_CREATE, "r") as zc, zipfile.ZipFile(OUT_BROKEN_SEAL, "r") as zb:
+        sha_c = hashlib.sha256(zc.read(GODTECH_JAR_PATH)).hexdigest()
+        sha_b = hashlib.sha256(zb.read(GODTECH_JAR_PATH)).hexdigest()
+        if sha_c != sha_b or sha_c != godtech_sha:
+            raise AssertionError(f"GodTech JAR mismatch across outputs: create={sha_c} broken_seal={sha_b} src={godtech_sha}")
+        print(f"\nOK: byte-identical {GODTECH_JAR_PATH} verified across both JARs ({sha_c[:16]}...)")
 
 
 if __name__ == "__main__":
