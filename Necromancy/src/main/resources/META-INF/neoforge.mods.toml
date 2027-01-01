@@ -6,6 +6,7 @@ license = "MIT"
 modId = "necromancy"
 version = "2.2.0"
 displayName = "Broken Seal"
+logoFile = "logo.png"
 authors = "Abdur, Abdullah Al Kafi (abdullahalkafi-dev)"
 credits = "Boss 3D models co-created with Abdullah Al Kafi (https://github.com/abdullahalkafi-dev)"
 description = '''
