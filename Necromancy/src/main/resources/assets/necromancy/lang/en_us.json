@@ -224,6 +224,7 @@
   "biome.necromancy.frost_pastel": "Frost Pastel Realm",
   "gamerule.necromancyStoryEvents": "Necromancy story events",
   "gamerule.necromancyFlowerLimit": "Overworld flower density limit",
+  "gamerule.necromancyTreeChop": "Smooth tree chopping",
   "jei.necromancy.dragons_seal_key": "Given when the Ender Dragon falls. Build a frame 2 wide and 3 tall inside, with packed ice at the sides, amethyst blocks below and glass above, then use the key inside it.",
   "dialogue.necromancy.seal_broken": "The Dragon's seal is broken. A key of frost and void falls to you.",
   "dialogue.necromancy.frost_queen.level1": "Frost Queen: You broke the Dragon's seal... so I will keep this world untouched. Freeze... Forever...",

@@ -189,6 +189,7 @@ To prevent wall-to-wall flower and ornamental-grass carpets (such as `more_orn_p
 | :--- | :--- |
 | `/clearflowers [radius]` | Clears Overworld flowers & ornamental plants within `1`–`128` blocks (default `32`, OP level 2) and marks the area to restrict regrowth. |
 | `/gamerule necromancyFlowerLimit <n>` | Sets max local automatic Overworld flower density (default `2`; `0` disables automatic generation/regrowth). |
+| `/gamerule necromancyTreeChop <true\|false>` | Toggles Smooth Cascade Tree Chopping (default `true`): chops bottom-to-top (`5` logs/tick) with house/build protection, Shift-to-disable, axe-tier caps (`48`/`96`/`192`), durability safety (stops at 1 left), neat stump drops, fast leaf decay, and auto-sapling replant. |
 | `/gamerule necromancyStoryEvents <true\|false>` | Toggles story events such as the Ender Dragon dropping the Seal Key. |
 | `/give @s necromancy:dragons_seal_key` | Gives the portal & guidance key for testing. |
 | `/locate structure necromancy:overworld_village` | Locates a Broken Seal Overworld village. |

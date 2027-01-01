@@ -3,8 +3,14 @@ package com.abdur.necromancy.gametest;
 import com.abdur.necromancy.overworld.FlowerLimiter;
 import com.abdur.necromancy.overworld.FloweringTree;
 import com.abdur.necromancy.overworld.IceRarity;
+import com.abdur.necromancy.overworld.TreeChopper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -124,6 +130,76 @@ public class OverworldTests {
         helper.assertTrue(newCool.temperature().max() == Climate.quantizeCoord(-0.15F), "Cool max shifted");
         helper.assertTrue(newWarm.temperature().min() == warm.temperature().min()
                 && newWarm.temperature().max() == warm.temperature().max(), "Warm band should be untouched");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void treeChopperChopsNaturalTreeAndProtectsHouse(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var rule = level.getGameRules().getRule(TreeChopper.TREE_CHOP);
+        boolean previous = rule.get();
+        try {
+            rule.set(true, level.getServer());
+            helper.assertTrue(TreeChopper.maxLogsForTool(new ItemStack(Items.WOODEN_AXE)) == 48, "Wooden axe cap should be 48");
+            helper.assertTrue(TreeChopper.maxLogsForTool(new ItemStack(Items.IRON_AXE)) == 96, "Iron axe cap should be 96");
+            helper.assertTrue(TreeChopper.maxLogsForTool(new ItemStack(Items.DIAMOND_AXE)) == 192, "Diamond axe cap should be 192");
+
+            // 1. House pillar with NO leaves must NOT be chopped
+            BlockPos pillarBase = new BlockPos(1, 2, 1);
+            for (int y = 0; y < 5; y++) {
+                helper.setBlock(pillarBase.above(y), Blocks.OAK_LOG.defaultBlockState());
+            }
+            var pillarScan = TreeChopper.scanTree(level, helper.absolutePos(pillarBase), Blocks.OAK_LOG, 48);
+            helper.assertFalse(pillarScan.hasNaturalCanopy(), "Bare log pillar must not trigger tree chop");
+
+            // 2. Player-placed persistent leaves must NOT trigger tree chop
+            var persistentLeaf = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dz == 0) continue;
+                    helper.setBlock(pillarBase.offset(dx, 4, dz), persistentLeaf);
+                }
+            }
+            var persistentScan = TreeChopper.scanTree(level, helper.absolutePos(pillarBase), Blocks.OAK_LOG, 48);
+            helper.assertFalse(persistentScan.hasNaturalCanopy(), "Persistent leaves must not trigger tree chop");
+
+            // 3. Natural tree (grass base, 5 logs, natural non-persistent canopy leaves)
+            BlockPos treeBase = new BlockPos(6, 2, 6);
+            helper.setBlock(treeBase.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+            for (int y = 0; y < 5; y++) {
+                helper.setBlock(treeBase.above(y), Blocks.OAK_LOG.defaultBlockState());
+            }
+            var naturalLeaf = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, false);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    helper.setBlock(treeBase.offset(dx, 5, dz), naturalLeaf);
+                }
+            }
+            BlockPos absStump = helper.absolutePos(treeBase);
+            var treeScan = TreeChopper.scanTree(level, absStump, Blocks.OAK_LOG, 96);
+            helper.assertTrue(treeScan.hasNaturalCanopy(), "Natural tree canopy must be detected");
+            helper.assertTrue(treeScan.logs().size() == 4, "Expected 4 upper logs above stump, got " + treeScan.logs().size());
+
+            // 4. Simulate breaking stump and running cascade chop to completion
+            helper.setBlock(treeBase, Blocks.AIR.defaultBlockState());
+            boolean queued = TreeChopper.enqueueChop(level, null, absStump, Blocks.OAK_LOG, new ItemStack(Items.IRON_AXE));
+            helper.assertTrue(queued, "Tree chop job should be queued");
+            for (int i = 0; i < 40 && TreeChopper.activeJobCount() > 0; i++) {
+                TreeChopper.tickAll(level.getServer());
+            }
+            helper.assertTrue(TreeChopper.activeJobCount() == 0, "Tree chop job should finish");
+            for (int y = 1; y < 5; y++) {
+                helper.assertTrue(helper.getBlockState(treeBase.above(y)).isAir(), "Log at y+" + y + " should be chopped");
+            }
+            int droppedLogs = level.getEntitiesOfClass(ItemEntity.class, new AABB(absStump).inflate(2.0D)).stream()
+                    .filter(e -> e.getItem().is(Items.OAK_LOG))
+                    .mapToInt(e -> e.getItem().getCount())
+                    .sum();
+            helper.assertTrue(droppedLogs == 4, "Expected 4 oak log items dropped at stump, got " + droppedLogs);
+        } finally {
+            TreeChopper.clearJobs();
+            rule.set(previous, level.getServer());
+        }
         helper.succeed();
     }
 

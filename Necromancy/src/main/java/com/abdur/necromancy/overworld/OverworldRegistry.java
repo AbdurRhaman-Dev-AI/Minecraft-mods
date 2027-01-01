@@ -20,6 +20,7 @@ public final class OverworldRegistry {
         FEATURES.register(bus);
         PROCESSORS.register(bus);
         FlowerLimiter.register();
+        TreeChopper.register();
     }
     private OverworldRegistry() {}
 }
