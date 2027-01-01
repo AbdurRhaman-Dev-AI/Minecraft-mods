@@ -507,4 +507,48 @@ public class NecromancyServerTest {
             }
         }
     }
+
+    @Test
+    void testAnimatedRealmPortals() throws Exception {
+        ClassLoader cl = NecromancyMod.class.getClassLoader();
+        for (String name : List.of("frost_portal", "demon_portal", "ancient_portal", "void_portal")) {
+            // 1. Verify animated 16x512 (32-frame) colorful RGBA texture
+            try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/block/" + name + ".png")) {
+                assertNotNull(is, "Missing portal texture: " + name);
+                BufferedImage img = ImageIO.read(is);
+                assertEquals(16, img.getWidth(), name + " width");
+                assertEquals(512, img.getHeight(), name + " height (32 animated frames)");
+                int minA = 255;
+                int colorSum = 0;
+                for (int y = 0; y < 16; y++) {
+                    for (int x = 0; x < 16; x++) {
+                        int argb = img.getRGB(x, y);
+                        minA = Math.min(minA, (argb >>> 24) & 0xFF);
+                        colorSum += Math.abs(((argb >> 16) & 0xFF) - ((argb >> 8) & 0xFF))
+                                + Math.abs(((argb >> 8) & 0xFF) - (argb & 0xFF));
+                    }
+                }
+                assertTrue(minA >= 200, name + " alpha should be vivid (>=200), got " + minA);
+                assertTrue(colorSum > 4000, name + " should be colorful, not monochrome grey");
+            }
+            // 2. Verify .png.mcmeta animation metadata
+            try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/block/" + name + ".png.mcmeta")) {
+                assertNotNull(is, "Missing portal .mcmeta: " + name);
+                JsonObject anim = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8))
+                        .getAsJsonObject().getAsJsonObject("animation");
+                assertTrue(anim.get("interpolate").getAsBoolean(), name + " should interpolate frames");
+            }
+            // 3. Verify seamless fullbright block model (only north & south faces, shade:false)
+            try (InputStream is = cl.getResourceAsStream("assets/necromancy/models/block/" + name + ".json")) {
+                assertNotNull(is, "Missing portal model: " + name);
+                JsonObject model = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                assertEquals("minecraft:translucent", model.get("render_type").getAsString());
+                JsonObject el = model.getAsJsonArray("elements").get(0).getAsJsonObject();
+                assertFalse(el.get("shade").getAsBoolean(), name + " model must have shade:false");
+                JsonObject faces = el.getAsJsonObject("faces");
+                assertEquals(2, faces.size(), name + " should only have north/south faces to prevent internal seams");
+                assertTrue(faces.has("north") && faces.has("south"));
+            }
+        }
+    }
 }

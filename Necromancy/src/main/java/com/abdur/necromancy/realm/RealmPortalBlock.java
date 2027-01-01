@@ -1,14 +1,19 @@
 package com.abdur.necromancy.realm;
 
+import com.abdur.necromancy.registry.ModParticles;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -200,9 +205,118 @@ public class RealmPortalBlock extends Block implements Portal {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(4) == 0)
-            level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(),
-                    pos.getZ() + random.nextDouble(), 0, -.02, 0);
+        String id = act.get().id();
+        boolean alongX = state.getValue(AXIS) == Direction.Axis.X;
+        double sign = random.nextBoolean() ? 1.0D : -1.0D;
+        double baseX = pos.getX() + 0.5D;
+        double baseY = pos.getY() + random.nextDouble();
+        double baseZ = pos.getZ() + 0.5D;
+
+        if ("frost".equals(id)) {
+            // Outward-blowing snowflakes streaming from both portal faces
+            int flakes = random.nextBoolean() ? 2 : 1;
+            for (int i = 0; i < flakes; i++) {
+                double s = (i == 0 ? sign : -sign);
+                double px = baseX + (alongX ? (random.nextDouble() - 0.5D) * 0.9D : s * 0.16D);
+                double py = pos.getY() + random.nextDouble();
+                double pz = baseZ + (alongX ? s * 0.16D : (random.nextDouble() - 0.5D) * 0.9D);
+                double speed = 0.035D + random.nextDouble() * 0.030D;
+                double vx = alongX ? (random.nextDouble() - 0.5D) * 0.018D : s * speed;
+                double vy = -0.008D + (random.nextDouble() - 0.5D) * 0.014D;
+                double vz = alongX ? s * speed : (random.nextDouble() - 0.5D) * 0.018D;
+                level.addParticle(ParticleTypes.SNOWFLAKE, px, py, pz, vx, vy, vz);
+            }
+            // Chilled frost mist drifting outward and sinking softly
+            if (random.nextFloat() < 0.45F) {
+                boolean lavender = random.nextInt(3) == 0;
+                ColorParticleOption mist = ColorParticleOption.create(
+                        ModParticles.GLOW_SMOKE.get(),
+                        lavender ? 0.78F : 0.38F,
+                        lavender ? 0.56F : 0.92F,
+                        1.0F
+                );
+                double px = baseX + (alongX ? (random.nextDouble() - 0.5D) * 0.85D : sign * 0.18D);
+                double pz = baseZ + (alongX ? sign * 0.18D : (random.nextDouble() - 0.5D) * 0.85D);
+                double out = 0.022D + random.nextDouble() * 0.018D;
+                level.addParticle(mist, px, baseY, pz,
+                        alongX ? 0.0D : sign * out, -0.012D, alongX ? sign * out : 0.0D);
+            }
+            // Sparkling cyan & ice-white glints shimmering outward
+            if (random.nextFloat() < 0.55F) {
+                boolean white = random.nextBoolean();
+                ColorParticleOption spark = ColorParticleOption.create(
+                        ModParticles.GLOW_SPARK.get(),
+                        white ? 0.85F : 0.35F,
+                        white ? 0.98F : 0.90F,
+                        1.0F
+                );
+                double px = baseX + (alongX ? (random.nextDouble() - 0.5D) * 0.9D : sign * 0.14D);
+                double pz = baseZ + (alongX ? sign * 0.14D : (random.nextDouble() - 0.5D) * 0.9D);
+                double out = 0.032D + random.nextDouble() * 0.028D;
+                level.addParticle(spark, px, baseY, pz,
+                        alongX ? (random.nextDouble() - 0.5D) * 0.01D : sign * out,
+                        0.008D + random.nextDouble() * 0.012D,
+                        alongX ? sign * out : (random.nextDouble() - 0.5D) * 0.01D);
+            }
+            // Tiny packed-ice crystal flecks popping out of the frozen veil
+            if (random.nextFloat() < 0.25F) {
+                double px = baseX + (alongX ? (random.nextDouble() - 0.5D) * 0.8D : sign * 0.15D);
+                double pz = baseZ + (alongX ? sign * 0.15D : (random.nextDouble() - 0.5D) * 0.8D);
+                double out = 0.035D + random.nextDouble() * 0.025D;
+                level.addParticle(
+                        new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()),
+                        px, baseY, pz,
+                        alongX ? 0.0D : sign * out, 0.02D, alongX ? sign * out : 0.0D);
+            }
+            // Occasional delicate frost-crystal chime
+            if (random.nextInt(120) == 0) {
+                level.playLocalSound(pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS,
+                        0.28F, 1.35F + random.nextFloat() * 0.35F, false);
+            }
+        } else if ("demon".equals(id)) {
+            if (random.nextFloat() < 0.5F) {
+                level.addParticle(ParticleTypes.FLAME,
+                        pos.getX() + random.nextDouble(), baseY, pos.getZ() + random.nextDouble(),
+                        alongX ? 0.0D : sign * 0.025D, 0.02D, alongX ? sign * 0.025D : 0.0D);
+            }
+            if (random.nextFloat() < 0.45F) {
+                level.addParticle(ColorParticleOption.create(ModParticles.GLOW_SPARK.get(), 1.0F, 0.45F, 0.2F),
+                        pos.getX() + random.nextDouble(), baseY, pos.getZ() + random.nextDouble(),
+                        alongX ? 0.0D : sign * 0.035D, 0.015D, alongX ? sign * 0.035D : 0.0D);
+            }
+            if (random.nextFloat() < 0.25F) {
+                level.addParticle(ColorParticleOption.create(ModParticles.GLOW_SMOKE.get(), 0.95F, 0.22F, 0.28F),
+                        pos.getX() + random.nextDouble(), baseY, pos.getZ() + random.nextDouble(),
+                        alongX ? 0.0D : sign * 0.02D, 0.01D, alongX ? sign * 0.02D : 0.0D);
+            }
+        } else if ("ancient".equals(id)) {
+            if (random.nextFloat() < 0.45F) {
+                level.addParticle(ColorParticleOption.create(ModParticles.GLOW_SPARK.get(), 0.45F, 1.0F, 0.72F),
+                        pos.getX() + random.nextDouble(), baseY, pos.getZ() + random.nextDouble(),
+                        alongX ? 0.0D : sign * 0.03D, 0.015D, alongX ? sign * 0.03D : 0.0D);
+            }
+            if (random.nextFloat() < 0.3F) {
+                level.addParticle(ParticleTypes.SPORE_BLOSSOM_AIR,
+                        pos.getX() + random.nextDouble(), baseY, pos.getZ() + random.nextDouble(),
+                        0.0D, -0.01D, 0.0D);
+            }
+        } else if ("void".equals(id)) {
+            if (random.nextFloat() < 0.55F) {
+                level.addParticle(ParticleTypes.PORTAL,
+                        baseX + (random.nextDouble() - 0.5D), baseY, baseZ + (random.nextDouble() - 0.5D),
+                        alongX ? (random.nextDouble() - 0.5D) * 0.2D : sign * 0.35D,
+                        (random.nextDouble() - 0.5D) * 0.2D,
+                        alongX ? sign * 0.35D : (random.nextDouble() - 0.5D) * 0.2D);
+            }
+            if (random.nextFloat() < 0.4F) {
+                level.addParticle(ColorParticleOption.create(ModParticles.GLOW_SPARK.get(), 0.72F, 0.38F, 1.0F),
+                        pos.getX() + random.nextDouble(), baseY, pos.getZ() + random.nextDouble(),
+                        alongX ? 0.0D : sign * 0.03D, 0.01D, alongX ? sign * 0.03D : 0.0D);
+            }
+        } else if (random.nextInt(4) == 0) {
+            level.addParticle(ParticleTypes.SNOWFLAKE,
+                    pos.getX() + random.nextDouble(), baseY, pos.getZ() + random.nextDouble(), 0, -0.02, 0);
+        }
     }
 
     @Override

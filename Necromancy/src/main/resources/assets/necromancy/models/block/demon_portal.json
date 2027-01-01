@@ -16,23 +16,24 @@
         16,
         10
       ],
+      "shade": false,
       "faces": {
         "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#all"
         },
         "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        },
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#all"
         }
       }

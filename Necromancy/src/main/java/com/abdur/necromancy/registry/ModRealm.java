@@ -81,7 +81,8 @@ public final class ModRealm {
                     .lightLevel(state -> state.getValue(VoidAnchorBlock.ACTIVE) ? 12 : 2)));
     public static final DeferredBlock<RealmPortalBlock> FROST_PORTAL = BLOCKS.register("frost_portal",
             () -> new RealmPortalBlock(() -> Act.FROST, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).sound(SoundType.GLASS)
-                    .strength(-1).noCollission().noLootTable().lightLevel(state -> 11).pushReaction(PushReaction.BLOCK)));
+                    .strength(-1).noCollission().noLootTable().lightLevel(state -> 14)
+                    .emissiveRendering((s, l, p) -> true).pushReaction(PushReaction.BLOCK)));
 
     // ------------------------------------------------------------------ items
 
