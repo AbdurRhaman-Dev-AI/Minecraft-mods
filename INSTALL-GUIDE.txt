@@ -1,0 +1,111 @@
+================================================================
+  BROKEN SEAL & CREATE MODPACK (FINAL RELEASE)
+  Minecraft 1.21.1 | NeoForge 21.1.266 / 21.1.267 | Java 21
+================================================================
+
+1. WHAT IS INSIDE
+-----------------
+This pack contains ALL 67 mods bundled into ONLY 2 clean JAR files
+(zero lost mobs, bosses, items, dimensions, or features):
+
+  1) broken-seal-2.2.0.jar
+     - Broken Seal (Necromancy): 4 Legendary Bosses (72 abilities),
+       62 mobs, 4 realms, 10 biomes, 152 animated models, 222 sounds
+     - Worldgen & Exploration: BetterEnd, BetterNether, Aquamirae,
+       Ornamental Plants, Stellarity, Just Enough Resources (JER)
+     - Built-in Performance: Sodium, FerriteCore, EntityCulling,
+       ImmediatelyFast (plus Forgified Fabric APIs)
+
+  2) create-mod-1.0.0.jar
+     - Create + addons, Aeronautics, Sable, GodTech: Ascension,
+       GodTrades5050, JEI, Xaero's Minimap, Iris
+     - Built-in Performance: Sodium, FerriteCore, EntityCulling,
+       ImmediatelyFast (auto-deduplicates cleanly with Broken Seal)
+
+Optimization built in for old 8 GB RAM / integrated GPU PCs:
+  - Lazy GeckoLib model loading (models load on demand, not at boot)
+  - 55% lower texture VRAM usage (down from 141 MB to 63 MB mipmapped)
+  - Automatic Low-Spec Config Tuner v3 on first launch
+
+
+2. REQUIREMENTS
+---------------
+  - Minecraft: 1.21.1
+  - Mod Loader: NeoForge 21.1.266 or 21.1.267
+  - Java: Java 21
+
+
+3. HOW TO INSTALL (CLEAN INSTALL)
+---------------------------------
+  1) Close Minecraft and your launcher completely.
+  2) Open your Minecraft instance's "mods" folder:
+       - Default launcher: %APPDATA%\.minecraft\mods\
+       - Or your custom instance folder's "mods\" folder.
+  3) REMOVE/EMPTY any old .jar files from the "mods" folder.
+  4) Copy ONLY these 2 files into the "mods" folder:
+       - broken-seal-2.2.0.jar
+       - create-mod-1.0.0.jar
+  5) Set your RAM and JVM flags (see Section 5 below).
+  6) Launch Minecraft with your NeoForge 1.21.1 profile!
+
+
+4. IMPORTANT MULTIPLAYER RULE
+-----------------------------
+If you and your friend are playing together (LAN or server), BOTH
+players MUST have the EXACT same .jar files inside their "mods" folder.
+Do NOT leave extra unmatched mods in only one player's "mods" folder,
+or the other player will not be able to join.
+
+
+5. RECOMMENDED RAM & JVM FLAGS
+------------------------------
+  [Old 8 GB RAM PC / No GPU / Integrated GPU]
+  Close Chrome/browser tabs and heavy background apps before playing.
+  Allocate 3584 MB RAM and paste these JVM arguments:
+
+    -Xmx3584M -XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M
+
+  [16 GB+ RAM PC]
+  Allocate 4096 MB (4 GB) RAM with the same flags:
+
+    -Xmx4G -XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M
+
+
+6. AUTOMATIC LOW-SPEC OPTIMIZATION (FIRST RUN)
+----------------------------------------------
+On systems allocated <= 4 GB heap, Low-Spec Tuner v3 automatically
+applies smooth, lag-free settings on first launch:
+  - Render Distance: 6  |  Simulation Distance: 5
+  - Graphics: FAST  |  Clouds: OFF  |  Entity Shadows: OFF
+  - Mipmaps: 0  |  Biome Blend: 0  |  Particles: DECREASED
+  - Sodium: threads=1, render-ahead=1, no-error-GL=false
+  - Flywheel: workerThreads=1  |  EntityCulling: tracingDistance=48
+  - JEI: tooltipSearchMode=REQUIRE_PREFIX (saves ~80-150 MB RAM)
+  - Xaero's Minimap: terrain depth, slopes & flowers OFF
+  - Iris shaders: OFF when unselected
+
+Tip: If your friend wants even higher FPS on an older PC, lower
+Render Distance from 6 to 5 in Video Settings.
+
+
+7. KEY FEATURES & COMMANDS
+--------------------------
+  - Smooth Tree Chopping (cascade break, house-safe, auto-replants):
+      /gamerule necromancyTreeChop true
+      /gamerule necromancyTreeChop false
+    * Hold Shift while chopping to break only a single log.
+
+  - Overworld Flower Limiter (keeps cleared areas clean):
+      /gamerule necromancyFlowerLimit 2
+      /clearflowers [radius]
+
+  - Worldgen Balance:
+      * Overworld ice biomes are 2-3x rarer in newly generated chunks.
+      * Aquamirae Shipbreaker is permanently Frost-Dimension-only.
+
+
+8. CREDITS (50/50 EQUAL CO-AUTHORS)
+-----------------------------------
+Created by Abdur & Abdullah Al Kafi (abdullahalkafi-dev)
+  - Boss models & co-author: https://github.com/abdullahalkafi-dev
+  - GitHub repository: https://github.com/AbdurRhaman-Dev-AI/Minecraft-mods
