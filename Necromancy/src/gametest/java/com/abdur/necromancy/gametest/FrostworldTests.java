@@ -6,6 +6,9 @@ import com.abdur.necromancy.frostworld.FrostworldStrength;
 import com.abdur.necromancy.mobs.RealmCreature;
 import com.abdur.necromancy.registry.ModBosses;
 import com.abdur.necromancy.registry.ModFrost;
+import com.abdur.necromancy.registry.ModRealm;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -92,6 +95,34 @@ public class FrostworldTests {
             if (nightCount == 2) sawTwo = true;
         }
         helper.assertTrue(sawOne && sawTwo, "Expected both 1-spawn and 2-spawn nights over 20 days");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "frostworld")
+    public static void shipbreakerIsRestrictedToFrostRealmOnly(GameTestHelper helper) {
+        helper.assertFalse(FrostShipbreaker.isShipbreakerAllowed(helper.getLevel()),
+                "Shipbreaker must NOT be allowed in the Overworld");
+        helper.assertFalse(FrostShipbreaker.isShipbreakerAllowed(null),
+                "Shipbreaker must NOT be allowed for null level");
+        var frostLevel = helper.getLevel().getServer().getLevel(ModRealm.FROST_REALM);
+        if (frostLevel != null) {
+            helper.assertTrue(FrostShipbreaker.isShipbreakerAllowed(frostLevel),
+                    "Shipbreaker MUST be allowed in necromancy:frost_realm");
+        }
+        try (InputStream is = FrostShipbreaker.class.getClassLoader()
+                .getResourceAsStream("data/aquamirae/tags/worldgen/biome/spawns_shipbreaker.json")) {
+            helper.assertTrue(is != null, "Missing spawns_shipbreaker.json override tag");
+            String json = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            helper.assertTrue(json.contains("\"replace\": true"), "spawns_shipbreaker must replace Aquamirae default");
+            helper.assertTrue(json.contains("necromancy:frost_pastel") && json.contains("necromancy:frost_sea"),
+                    "spawns_shipbreaker must include both Frost Realm biomes");
+            helper.assertFalse(json.contains("deep_frozen_ocean") || json.contains("deep_cold_ocean")
+                    || json.contains("#aquamirae:ice_maze"),
+                    "spawns_shipbreaker must exclude Overworld ocean/ice_maze biomes");
+        } catch (Exception ex) {
+            helper.fail("Failed reading spawns_shipbreaker.json: " + ex.getMessage());
+            return;
+        }
         helper.succeed();
     }
 }

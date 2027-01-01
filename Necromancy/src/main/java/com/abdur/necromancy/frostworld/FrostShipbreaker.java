@@ -50,6 +50,11 @@ public final class FrostShipbreaker {
     private FrostShipbreaker() {
     }
 
+    /** Shipbreaker is permanently restricted to the Frost Dimension ({@code necromancy:frost_realm}). */
+    public static boolean isShipbreakerAllowed(@Nullable ServerLevel level) {
+        return level != null && level.dimension() == ModRealm.FROST_REALM;
+    }
+
     /** Tracks planned nightly Shipbreaker triggers (1 or 2 per night) without spawning during daytime. */
     public static final class Scheduler {
         public static final long DAY_LENGTH = 24000L;

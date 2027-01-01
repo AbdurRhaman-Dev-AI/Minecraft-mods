@@ -1,5 +1,6 @@
 package com.abdur.necromancy.overworld.mixin;
 
+import com.abdur.necromancy.overworld.IceRarity;
 import com.abdur.necromancy.overworld.Ornamental;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
@@ -66,8 +67,9 @@ public class OrnamentalRegionMixin {
     private Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> necromancy$ornamentalLand(
             Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> original) {
         return pair -> {
+            Climate.ParameterPoint point = IceRarity.tightenFrozenBand(pair.getFirst());
             String path = necromancy$LAND.get(pair.getSecond());
-            original.accept(path == null ? pair : Pair.of(pair.getFirst(),
+            original.accept(Pair.of(point, path == null ? pair.getSecond() :
                     ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Ornamental.ID, path))));
         };
     }

@@ -1,5 +1,6 @@
 package com.abdur.necromancy.overworld.mixin;
 
+import com.abdur.necromancy.overworld.IceRarity;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import net.minecraft.core.Holder;
@@ -28,6 +29,12 @@ public class OverworldClimateMixin {
     private void necromancy$floweringRegions(MultiNoiseBiomeSourceParameterList.Preset preset,
                                             HolderGetter<Biome> biomes, CallbackInfo ci) {
         if (!preset.equals(MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD)) return;
+        // Always make Overworld ice/snow biomes 2-3x rarer (for both vanilla & ornamental regions)
+        var tightened = new ArrayList<Pair<Climate.ParameterPoint, Holder<Biome>>>(parameters.values().size());
+        for (var entry : parameters.values()) {
+            tightened.add(Pair.of(IceRarity.tightenFrozenBand(entry.getFirst()), entry.getSecond()));
+        }
+        parameters = new Climate.ParameterList<>(tightened);
         // The ornamental mod brings its own blossom country; ours only stands in when it is absent
         if (com.abdur.necromancy.overworld.Ornamental.shapesOverworld()) return;
         // While the vanilla lists are first assembled only vanilla biomes exist: asking for ours there leaves a dangling reference

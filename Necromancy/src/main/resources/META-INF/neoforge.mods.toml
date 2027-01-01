@@ -71,6 +71,9 @@ side = "BOTH"
 config = "necromancy.overworld.mixins.json"
 
 [[mixins]]
+config = "necromancy.frostworld.mixins.json"
+
+[[mixins]]
 config = "necromancy.client.mixins.json"
 
 [[dependencies.necromancy]]

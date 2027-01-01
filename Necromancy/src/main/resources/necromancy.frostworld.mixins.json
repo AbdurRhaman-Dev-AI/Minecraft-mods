@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.abdur.necromancy.frostworld.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ShipbreakerSpawnerMixin",
+    "ShipbreakerEventMixin",
+    "AquamiraeIceMazeRarityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

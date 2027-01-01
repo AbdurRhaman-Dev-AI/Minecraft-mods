@@ -56,6 +56,7 @@ public final class LowSpecTuner {
         tuneWover(cfg.resolve("wover"));
         tuneFlywheel(cfg.resolve("flywheel-client.toml"));
         tuneSable(cfg.resolve("sable-client.toml"));
+        tuneAquamirae(cfg.resolve("obscuria/aquamirae-common.toml"));
         LOGGER.info("Applied one-time low-spec config defaults for 8 GB RAM / integrated GPU systems");
     }
 
@@ -105,6 +106,10 @@ public final class LowSpecTuner {
         updateTomlKey(file, "sub_level_dynamic_shading", "false");
         updateTomlKey(file, "sub_level_water_occlusion", "false");
         updateTomlKey(file, "sub_level_skylight_shadows", "false");
+    }
+
+    private static void tuneAquamirae(Path file) {
+        updateTomlKey(file, "ice_maze_biomes", "[\"minecraft:deep_frozen_ocean\"]");
     }
 
     private static void tuneSodium(Path file) {

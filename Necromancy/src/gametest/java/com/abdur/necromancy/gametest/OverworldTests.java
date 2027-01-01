@@ -2,7 +2,9 @@ package com.abdur.necromancy.gametest;
 
 import com.abdur.necromancy.overworld.FlowerLimiter;
 import com.abdur.necromancy.overworld.FloweringTree;
+import com.abdur.necromancy.overworld.IceRarity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -99,6 +101,29 @@ public class OverworldTests {
         } finally {
             rule.set(previous, level.getServer());
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void iceBiomesAreRarerAndGapFree(GameTestHelper helper) {
+        Climate.Parameter full = Climate.Parameter.span(-1.0F, 1.0F);
+        Climate.ParameterPoint frozen = new Climate.ParameterPoint(
+                Climate.Parameter.span(-1.0F, -0.45F), full, full, full, full, full, 0L);
+        Climate.ParameterPoint cool = new Climate.ParameterPoint(
+                Climate.Parameter.span(-0.45F, -0.15F), full, full, full, full, full, 0L);
+        Climate.ParameterPoint warm = new Climate.ParameterPoint(
+                Climate.Parameter.span(0.2F, 0.55F), full, full, full, full, full, 0L);
+
+        Climate.ParameterPoint newFrozen = IceRarity.tightenFrozenBand(frozen);
+        Climate.ParameterPoint newCool = IceRarity.tightenFrozenBand(cool);
+        Climate.ParameterPoint newWarm = IceRarity.tightenFrozenBand(warm);
+
+        helper.assertTrue(newFrozen.temperature().min() == Climate.quantizeCoord(-1.0F), "Frozen min shifted");
+        helper.assertTrue(newFrozen.temperature().max() == IceRarity.NEW_FROZEN_MAX, "Frozen max not tightened to -0.68");
+        helper.assertTrue(newCool.temperature().min() == IceRarity.NEW_FROZEN_MAX, "Gap between frozen and cool bands");
+        helper.assertTrue(newCool.temperature().max() == Climate.quantizeCoord(-0.15F), "Cool max shifted");
+        helper.assertTrue(newWarm.temperature().min() == warm.temperature().min()
+                && newWarm.temperature().max() == warm.temperature().max(), "Warm band should be untouched");
         helper.succeed();
     }
 
