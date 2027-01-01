@@ -1,6 +1,8 @@
 package com.abdur.necromancy.registry;
 
 import com.abdur.necromancy.NecromancyMod;
+import com.abdur.necromancy.frostworld.FrostVineBlock;
+import com.abdur.necromancy.frostworld.RunicFrostTreeFeature;
 import com.abdur.necromancy.realm.DragonsSealKeyItem;
 import com.abdur.necromancy.realm.Act;
 import com.abdur.necromancy.realm.CryptSealBlock;
@@ -23,8 +25,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -38,6 +42,7 @@ public final class ModRealm {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NecromancyMod.MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NecromancyMod.MODID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, NecromancyMod.MODID);
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, NecromancyMod.MODID);
 
     public static final ResourceKey<Level> FROST_REALM = ResourceKey.create(Registries.DIMENSION,
             ResourceLocation.fromNamespaceAndPath(NecromancyMod.MODID, "frost_realm"));
@@ -49,6 +54,21 @@ public final class ModRealm {
 
     public static final DeferredBlock<Block> PASTEL_LEAVES_PURPLE = leaves("pastel_leaves_purple", MapColor.COLOR_PURPLE);
     public static final DeferredBlock<Block> PASTEL_LEAVES_BLUE = leaves("pastel_leaves_blue", MapColor.COLOR_LIGHT_BLUE);
+    public static final DeferredBlock<RotatedPillarBlock> FROST_RUNIC_LOG = BLOCKS.register("frost_runic_log",
+            () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG)
+                    .mapColor(MapColor.COLOR_CYAN).lightLevel(state -> 4)));
+    public static final DeferredBlock<RotatedPillarBlock> BLOSSOM_RUNIC_LOG = BLOCKS.register("blossom_runic_log",
+            () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LOG)
+                    .mapColor(MapColor.COLOR_MAGENTA).lightLevel(state -> 4)));
+    public static final DeferredBlock<FrostVineBlock> FROST_WILLOW_VINE = BLOCKS.register("frost_willow_vine",
+            () -> new FrostVineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .noCollission().noOcclusion().instabreak().sound(SoundType.GRASS)
+                    .lightLevel(state -> 5).pushReaction(PushReaction.DESTROY)));
+
+    public static final DeferredHolder<Feature<?>, RunicFrostTreeFeature> RUNIC_FROST_TREE_BLUE =
+            FEATURES.register("runic_frost_tree_blue", () -> new RunicFrostTreeFeature(true));
+    public static final DeferredHolder<Feature<?>, RunicFrostTreeFeature> RUNIC_FROST_TREE_PURPLE =
+            FEATURES.register("runic_frost_tree_purple", () -> new RunicFrostTreeFeature(false));
     public static final DeferredBlock<ThroneBlock> FROST_THRONE = BLOCKS.register("frost_throne",
             () -> new ThroneBlock(() -> Act.FROST, BlockBehaviour.Properties.of().mapColor(MapColor.ICE).sound(SoundType.GLASS)
                     .strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(state -> 10).pushReaction(PushReaction.BLOCK)));
@@ -73,6 +93,9 @@ public final class ModRealm {
             blockItem("frost_throne", FROST_THRONE),
             blockItem("void_anchor", VOID_ANCHOR),
             blockItem("crypt_seal", CRYPT_SEAL),
+            blockItem("frost_runic_log", FROST_RUNIC_LOG),
+            blockItem("blossom_runic_log", BLOSSOM_RUNIC_LOG),
+            blockItem("frost_willow_vine", FROST_WILLOW_VINE),
             blockItem("pastel_leaves_purple", PASTEL_LEAVES_PURPLE),
             blockItem("pastel_leaves_blue", PASTEL_LEAVES_BLUE));
 
@@ -110,11 +133,13 @@ public final class ModRealm {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         SOUNDS.register(bus);
+        FEATURES.register(bus);
         StoryEvents.register();
     }
 
     private static DeferredBlock<Block> leaves(String name, MapColor color) {
-        return BLOCKS.register(name, () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(color)));
+        return BLOCKS.register(name, () -> new LeavesBlock(
+                BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(color).lightLevel(state -> 3)));
     }
 
     private static DeferredItem<BlockItem> blockItem(String name, DeferredBlock<?> block) {

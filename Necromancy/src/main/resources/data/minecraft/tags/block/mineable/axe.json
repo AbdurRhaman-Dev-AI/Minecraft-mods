@@ -19,6 +19,8 @@
     "necromancy:vv_beam",
     "necromancy:vv_fence",
     "necromancy:vv_door",
-    "necromancy:demonworld_scarlet_log"
+    "necromancy:demonworld_scarlet_log",
+    "necromancy:frost_runic_log",
+    "necromancy:blossom_runic_log"
   ]
 }

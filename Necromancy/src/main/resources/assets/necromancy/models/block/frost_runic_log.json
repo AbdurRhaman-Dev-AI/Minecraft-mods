@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "necromancy:block/frost_runic_log_top",
+    "side": "necromancy:block/frost_runic_log"
+  }
+}

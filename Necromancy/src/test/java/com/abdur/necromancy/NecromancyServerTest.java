@@ -9,6 +9,7 @@ import com.abdur.necromancy.registry.ModCreativeTabs;
 import com.abdur.necromancy.registry.ModEntities;
 import com.abdur.necromancy.registry.ModItems;
 import com.abdur.necromancy.registry.ModParticles;
+import com.abdur.necromancy.registry.ModRealm;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -435,6 +436,75 @@ public class NecromancyServerTest {
             }
             assertEquals(100, display.getAsJsonObject("firstperson_righthand").getAsJsonArray("rotation").get(1).getAsInt());
             assertEquals(90, display.getAsJsonObject("thirdperson_righthand").getAsJsonArray("rotation").get(1).getAsInt());
+        }
+    }
+
+    @Test
+    void testRunicFrostTreeBlocksAndAssets() throws Exception {
+        assertTrue(ModRealm.FROST_RUNIC_LOG.isBound(), "necromancy:frost_runic_log must be registered");
+        assertTrue(ModRealm.BLOSSOM_RUNIC_LOG.isBound(), "necromancy:blossom_runic_log must be registered");
+        assertTrue(ModRealm.FROST_WILLOW_VINE.isBound(), "necromancy:frost_willow_vine must be registered");
+        assertTrue(ModRealm.RUNIC_FROST_TREE_BLUE.isBound(), "necromancy:runic_frost_tree_blue must be registered");
+        assertTrue(ModRealm.RUNIC_FROST_TREE_PURPLE.isBound(), "necromancy:runic_frost_tree_purple must be registered");
+
+        ClassLoader cl = NecromancyMod.class.getClassLoader();
+
+        // Check mod block tags (use getResources so vanilla's jar copy doesn't shadow ours)
+        for (String tagPath : List.of(
+                "data/minecraft/tags/block/logs.json",
+                "data/minecraft/tags/block/mineable/axe.json"
+        )) {
+            boolean foundFrost = false;
+            boolean foundBlossom = false;
+            var urls = cl.getResources(tagPath);
+            while (urls.hasMoreElements()) {
+                try (InputStream is = urls.nextElement().openStream()) {
+                    String text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                    if (text.contains("necromancy:frost_runic_log")) foundFrost = true;
+                    if (text.contains("necromancy:blossom_runic_log")) foundBlossom = true;
+                }
+            }
+            assertTrue(foundFrost, tagPath + " missing frost_runic_log");
+            assertTrue(foundBlossom, tagPath + " missing blossom_runic_log");
+        }
+
+        // Check configured features reference the new custom features
+        for (var pair : List.of(
+                List.of("data/necromancy/worldgen/configured_feature/frost_tree_blue.json", "necromancy:runic_frost_tree_blue"),
+                List.of("data/necromancy/worldgen/configured_feature/frost_tree_purple.json", "necromancy:runic_frost_tree_purple")
+        )) {
+            try (InputStream is = cl.getResourceAsStream(pair.get(0))) {
+                assertNotNull(is, "Missing " + pair.get(0));
+                JsonObject obj = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                assertEquals(pair.get(1), obj.get("type").getAsString());
+            }
+        }
+
+        // Check all 7 textures are 16x16 PNGs, and leaves/vine have transparency
+        for (String tex : List.of(
+                "frost_runic_log.png",
+                "frost_runic_log_top.png",
+                "blossom_runic_log.png",
+                "blossom_runic_log_top.png",
+                "frost_willow_vine.png",
+                "pastel_leaves_blue.png",
+                "pastel_leaves_purple.png"
+        )) {
+            try (InputStream is = cl.getResourceAsStream("assets/necromancy/textures/block/" + tex)) {
+                assertNotNull(is, "Missing texture " + tex);
+                BufferedImage img = ImageIO.read(is);
+                assertEquals(16, img.getWidth(), tex + " width");
+                assertEquals(16, img.getHeight(), tex + " height");
+                if (tex.contains("leaves") || tex.contains("vine")) {
+                    int trans = 0;
+                    for (int y = 0; y < 16; y++) {
+                        for (int x = 0; x < 16; x++) {
+                            if (((img.getRGB(x, y) >>> 24) & 0xFF) < 128) trans++;
+                        }
+                    }
+                    assertTrue(trans >= 40, tex + " should have lacy transparency, got " + trans + "/256");
+                }
+            }
         }
     }
 }

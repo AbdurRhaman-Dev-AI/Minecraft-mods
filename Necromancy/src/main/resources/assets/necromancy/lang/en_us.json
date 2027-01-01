@@ -994,5 +994,8 @@
   "guide.necromancy.chapter.7": "Find big places",
   "guide.necromancy.page.45": "With command\naccess, type\n/locate structure\nthen necromancy:\nand use the\nsuggestions. Choose\noverworld_village\nor\noverworld_castle.",
   "guide.necromancy.page.46": "For realm boss\nsites, use your\nSeal Key. For\nvillages, sneak and\nuse it. Villager\nmaps also point to\nplaces.",
-  "pack.necromancy.bushy_trees.title": "Broken Seal: Bushy Trees"
+  "pack.necromancy.bushy_trees.title": "Broken Seal: Bushy Trees",
+  "block.necromancy.frost_runic_log": "Runic Frost Log",
+  "block.necromancy.blossom_runic_log": "Runic Blossom Log",
+  "block.necromancy.frost_willow_vine": "Frost Willow Vines"
 }

@@ -236,15 +236,44 @@ final class FrostPlaces {
         brush.set(SHRINE + 6, floor + 29, 0, Blocks.SEA_LANTERN.defaultBlockState());
     }
 
-    /** A frost pastel tree: a pale trunk and a round crown of purple or blue leaves. */
+    /** A runic frost or blossom shrine tree with flared roots, arching boughs, and hanging willow vines. */
     private static void tree(Brush brush, int x, int floor, int z) {
-        BlockState leaves = ((x + z & 1) == 0 ? ModRealm.PASTEL_LEAVES_PURPLE : ModRealm.PASTEL_LEAVES_BLUE).get()
+        boolean blue = (x + z & 1) != 0;
+        BlockState log = (blue ? ModRealm.FROST_RUNIC_LOG : ModRealm.BLOSSOM_RUNIC_LOG).get().defaultBlockState();
+        BlockState leaves = (blue ? ModRealm.PASTEL_LEAVES_BLUE : ModRealm.PASTEL_LEAVES_PURPLE).get()
                 .defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        for (int dx = -3; dx <= 3; dx++)
-            for (int dz = -3; dz <= 3; dz++)
-                for (int dy = -2; dy <= 2; dy++)
-                    if (dx * dx + dz * dz + dy * dy * 2 <= 10)
-                        brush.set(x + dx, floor + 7 + dy, z + dz, leaves);
-        brush.fill(x, x, floor + 1, floor + 7, z, z, Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
+        int top = floor + 9;
+        // Layered arching crown
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                for (int dy = -2; dy <= 2; dy++) {
+                    int rSq = (dy == 2 ? 7 : (dy == 1 ? 12 : 16));
+                    if (dx * dx + dz * dz <= rSq) {
+                        brush.set(x + dx, top + dy, z + dz, leaves);
+                    }
+                }
+            }
+        }
+        // Hanging frost willow vines on blue shrine trees
+        if (blue) {
+            BlockState vine = ModRealm.FROST_WILLOW_VINE.get().defaultBlockState();
+            for (int[] off : new int[][] {{-3, -1}, {3, 1}, {-1, 3}, {2, -3}}) {
+                brush.fill(x + off[0], x + off[0], top - 5, top - 3, z + off[1], z + off[1], vine);
+            }
+        }
+        // Flared roots & 4 short arching boughs
+        brush.set(x - 1, floor + 1, z, log);
+        brush.set(x + 1, floor + 1, z, log);
+        brush.set(x, floor + 1, z - 1, log);
+        brush.set(x, floor + 1, z + 1, log);
+        brush.set(x - 1, floor + 7, z, log);
+        brush.set(x - 2, floor + 8, z, log);
+        brush.set(x + 1, floor + 7, z, log);
+        brush.set(x + 2, floor + 8, z, log);
+        brush.set(x, floor + 7, z - 1, log);
+        brush.set(x, floor + 8, z - 2, log);
+        brush.set(x, floor + 7, z + 1, log);
+        brush.set(x, floor + 8, z + 2, log);
+        brush.fill(x, x, floor + 1, top, z, z, log);
     }
 }

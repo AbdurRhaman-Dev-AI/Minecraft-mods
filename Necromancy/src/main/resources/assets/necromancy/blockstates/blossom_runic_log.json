@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "necromancy:block/blossom_runic_log"
+    },
+    "axis=z": {
+      "model": "necromancy:block/blossom_runic_log",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "necromancy:block/blossom_runic_log",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
