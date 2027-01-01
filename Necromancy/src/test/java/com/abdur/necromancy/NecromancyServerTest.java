@@ -303,7 +303,7 @@ public class NecromancyServerTest {
             assertNull(model.get("render_type"), "leaves.json must omit render_type so Sodium controls Fancy/Fast");
             JsonArray elements = model.getAsJsonArray("elements");
             assertNotNull(elements);
-            assertEquals(4, elements.size(), "Expected 4 lightweight elements in bushy leaves.json");
+            assertEquals(4, elements.size(), "Expected 4 grass-cross elements in bushy leaves.json");
             for (JsonElement el : elements) {
                 JsonObject obj = el.getAsJsonObject();
                 for (String key : List.of("from", "to")) {
@@ -312,19 +312,20 @@ public class NecromancyServerTest {
                         assertTrue(v >= -16f && v <= 32f, "Element coordinate out of bounds: " + v);
                     }
                 }
-                if (obj.has("rotation")) {
-                    float angle = obj.getAsJsonObject("rotation").get("angle").getAsFloat();
-                    assertTrue(validAngles.contains(angle), "Invalid MC block model rotation angle: " + angle);
-                }
+                assertTrue(obj.has("rotation"), "Every grass-cross leaf plane must be rotated (no square cube)");
+                float angle = obj.getAsJsonObject("rotation").get("angle").getAsFloat();
+                assertTrue(validAngles.contains(angle), "Invalid MC block model rotation angle: " + angle);
+                assertFalse(obj.get("shade").getAsBoolean(), "Grass-cross leaf planes must use shade:false");
                 JsonObject faces = obj.getAsJsonObject("faces");
+                assertEquals(2, faces.size(), "Each crossed leaf plane should have exactly 2 faces");
                 for (String faceKey : faces.keySet()) {
-                    assertEquals(0, faces.getAsJsonObject(faceKey).get("tintindex").getAsInt(),
+                    JsonObject face = faces.getAsJsonObject(faceKey);
+                    assertEquals(0, face.get("tintindex").getAsInt(),
                             "Face " + faceKey + " must have tintindex 0");
+                    assertNull(face.get("cullface"),
+                            "Grass-cross leaf plane face " + faceKey + " must not use cullface");
                 }
             }
-            // Canopy crown element (#4) must not cull its underside face
-            JsonObject crownDown = elements.get(3).getAsJsonObject().getAsJsonObject("faces").getAsJsonObject("down");
-            assertNull(crownDown.get("cullface"), "Crown element down face should not cullface:up");
         }
 
         // 3. Verify azalea models in built-in pack
