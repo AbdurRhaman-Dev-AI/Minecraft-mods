@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "necromancy:ow_swamp",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 14,
+    "salt": 91041255
+  }
+}

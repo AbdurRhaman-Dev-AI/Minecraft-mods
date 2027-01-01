@@ -1,0 +1,36 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cherry_grove",
+    "necromancy:overworld_sakura_hills",
+    "necromancy:overworld_crimson_grove",
+    {
+      "id": "more_orn_plants:the_peach_blossom_spring",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:the_apricot_spring_plateau",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:wisteria_valley",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:pink_land",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:ginkgo_forest",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:colored_forest",
+      "required": false
+    },
+    {
+      "id": "more_orn_plants:flowers_grove",
+      "required": false
+    }
+  ]
+}

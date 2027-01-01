@@ -1,0 +1,87 @@
+{
+  "name": "necromancy:ow_woodland",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_tree_stump_house",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_ivys_overgrown_house",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_two_layered_shack_mossy",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_shadypond_foxglovebuilds",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_amethyst_tree",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_ivys_hobbit_house",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_elven_hall",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_istroberi_forest_house_w_full_interior_free",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_woodland_rapunzel_s_tower",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

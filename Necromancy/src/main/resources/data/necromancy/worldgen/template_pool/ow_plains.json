@@ -1,0 +1,150 @@
+{
+  "name": "necromancy:ow_plains",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_starter_house",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_ivys_starter_house",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_windmill",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_villager_trading_hall",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_secend_house_2",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_stoage_house_2",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_small_town_hall",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_stable_large_pretty",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_simple_survival_barn",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_small_house_with_interiors",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_medieval_cozy_cottage",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_starter_mossy_medieval_house",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_cottage",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_medieval_house_semi_furnished",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_horse_stables",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "necromancy:ow_plains_sugarcane_farm_aeshetic_ver2",
+        "processors": "necromancy:overworld_biome_vibe",
+        "projection": "rigid"
+      }
+    }
+  ]
+}
