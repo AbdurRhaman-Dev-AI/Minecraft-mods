@@ -23,6 +23,7 @@ import json
 import os
 import re
 import zipfile
+from PIL import Image
 
 ROOT = r"d:\minecraft-model\minecraft-model"
 PACK_ZIP = os.path.join(ROOT, "for friend", "server", "server-mods-client.zip")
@@ -208,12 +209,50 @@ def _snap_angle(angle: float) -> float:
     return min(valid, key=lambda v: abs(v - angle))
 
 
+def _downscale_png(raw: bytes, max_dim: int) -> bytes:
+    """Downscales a PNG proportionally if its largest side exceeds max_dim."""
+    with Image.open(io.BytesIO(raw)) as im:
+        w, h = im.size
+        if max(w, h) <= max_dim:
+            return raw
+        scale = max_dim / float(max(w, h))
+        new_size = (max(1, int(round(w * scale))), max(1, int(round(h * scale))))
+        resized = im.resize(new_size, Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        resized.save(buf, format="PNG", optimize=True)
+        return buf.getvalue()
+
+
+def patch_godtech_jar(data: bytes) -> bytes:
+    """Downscales oversized standalone 3D weapon textures in GodTechAscension."""
+    targets = {
+        "assets/godtechascension/textures/item/empire_axe_3d.png": 512,
+        "assets/godtechascension/textures/item/empire_axe_3d_emissive.png": 512,
+        "assets/godtechascension/textures/item/delta_axe_3d.png": 512,
+        "assets/godtechascension/textures/item/delta_axe_3d_emissive.png": 512,
+    }
+    resized = 0
+    def tx(name, raw):
+        nonlocal resized
+        if name in targets:
+            out = _downscale_png(raw, targets[name])
+            if out is not raw:
+                resized += 1
+            return out
+        return raw
+    result = _rewrite_jar(data, tx)
+    print(f"  [patch] godtechascension-3.0.0.jar: downscaled {resized} oversized 3D weapon PNGs to <=512px")
+    return result
+
+
 def patch_nested_jar(filename: str, data: bytes) -> bytes:
     """Applies clean in-memory fixes for known third-party errors (never touches source ZIP)."""
     if filename == "Stellarity-3.1.0.jar":
         removed = 0
+        resized = 0
+        sky_re = re.compile(r"^assets/stellarity/sky/dark/[0-5]\.png$")
         def tx(name, raw):
-            nonlocal removed
+            nonlocal removed, resized
             if name in ("assets/minecraft/shaders/core/rendertype_text.vsh",
                         "assets/minecraft/shaders/core/rendertype_text.json"):
                 removed += 1
@@ -223,9 +262,19 @@ def patch_nested_jar(filename: str, data: bytes) -> bytes:
                 for pool in obj.get("pools", []):
                     pool["entries"] = [e for e in pool.get("entries", []) if e.get("name") != "minecraft:firefly_bush"]
                 return json.dumps(obj, indent=2).encode("utf-8")
+            if sky_re.match(name):
+                out = _downscale_png(raw, 512)
+                if out is not raw:
+                    resized += 1
+                return out
+            if name == "pack.png":
+                out = _downscale_png(raw, 256)
+                if out is not raw:
+                    resized += 1
+                return out
             return raw
         out = _rewrite_jar(data, tx)
-        print(f"  [patch] {filename}: removed {removed} conflicting rendertype_text shaders + fixed warped_marsh.json")
+        print(f"  [patch] {filename}: removed {removed} conflicting rendertype_text shaders + fixed warped_marsh.json + downscaled {resized} oversized PNGs")
         return out
 
     if filename == "more_orn_plants-neoforge-1.21.1-1.3.6-DongZhi.jar":
@@ -303,7 +352,11 @@ def patch_nested_jar(filename: str, data: bytes) -> bytes:
         return _rewrite_jar(data, tx)
 
     if filename == "create_the_air_wars-5.00.jar":
+        resized = 0
+        biez_re = re.compile(r"^assets/create_the_air_wars/textures/biez_nazvaniia.*\.png$")
+        mts_particle_re = re.compile(r"^assets/create_the_air_wars/textures/particle/mts.*\.png$")
         def tx(name, raw):
+            nonlocal resized
             if name == "assets/create_the_air_wars/models/entity/fab_1500.json":
                 obj = json.loads(raw.decode("utf-8-sig"))
                 for el in obj.get("elements", []):
@@ -311,9 +364,53 @@ def patch_nested_jar(filename: str, data: bytes) -> bytes:
                     if rot and "angle" in rot:
                         rot["angle"] = _snap_angle(float(rot["angle"]))
                 return json.dumps(obj, indent=2).encode("utf-8")
+            if name == "logo.png" or biez_re.match(name):
+                out = _downscale_png(raw, 512)
+                if out is not raw:
+                    resized += 1
+                return out
+            if mts_particle_re.match(name):
+                out = _downscale_png(raw, 64)
+                if out is not raw:
+                    resized += 1
+                return out
             return raw
-        print(f"  [patch] {filename}: snapped fab_1500.json rotations to valid 1.21.1 angles")
-        return _rewrite_jar(data, tx)
+        out = _rewrite_jar(data, tx)
+        print(f"  [patch] {filename}: snapped fab_1500.json rotations to valid 1.21.1 angles + downscaled {resized} oversized PNGs")
+        return out
+
+    if filename == "create_submarine-3.4.8.jar":
+        resized = 0
+        def tx(name, raw):
+            nonlocal resized
+            if name in ("high_seas_logo_1.png", "logo.png"):
+                out = _downscale_png(raw, 512)
+                if out is not raw:
+                    resized += 1
+                return out
+            return raw
+        out = _rewrite_jar(data, tx)
+        print(f"  [patch] {filename}: downscaled {resized} oversized logo PNGs to <=512px")
+        return out
+
+    if filename == "createnuclear-2.0.1-neoforge.jar":
+        resized = 0
+        def tx(name, raw):
+            nonlocal resized
+            if name == "assets/createnuclear/textures/particle/nuclear_mushroom_cloud.png":
+                out = _downscale_png(raw, 128)
+                if out is not raw:
+                    resized += 1
+                return out
+            if name == "assets/createnuclear/textures/misc/irradiated_vision/irradiated_vision.png":
+                out = _downscale_png(raw, 960)
+                if out is not raw:
+                    resized += 1
+                return out
+            return raw
+        out = _rewrite_jar(data, tx)
+        print(f"  [patch] {filename}: downscaled {resized} oversized particle/overlay PNGs")
+        return out
 
     if filename == "create_connected-1.3.3-mc1.21.1.jar":
         removed = 0
@@ -428,9 +525,10 @@ def main() -> None:
     if godtech_src is None:
         raise FileNotFoundError(f"Missing latest GodTech JAR. Checked: {GODTECH_JAR_CANDIDATES}")
     with open(godtech_src, "rb") as f:
-        godtech_bytes = f.read()
+        godtech_raw = f.read()
+    godtech_bytes = patch_godtech_jar(godtech_raw)
     godtech_sha = hashlib.sha256(godtech_bytes).hexdigest()
-    print(f"  [override] {GODTECH_JAR_PATH} <- {godtech_src} ({len(godtech_bytes) / (1024 * 1024):.2f} MB, sha256={godtech_sha[:16]}...)")
+    print(f"  [override] {GODTECH_JAR_PATH} <- {godtech_src} ({len(godtech_bytes) / (1024 * 1024):.2f} MB patched, sha256={godtech_sha[:16]}...)")
     os.makedirs(os.path.dirname(OUT_CREATE), exist_ok=True)
 
     with zipfile.ZipFile(PACK_ZIP, "r") as pack_zip:

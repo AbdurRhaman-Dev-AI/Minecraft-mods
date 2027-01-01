@@ -1,6 +1,5 @@
 package com.abdur.necromancy.client;
 
-import com.abdur.necromancy.NecromancyMod;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.lang.ref.SoftReference;
 import java.util.AbstractMap;
@@ -33,15 +32,15 @@ import software.bernie.geckolib.loading.object.BakedModelFactory;
 import software.bernie.geckolib.loading.object.GeometryTree;
 
 /**
- * Replaces GeckoLib's eager full-bake cache for the {@code necromancy} namespace with a
+ * Replaces GeckoLib's eager full-bake cache across all non-excluded mods with a
  * demand-loaded adaptive LRU + SoftReference cache. On low-RAM PCs (<= 4 GB heap) only
- * 6 active models are kept strongly pinned so unused boss/realm models are reclaimed
+ * 8 active models are kept strongly pinned so unused boss/realm/entity models are reclaimed
  * immediately by GC.
  */
 public final class LazyGeckoCache {
     private static final Logger LOGGER = LogManager.getLogger("BrokenSeal/LazyGeckoCache");
     private static final Set<String> EXCLUDED_NAMESPACES = Set.of("moreplayermodels", "customnpcs", "gunsrpg");
-    private static final int STRONG_CACHE_LIMIT = Runtime.getRuntime().maxMemory() <= 4_300_000_000L ? 6 : 16;
+    private static final int STRONG_CACHE_LIMIT = Runtime.getRuntime().maxMemory() <= 4_300_000_000L ? 8 : 16;
 
     private LazyGeckoCache() {
     }
@@ -96,8 +95,8 @@ public final class LazyGeckoCache {
 
                     setter.accept(animMap, modelMap);
                     LOGGER.info(
-                            "Lazy GeckoLib cache active (LRU={}): {} necromancy models and {} animations deferred (other mods eager: {} models, {} animations)",
-                            STRONG_CACHE_LIMIT, frozenModelKeys.size(), frozenAnimKeys.size(), eagerModels.size(), eagerAnims.size()
+                            "Lazy GeckoLib cache active (LRU={}): {} models and {} animations deferred across all mods",
+                            STRONG_CACHE_LIMIT, frozenModelKeys.size(), frozenAnimKeys.size()
                     );
                 }, gameExecutor);
     }
@@ -125,28 +124,8 @@ public final class LazyGeckoCache {
                 () -> resourceManager.listResources(folder, LazyGeckoCache::isGeckoJson),
                 executor
         ).thenComposeAsync(resources -> {
-            List<CompletableFuture<Void>> futures = new ArrayList<>();
-            for (ResourceLocation loc : resources.keySet()) {
-                if (NecromancyMod.MODID.equals(loc.getNamespace())) {
-                    lazyKeys.add(loc);
-                    continue;
-                }
-                futures.add(CompletableFuture.supplyAsync(() -> {
-                    try {
-                        return loader.apply(loc);
-                    } catch (Throwable t) {
-                        LOGGER.error("Failed to load GeckoLib resource {}", loc, t);
-                        return null;
-                    }
-                }, executor).thenAccept(val -> {
-                    if (val != null) {
-                        synchronized (eagerSink) {
-                            eagerSink.accept(loc, val);
-                        }
-                    }
-                }));
-            }
-            return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+            lazyKeys.addAll(resources.keySet());
+            return CompletableFuture.completedFuture(null);
         }, executor);
     }
 
@@ -183,9 +162,9 @@ public final class LazyGeckoCache {
     }
 
     /**
-     * Thread-safe hybrid map: eager entries for external mods, plus an adaptive strong LRU +
-     * SoftReference cache + negative failure cache for {@code necromancy}. Overrides {@link #keySet()}
-     * so inspecting keys never triggers eager baking of all 152 models.
+     * Thread-safe hybrid map with an adaptive strong LRU + SoftReference cache + negative
+     * failure cache across all non-excluded GeckoLib namespaces. Overrides {@link #keySet()}
+     * so inspecting keys never triggers eager baking of deferred models.
      */
     private static final class LazyCacheMap<T> extends AbstractMap<ResourceLocation, T> {
         private final Map<ResourceLocation, T> eager;

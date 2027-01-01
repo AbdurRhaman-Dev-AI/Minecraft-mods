@@ -63,7 +63,7 @@ public final class LowSpecTuner {
                 }
             }
             EarlyLowSpecConfig.writeMarker();
-            LOGGER.info("Applied Broken Seal low-spec profile v4 (lowRamMode={})", lowRam);
+            LOGGER.info("Applied Broken Seal low-spec profile v5 (lowRamMode={})", lowRam);
         } catch (Throwable t) {
             LOGGER.warn("Could not apply client low-spec options", t);
         }

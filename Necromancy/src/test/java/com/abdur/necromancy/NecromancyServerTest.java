@@ -287,7 +287,7 @@ public class NecromancyServerTest {
     @Test
     void testBushyTreesAndFallingLeavesAssets() throws Exception {
         assertTrue(ModParticles.FALLING_LEAF.isBound(), "necromancy:falling_leaf must be registered");
-        assertEquals("broken-seal-lite-v4.marker", EarlyLowSpecConfig.MARKER_FILE);
+        assertEquals("broken-seal-lite-v5.marker", EarlyLowSpecConfig.MARKER_FILE);
         assertEquals("mod/necromancy:resourcepacks/bushy_trees", EarlyLowSpecConfig.BUSHY_TREES_PACK_ID);
 
         ClassLoader cl = NecromancyMod.class.getClassLoader();
@@ -649,5 +649,33 @@ public class NecromancyServerTest {
             }
         }
         assertTrue(nightFired, "Scheduler must trigger during night in Frost Realm");
+    }
+
+    @Test
+    void testBlocksAtlasFilterAndLowSpecV5() throws Exception {
+        assertEquals("broken-seal-lite-v5.marker", EarlyLowSpecConfig.MARKER_FILE);
+        ClassLoader cl = NecromancyMod.class.getClassLoader();
+        // Use getResources so NeoForge/vanilla's blocks.json does not shadow the mod's copy
+        var urls = cl.getResources("assets/minecraft/atlases/blocks.json");
+        boolean foundModFilters = false;
+        while (urls.hasMoreElements()) {
+            try (InputStream is = urls.nextElement().openStream()) {
+                JsonObject root = JsonParser.parseString(new String(is.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                JsonArray sources = root.getAsJsonArray("sources");
+                if (sources != null && sources.size() == 4
+                        && "minecraft:filter".equals(sources.get(0).getAsJsonObject().get("type").getAsString())) {
+                    for (JsonElement el : sources) {
+                        JsonObject obj = el.getAsJsonObject();
+                        assertEquals("minecraft:filter", obj.get("type").getAsString());
+                        JsonObject pat = obj.getAsJsonObject("pattern");
+                        assertNotNull(pat);
+                        assertTrue(pat.has("namespace") && pat.has("path"));
+                    }
+                    foundModFilters = true;
+                    break;
+                }
+            }
+        }
+        assertTrue(foundModFilters, "Missing mod assets/minecraft/atlases/blocks.json with 4 minecraft:filter entries");
     }
 }

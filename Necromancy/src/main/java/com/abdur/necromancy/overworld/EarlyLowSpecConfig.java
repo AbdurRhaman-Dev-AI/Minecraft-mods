@@ -26,7 +26,7 @@ import org.apache.logging.log4j.Logger;
  */
 public final class EarlyLowSpecConfig {
     private static final Logger LOGGER = LogManager.getLogger("BrokenSeal/LowSpecConfig");
-    public static final String MARKER_FILE = "broken-seal-lite-v4.marker";
+    public static final String MARKER_FILE = "broken-seal-lite-v5.marker";
     public static final String BUSHY_TREES_PACK_ID = "mod/necromancy:resourcepacks/bushy_trees";
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -65,6 +65,7 @@ public final class EarlyLowSpecConfig {
         if (hasMod("ferritecore")) {
             updateTomlKey(cfg.resolve("ferritecore-mixin.toml"), "compactFastMap", "true");
         }
+        updateTomlKey(cfg.resolve("fml.toml"), "maxThreads", "4");
     }
 
     /** Tunes client mod configs for 8 GB RAM / integrated GPU PCs (only for installed mods). */
@@ -131,6 +132,14 @@ public final class EarlyLowSpecConfig {
             updateJsonIfExists(cfg.resolve("wover/main.json"), root ->
                     ensureObj(root, "log").addProperty("verbose", false));
         }
+        Path vortex = cfg.resolve("create_submarine-vortex.toml");
+        updateTomlKey(vortex, "enabled", "false");
+        updateTomlKey(vortex, "lights", "false");
+        updateTomlKey(vortex, "shadows", "false");
+        updateTomlKey(vortex, "bloom", "false");
+        updateTomlKey(vortex, "mist", "false");
+        updateTomlKey(vortex, "haze", "false");
+        updateTomlKey(cfg.resolve("fml.toml"), "maxThreads", "4");
         enableBuiltInPackInOptions(FMLPaths.GAMEDIR.get().resolve("options.txt"), BUSHY_TREES_PACK_ID);
     }
 
@@ -192,7 +201,7 @@ public final class EarlyLowSpecConfig {
             Path marker = FMLPaths.CONFIGDIR.get().resolve(MARKER_FILE);
             Files.createDirectories(marker.getParent());
             Files.writeString(marker,
-                    "Applied Broken Seal low-spec defaults v4 (old 8 GB RAM / integrated GPU safe + smart Fancy leaves + Bushy Trees).\n",
+                    "Applied Broken Seal low-spec defaults v5 (low-RAM commit & atlas safe + Vortex off + FML threads capped + Bushy Trees).\n",
                     StandardCharsets.UTF_8);
         } catch (IOException e) {
             LOGGER.warn("Could not write marker {}", MARKER_FILE, e);

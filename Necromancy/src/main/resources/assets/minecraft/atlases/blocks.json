@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "godtechascension",
+        "path": "item/.*(_3d|_3d_emissive|_gui)"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "necromancy",
+        "path": "item/(crimson_(axe|shield|sword)|frost_(axe|shield|sword)|inferno_(axe|bow|crossbow|cutlass|ember_core|fishing_rod|hammer|hoe|pickaxe|scythe|shield|shovel|spear|staff|sword|trident)|necro_(axe|bow|crossbow|claw_trident|fishing_rod|hammer|hoe|horned_staff|pickaxe|scythe|shield|shovel|skull|spear|sword)|royal_(axe|shield|star|sword)|seraph_(arrow|bow|shield)|shadow_(axe|mace|scythe|shield|sword)|venom_(shield|sword))(_glowmask)?"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "necromancy",
+        "path": "item/necromancy_scythe_(3d|3d_emissive|gui)"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "necromancy",
+        "path": "block/(inferno_chest|inferno_crate|necro_crate)(_glowmask)?"
+      }
+    }
+  ]
+}
