@@ -123,6 +123,7 @@ CREATE_EXTRA = [
     ("iris-neoforge-1.8.14-beta.1+mc1.21.1.jar", "com.abdur.bundle.iris", "iris", "1.8.14-beta.1+mc1.21.1"),
 ]
 
+CREATE_LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "create_mod_logo.png")
 CREATE_MODS_TOML = """modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "All Rights Reserved"
@@ -131,6 +132,7 @@ license = "All Rights Reserved"
 modId = "createmodaddons"
 version = "1.0.0"
 displayName = "Create Mod"
+logoFile = "logo.png"
 authors = "Abdur"
 description = '''Self-contained NeoForge 1.21.1 Create mod bundle combining Create, Create addons, Aeronautics, Sable, GodTech: Ascension, BridgingMod, Xaero's Minimap, JEI, Iris, Sodium, ImmediatelyFast, EntityCulling, FerriteCore, GeckoLib, and YACL.'''
 
@@ -543,7 +545,12 @@ def main() -> None:
             with zipfile.ZipFile(OUT_CREATE, "w", allowZip64=True) as out_c:
                 for info in base_create.infolist():
                     name = info.filename
-                    if name.endswith(".jar") or name in ("META-INF/jarjar/metadata.json", "META-INF/neoforge.mods.toml"):
+                    if name.endswith(".jar") or name in (
+                        "META-INF/jarjar/metadata.json",
+                        "META-INF/neoforge.mods.toml",
+                        "logo.png",
+                        "pack.png",
+                    ):
                         continue
                     data = base_create.read(name)
                     zi = zipfile.ZipInfo(name)
@@ -551,6 +558,14 @@ def main() -> None:
                     out_c.writestr(zi, data)
 
                 out_c.writestr("META-INF/neoforge.mods.toml", CREATE_MODS_TOML.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
+                if os.path.isfile(CREATE_LOGO_PATH):
+                    with open(CREATE_LOGO_PATH, "rb") as lf:
+                        logo_bytes = lf.read()
+                    out_c.writestr("logo.png", logo_bytes, compress_type=zipfile.ZIP_DEFLATED)
+                    out_c.writestr("pack.png", logo_bytes, compress_type=zipfile.ZIP_DEFLATED)
+                    print(f"  [logo] create-mod-1.0.0.jar: embedded logo.png & pack.png ({len(logo_bytes)} bytes)")
+                else:
+                    raise FileNotFoundError(f"Missing Create logo: {CREATE_LOGO_PATH}")
 
                 for entry in base_meta["jars"]:
                     path = entry["path"]
