@@ -1,32 +1,45 @@
 ================================================================
-  BROKEN SEAL & CREATE MODPACK (FINAL RELEASE)
+  BROKEN SEAL, CREATE MOD & LAST REMAINS (FINAL RELEASE)
   Minecraft 1.21.1 | NeoForge 21.1.266 / 21.1.267 | Java 21
 ================================================================
 
 1. WHAT IS INSIDE
 -----------------
-This pack contains ALL 67 mods bundled into ONLY 2 clean JAR files
-(zero lost mobs, bosses, items, dimensions, or features):
+This release bundles ALL 67 mods into 2 clean JAR files plus the
+optional standalone Last Remains corpse & grave mod (zero lost mobs,
+bosses, items, dimensions, or features):
 
-  1) broken-seal-2.2.0.jar
+  1) broken-seal-2.2.0.jar (214.37 MB)
      - Broken Seal (Necromancy): 4 Legendary Bosses (72 abilities),
-       62 mobs, 4 realms, 10 biomes, 152 animated models, 222 sounds
+       62 mobs, 4 realms, 10 biomes, 152 animated models, 222 sounds,
+       official 512x512 mod logo, Runic Frost Trees, Animated Portals,
+       Crimson Shipbreaker (ice-breaking & hostile Frost variant)
      - Worldgen & Exploration: BetterEnd, BetterNether, Aquamirae,
        Ornamental Plants, Stellarity, Just Enough Resources (JER)
      - Built-in Performance: Sodium, FerriteCore, EntityCulling,
        ImmediatelyFast (plus Forgified Fabric APIs)
 
-  2) create-mod-1.0.0.jar
+  2) create-mod-1.0.0.jar (154.81 MB)
      - Create + addons, Aeronautics, Sable, GodTech: Ascension,
-       GodTrades5050, JEI, Xaero's Minimap, Iris
+       GodTrades5050, JEI, Xaero's Minimap, Iris, official 512x512 mod logo
      - Built-in Performance: Sodium, FerriteCore, EntityCulling,
        ImmediatelyFast (auto-deduplicates cleanly with Broken Seal)
+
+  3) lastremains-1.0.0.jar (1.05 MB, standalone, zero dependencies)
+     - Player Death Body (Corpse) & Grave mod: full 41-slot + cursor
+       inventory capture, real player skins (classic Steve / slim Alex,
+       offline-capable), equipped/dyed armor, 5 grounded death poses,
+       3-stage server-time decay (Fresh/Decayed/Skeleton), UUID loot
+       protection, burial & persistent Grave headstone, soul marker
+       particles, /lastremains list, and recovery GUI with Take All / Bury
 
 Optimization built in for old 8 GB RAM / integrated GPU PCs:
   - Block atlas 75% smaller (8192x4096 -> 4096x2048; excludes unused standalone 3D/GUI PNGs)
   - Oversized 4K/2K/1K static PNGs downscaled (GodTech 3D weapons, Stellarity skyboxes, Create logos & particles)
   - Lazy GeckoLib model loading across ALL mods (models & animations load on demand)
-  - Automatic Low-Spec Config Tuner v5 on first launch (Vortex lighting off, FML threads capped at 4)
+  - Automatic Low-Spec Config Tuner v6 on first launch (Vortex lighting off, FML threads capped at 4,
+    syncChunkWrites:false, menuBackgroundBlurriness:0, light Xaero minimap defaults)
+  - Zero-alloc hot paths & ClientBossTracker (event-driven boss music tracking)
   - Built-in "Broken Seal: Bushy Trees" 3D leaf pack (toggleable)
   - Smart Sodium Fancy leaves + gentle biome/texture-matched falling leaves
 
@@ -45,9 +58,10 @@ Optimization built in for old 8 GB RAM / integrated GPU PCs:
        - Default launcher: %APPDATA%\.minecraft\mods\
        - Or your custom instance folder's "mods\" folder.
   3) REMOVE/EMPTY any old .jar files from the "mods" folder.
-  4) Copy ONLY these 2 files into the "mods" folder:
+  4) Copy these 3 files into the "mods" folder (lastremains is optional):
        - broken-seal-2.2.0.jar
        - create-mod-1.0.0.jar
+       - lastremains-1.0.0.jar
   5) Set your RAM and JVM flags (see Section 5 below).
   6) Launch Minecraft with your NeoForge 1.21.1 profile!
 
@@ -81,19 +95,23 @@ or the other player will not be able to join.
 
 6. AUTOMATIC LOW-SPEC OPTIMIZATION (FIRST RUN)
 ----------------------------------------------
-On systems allocated <= 4 GB heap, Low-Spec Tuner v5 automatically
+On systems allocated <= 4 GB heap, Low-Spec Tuner v6 automatically
 applies smooth, lag-free settings on first launch:
   - Render Distance: 6  |  Simulation Distance: 5
   - Graphics: FAST (with Sodium Leaves Quality: FANCY for see-through canopies)
   - Clouds: OFF  |  Entity Shadows: OFF
   - Mipmaps: 0  |  Biome Blend: 0  |  Particles: DECREASED
+  - Chunk Writes: syncChunkWrites=false  |  Menu Blur: 0
   - Sodium: threads=1, render-ahead=1, no-error-GL=false
   - Flywheel: workerThreads=1  |  EntityCulling: tracingDistance=48
   - Vortex Engine (Create Submarine): OFF (saves ~150-300 MB GPU RAM)
   - NeoForge FML modloading threads: capped at 4 (reduces idle thread RAM)
   - JEI: tooltipSearchMode=REQUIRE_PREFIX (saves ~80-150 MB RAM)
-  - Xaero's Minimap: terrain depth, slopes & flowers OFF
+  - Xaero's Minimap: terrain depth, slopes, flowers, biome blending,
+    anti-aliasing & block transparency OFF
   - Iris shaders: OFF when unselected
+  - Runtime Hot Paths: ClientBossTracker (event-driven boss music),
+    zero-alloc tick/render loops, fast-path particle & slash checks
   - Built-in Resource Pack: "Broken Seal: Bushy Trees" auto-enabled once
 
 Tip: If your friend wants even higher FPS on an older PC, lower
@@ -138,8 +156,9 @@ never breaks multiplayer).
       * Aquamirae Shipbreaker is permanently Frost-Dimension-only.
 
 
-9. CREDITS (50/50 EQUAL CO-AUTHORS)
------------------------------------
-Created by Abdur & Abdullah Al Kafi (abdullahalkafi-dev)
-  - Boss models & co-author: https://github.com/abdullahalkafi-dev
+9. CREDITS
+----------
+  - Broken Seal (50/50 equal co-authors): Abdur & Abdullah Al Kafi (abdullahalkafi-dev)
+      Boss models & co-author: https://github.com/abdullahalkafi-dev
+  - Create Mod Bundle & Last Remains: Abdur
   - GitHub repository: https://github.com/AbdurRhaman-Dev-AI/Minecraft-mods
