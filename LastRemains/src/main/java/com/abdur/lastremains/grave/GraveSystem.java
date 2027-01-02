@@ -100,12 +100,20 @@ public final class GraveSystem {
             return null;
         }
 
+        // If burying a corpse floating on water, place the grave cleanly above the water surface
+        if (level.getFluidState(target).is(FluidTags.WATER)
+                && isReplaceableForGrave(level, target.above())
+                && level.getFluidState(target.above()).isEmpty()) {
+            target = target.above();
+        }
+
         Direction facing = Direction.fromYRot(corpse.getClientDeathYaw()).getOpposite();
         BlockState graveState = ModRegistries.GRAVE_BLOCK.get().defaultBlockState().setValue(GraveBlock.FACING, facing);
 
-        // Place support stone underneath if floating in void/air
+        // Place support stone underneath if floating in air, replaceable block, water, or lava
         BlockPos below = target.below();
-        if (level.getBlockState(below).isAir() || level.getFluidState(below).is(FluidTags.LAVA)) {
+        BlockState belowState = level.getBlockState(below);
+        if (belowState.isAir() || belowState.canBeReplaced() || !level.getFluidState(below).isEmpty()) {
             level.setBlock(below, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
         }
 

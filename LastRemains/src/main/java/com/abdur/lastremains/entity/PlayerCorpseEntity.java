@@ -167,9 +167,12 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
             } else if (CorpseConfig.isFloatOnFluidsEnabled() && !belowFluid.isEmpty() && belowFluid.is(FluidTags.LAVA)) {
                 double targetY = (pos.getY() - 1) + belowFluid.getHeight(level(), pos.below()) + 0.22D;
                 if (getY() <= targetY + 0.15D) {
-                    setDeltaMovement(motion.x * 0.2D, 0.0D, motion.z * 0.2D);
-                    if (Math.abs(getY() - targetY) > 0.01D) {
-                        setPos(getX(), targetY, getZ());
+                    double dy = Math.abs(targetY - getY()) > 0.01D
+                            ? Mth.clamp((targetY - getY()) * 0.30D, -0.08D, 0.16D)
+                            : 0.0D;
+                    setDeltaMovement(motion.x * 0.2D, dy, motion.z * 0.2D);
+                    if (getDeltaMovement().lengthSqr() > 1.0E-6D) {
+                        move(MoverType.SELF, getDeltaMovement());
                     }
                 } else {
                     double dy = Math.max(-0.6D, motion.y - 0.06D);

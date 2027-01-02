@@ -34,7 +34,10 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 
@@ -175,7 +178,7 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         }
 
         if (CorpseConfig.isSoulRuneCircleEnabled()) {
-            renderRuneCircle(poseStack, buffer, age, emerge, soulColor, runeAlpha);
+            renderRuneCircle(entity, poseStack, buffer, age, emerge, soulColor, runeAlpha);
         }
         if (CorpseConfig.isAnimatedSoulEnabled()) {
             renderFloatingSoul(entity, poseStack, buffer, age, emerge, soulColor);
@@ -190,7 +193,7 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
     private static boolean isProtectedFromLocalViewer(PlayerCorpseEntity entity) {
         Minecraft mc = Minecraft.getInstance();
         Player viewer = mc.player;
-        if (viewer == null || viewer.getUUID().equals(entity.getClientOwnerUuid())) {
+        if (viewer == null || viewer.hasPermissions(2) || viewer.getUUID().equals(entity.getClientOwnerUuid())) {
             return false;
         }
         CorpseConfig.AccessMode mode = CorpseConfig.getAccessMode();
@@ -200,15 +203,22 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         if (mode == CorpseConfig.AccessMode.OWNER_ONLY) {
             return true;
         }
+        Scoreboard scoreboard = entity.level().getScoreboard();
+        PlayerTeam actorTeam = scoreboard.getPlayersTeam(viewer.getScoreboardName());
+        PlayerTeam ownerTeam = scoreboard.getPlayersTeam(entity.getClientOwnerName());
+        boolean sameTeam = actorTeam != null && actorTeam.equals(ownerTeam);
         if (mode == CorpseConfig.AccessMode.TEAM_OR_OWNER) {
-            return viewer.getTeam() == null
-                    || entity.level().getScoreboard().getPlayersTeam(entity.getClientOwnerName()) != viewer.getTeam();
+            return !sameTeam;
+        }
+        if (sameTeam) {
+            return false;
         }
         long elapsed = Math.max(0L, entity.level().getGameTime() - entity.getClientDeathGameTime());
         return elapsed < (long) CorpseConfig.getLootProtectionSeconds() * 20L;
     }
 
     private void renderRuneCircle(
+            PlayerCorpseEntity entity,
             PoseStack poseStack,
             MultiBufferSource buffer,
             float age,
@@ -223,15 +233,24 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         int b = FastColor.ARGB32.blue(tintColor);
         int a = Mth.clamp((int) (baseAlpha * emerge), 0, 255);
 
+        // Sit cleanly above water/fluid surfaces when floating instead of submerging beneath them
+        float runeY = 0.035F;
+        FluidState fluid = entity.level().getFluidState(entity.blockPosition());
+        if (!fluid.isEmpty()) {
+            float fluidSurfaceLocalY = (float) (entity.blockPosition().getY()
+                    + fluid.getHeight(entity.level(), entity.blockPosition()) - entity.getY());
+            runeY = Math.max(runeY, fluidSurfaceLocalY + 0.025F);
+        }
+
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.035F, 0.0F);
+        poseStack.translate(0.0F, runeY, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 0.9F));
         PoseStack.Pose pose = poseStack.last();
         Matrix4f mat = pose.pose();
         VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucentEmissive(SOUL_RUNE_TEXTURE));
 
-        // Top face & bottom face so visible from any angle
-        addDoubleSidedQuad(vc, pose, mat,
+        // Single-sided quad (entityTranslucentEmissive already uses NO_CULL)
+        addQuad(vc, pose, mat,
                 -radius, 0.0F, -radius, 0.0F, 0.0F,
                 -radius, 0.0F, radius, 0.0F, 1.0F,
                 radius, 0.0F, radius, 1.0F, 1.0F,
@@ -252,11 +271,16 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         float floatY = Mth.lerp(emerge, 0.35F, 1.18F) + bob * emerge;
         float scale = 0.85F * emerge;
 
-        // Softly turn horizontally to face the viewer camera
-        Vec3 camPos = this.entityRenderDispatcher.camera.getPosition();
-        double dx = camPos.x - entity.getX();
-        double dz = camPos.z - entity.getZ();
-        float yawDeg = (float) (Mth.atan2(dx, dz) * (180.0D / Math.PI));
+        // Softly turn horizontally to face the viewer camera (guard null camera for GUI previews)
+        float yawDeg;
+        if (this.entityRenderDispatcher.camera != null) {
+            Vec3 camPos = this.entityRenderDispatcher.camera.getPosition();
+            double dx = camPos.x - entity.getX();
+            double dz = camPos.z - entity.getZ();
+            yawDeg = (float) (Mth.atan2(dx, dz) * (180.0D / Math.PI));
+        } else {
+            yawDeg = entity.getClientDeathYaw();
+        }
 
         poseStack.pushPose();
         poseStack.translate(0.0F, floatY, 0.0F);
@@ -296,16 +320,21 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
                 float ang0 = baseSpin + t0 * (float) (Math.PI * 2.15D);
                 float ang1 = baseSpin + t1 * (float) (Math.PI * 2.15D);
 
+                float nx0 = Mth.cos(ang0);
+                float nz0 = Mth.sin(ang0);
+                float nx1 = Mth.cos(ang1);
+                float nz1 = Mth.sin(ang1);
+
                 float r0 = Mth.lerp(Mth.sin(t0 * (float) Math.PI), 0.38F, 0.58F) * emerge;
                 float r1 = Mth.lerp(Mth.sin(t1 * (float) Math.PI), 0.38F, 0.58F) * emerge;
 
                 float y0 = Mth.lerp(t0, 0.45F, 1.85F) + Mth.sin(age * 0.085F + t0 * 1.4F) * 0.06F;
                 float y1 = Mth.lerp(t1, 0.45F, 1.85F) + Mth.sin(age * 0.085F + t1 * 1.4F) * 0.06F;
 
-                float x0 = Mth.cos(ang0) * r0;
-                float z0 = Mth.sin(ang0) * r0;
-                float x1 = Mth.cos(ang1) * r1;
-                float z1 = Mth.sin(ang1) * r1;
+                float x0 = nx0 * r0;
+                float z0 = nz0 * r0;
+                float x1 = nx1 * r1;
+                float z1 = nz1 * r1;
 
                 float endFade0 = Mth.sin(t0 * (float) Math.PI);
                 float endFade1 = Mth.sin(t1 * (float) Math.PI);
@@ -321,17 +350,11 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
                 int grn1 = blocked ? (int) Mth.lerp(t1, 225, 247) : (int) Mth.lerp(t1, 88, 244);
                 int blu1 = blocked ? (int) Mth.lerp(t1, 175, 196) : 255;
 
-                // Front side
-                vc.addVertex(mat, x0, y0 - halfWidth, z0).setColor(red0, grn0, blu0, a0).setUv(t0, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 1.0F, 0.0F);
-                vc.addVertex(mat, x0, y0 + halfWidth, z0).setColor(red0, grn0, blu0, a0).setUv(t0, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 1.0F, 0.0F);
-                vc.addVertex(mat, x1, y1 + halfWidth, z1).setColor(red1, grn1, blu1, a1).setUv(t1, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 1.0F, 0.0F);
-                vc.addVertex(mat, x1, y1 - halfWidth, z1).setColor(red1, grn1, blu1, a1).setUv(t1, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 1.0F, 0.0F);
-
-                // Back side
-                vc.addVertex(mat, x1, y1 - halfWidth, z1).setColor(red1, grn1, blu1, a1).setUv(t1, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, -1.0F, 0.0F);
-                vc.addVertex(mat, x1, y1 + halfWidth, z1).setColor(red1, grn1, blu1, a1).setUv(t1, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, -1.0F, 0.0F);
-                vc.addVertex(mat, x0, y0 + halfWidth, z0).setColor(red0, grn0, blu0, a0).setUv(t0, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, -1.0F, 0.0F);
-                vc.addVertex(mat, x0, y0 - halfWidth, z0).setColor(red0, grn0, blu0, a0).setUv(t0, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, -1.0F, 0.0F);
+                // Single-sided quad with true radial outward normals (NO_CULL handles both sides)
+                vc.addVertex(mat, x0, y0 - halfWidth, z0).setColor(red0, grn0, blu0, a0).setUv(t0, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx0, 0.0F, nz0);
+                vc.addVertex(mat, x0, y0 + halfWidth, z0).setColor(red0, grn0, blu0, a0).setUv(t0, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx0, 0.0F, nz0);
+                vc.addVertex(mat, x1, y1 + halfWidth, z1).setColor(red1, grn1, blu1, a1).setUv(t1, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx1, 0.0F, nz1);
+                vc.addVertex(mat, x1, y1 - halfWidth, z1).setColor(red1, grn1, blu1, a1).setUv(t1, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx1, 0.0F, nz1);
             }
         }
     }
@@ -359,12 +382,14 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
 
             poseStack.pushPose();
             poseStack.translate(wx, wy, wz);
-            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+            if (this.entityRenderDispatcher.camera != null) {
+                poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+            }
             PoseStack.Pose pose = poseStack.last();
             Matrix4f mat = pose.pose();
 
-            // Sample dedicated 16x16 wisp sprite at (48..64, 48..64) -> UV 0.75..1.0
-            addDoubleSidedQuad(vc, pose, mat,
+            // Sample dedicated 16x16 wisp sprite at (48..64, 48..64) -> UV 0.75..1.0 (single-sided, NO_CULL)
+            addQuad(vc, pose, mat,
                     -size, -size, 0.0F, 0.75F, 1.0F,
                     size, -size, 0.0F, 1.0F, 1.0F,
                     size, size, 0.0F, 1.0F, 0.75F,
@@ -396,22 +421,17 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         for (int i = 0; i < 2; i++) {
             PoseStack.Pose pose = poseStack.last();
             Matrix4f mat = pose.pose();
-            // Front
-            vc.addVertex(mat, -bottomW, y0, 0.0F).setColor(r, g, b, baseAlpha).setUv(0.2F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
-            vc.addVertex(mat, bottomW, y0, 0.0F).setColor(r, g, b, baseAlpha).setUv(0.8F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
-            vc.addVertex(mat, topW, y1, 0.0F).setColor(r, g, b, 0).setUv(0.8F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
-            vc.addVertex(mat, -topW, y1, 0.0F).setColor(r, g, b, 0).setUv(0.2F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
-            // Back
-            vc.addVertex(mat, -topW, y1, 0.0F).setColor(r, g, b, 0).setUv(0.2F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, -1.0F);
-            vc.addVertex(mat, topW, y1, 0.0F).setColor(r, g, b, 0).setUv(0.8F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, -1.0F);
-            vc.addVertex(mat, bottomW, y0, 0.0F).setColor(r, g, b, baseAlpha).setUv(0.8F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, -1.0F);
-            vc.addVertex(mat, -bottomW, y0, 0.0F).setColor(r, g, b, baseAlpha).setUv(0.2F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, -1.0F);
+            // Swap U/V so V (0->1) spans width for soft feathered horizontal edges; single-sided (NO_CULL)
+            vc.addVertex(mat, -bottomW, y0, 0.0F).setColor(r, g, b, baseAlpha).setUv(0.5F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
+            vc.addVertex(mat, bottomW, y0, 0.0F).setColor(r, g, b, baseAlpha).setUv(0.5F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
+            vc.addVertex(mat, topW, y1, 0.0F).setColor(r, g, b, 0).setUv(0.95F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
+            vc.addVertex(mat, -topW, y1, 0.0F).setColor(r, g, b, 0).setUv(0.95F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 0.0F, 1.0F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         }
         poseStack.popPose();
     }
 
-    private static void addDoubleSidedQuad(
+    private static void addQuad(
             VertexConsumer vc, PoseStack.Pose pose, Matrix4f mat,
             float x0, float y0, float z0, float u0, float v0,
             float x1, float y1, float z1, float u1, float v1,
@@ -424,11 +444,6 @@ public final class PlayerCorpseRenderer extends EntityRenderer<PlayerCorpseEntit
         vc.addVertex(mat, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
         vc.addVertex(mat, x2, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
         vc.addVertex(mat, x3, y3, z3).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-
-        vc.addVertex(mat, x3, y3, z3).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, -nx, -ny, -nz);
-        vc.addVertex(mat, x2, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, -nx, -ny, -nz);
-        vc.addVertex(mat, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, -nx, -ny, -nz);
-        vc.addVertex(mat, x0, y0, z0).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, -nx, -ny, -nz);
     }
 
     private void applyGroundTransform(PoseStack poseStack, CorpsePose pose, float settle) {
