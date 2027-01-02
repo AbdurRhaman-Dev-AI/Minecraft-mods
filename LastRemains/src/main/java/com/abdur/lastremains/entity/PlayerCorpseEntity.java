@@ -25,6 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -38,7 +40,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -66,6 +71,8 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
             SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DEATH_YAW =
             SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> HAS_ITEMS =
+            SynchedEntityData.defineId(PlayerCorpseEntity.class, EntityDataSerializers.BOOLEAN);
 
     private CorpseData data = CorpseData.createDefault();
     private final CorpseInventory inventory = new CorpseInventory();
@@ -106,6 +113,7 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
         builder.define(EQUIPMENT_TAG, new CompoundTag());
         builder.define(SLIM_MODEL, false);
         builder.define(DEATH_YAW, 0.0F);
+        builder.define(HAS_ITEMS, true);
     }
 
     private void syncAllFromData() {
@@ -117,11 +125,13 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
         entityData.set(DECAY_STAGE, data.computeDecayStage(level().getGameTime()));
         entityData.set(SLIM_MODEL, data.isSlimModel());
         entityData.set(DEATH_YAW, data.getDeathYaw());
+        entityData.set(HAS_ITEMS, !inventory.isCompletelyEmpty());
     }
 
     public void syncEquipmentSnapshot() {
         if (!level().isClientSide) {
             entityData.set(EQUIPMENT_TAG, inventory.saveEquipmentSnapshot(level().registryAccess()));
+            entityData.set(HAS_ITEMS, !inventory.isCompletelyEmpty());
         }
     }
 
@@ -129,13 +139,49 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
     public void tick() {
         super.tick();
 
-        // Gently settle onto ground if spawned slightly airborne
+        // Never visually or physically burn
+        if (getRemainingFireTicks() > 0) {
+            super.setRemainingFireTicks(0);
+        }
+
+        // Fluid-aware safe settling: float gently on water, hover safely above lava, settle softly on ground
         if (!isNoGravity()) {
             Vec3 motion = getDeltaMovement();
-            double dy = onGround() ? Math.max(0.0D, motion.y) : Math.max(-0.6D, motion.y - 0.06D);
-            setDeltaMovement(motion.x * 0.6D, dy, motion.z * 0.6D);
-            if (getDeltaMovement().lengthSqr() > 1.0E-6D || !onGround()) {
+            BlockPos pos = blockPosition();
+            FluidState hereFluid = level().getFluidState(pos);
+            FluidState aboveFluid = level().getFluidState(pos.above());
+            FluidState belowFluid = level().getFluidState(pos.below());
+
+            if (CorpseConfig.isFloatOnFluidsEnabled() && !hereFluid.isEmpty()) {
+                double dy;
+                if (!aboveFluid.isEmpty()) {
+                    // Submerged inside water or lava — gently rise to surface
+                    dy = 0.14D;
+                } else {
+                    double surfaceY = pos.getY() + hereFluid.getHeight(level(), pos);
+                    double targetY = surfaceY + (hereFluid.is(FluidTags.LAVA) ? 0.22D : -0.05D);
+                    dy = Mth.clamp((targetY - getY()) * 0.30D, -0.08D, 0.16D);
+                }
+                setDeltaMovement(motion.x * 0.2D, dy, motion.z * 0.2D);
                 move(MoverType.SELF, getDeltaMovement());
+            } else if (CorpseConfig.isFloatOnFluidsEnabled() && !belowFluid.isEmpty() && belowFluid.is(FluidTags.LAVA)) {
+                double targetY = (pos.getY() - 1) + belowFluid.getHeight(level(), pos.below()) + 0.22D;
+                if (getY() <= targetY + 0.15D) {
+                    setDeltaMovement(motion.x * 0.2D, 0.0D, motion.z * 0.2D);
+                    if (Math.abs(getY() - targetY) > 0.01D) {
+                        setPos(getX(), targetY, getZ());
+                    }
+                } else {
+                    double dy = Math.max(-0.6D, motion.y - 0.06D);
+                    setDeltaMovement(motion.x * 0.6D, dy, motion.z * 0.6D);
+                    move(MoverType.SELF, getDeltaMovement());
+                }
+            } else {
+                double dy = onGround() ? Math.max(0.0D, motion.y) : Math.max(-0.6D, motion.y - 0.06D);
+                setDeltaMovement(motion.x * 0.6D, dy, motion.z * 0.6D);
+                if (getDeltaMovement().lengthSqr() > 1.0E-6D || !onGround()) {
+                    move(MoverType.SELF, getDeltaMovement());
+                }
             }
         }
 
@@ -203,13 +249,30 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
         if (CorpseConfig.isSoulParticlesEnabled()) {
             int interval = CorpseConfig.getSoulParticleIntervalTicks();
             if (tickCount % interval == 0) {
-                double ox = (random.nextDouble() - 0.5D) * 0.45D;
-                double oz = (random.nextDouble() - 0.5D) * 0.45D;
+                double ox = (random.nextDouble() - 0.5D) * 0.90D;
+                double oz = (random.nextDouble() - 0.5D) * 0.90D;
+                double oy = 0.95D + random.nextDouble() * 0.60D;
+                boolean vibrant = hasClientItems() && getDecayStage() < CorpseData.STAGE_DECAYED;
                 level().addParticle(
-                        getDecayStage() >= CorpseData.STAGE_DECAYED ? ParticleTypes.SOUL : ParticleTypes.SOUL_FIRE_FLAME,
-                        getX() + ox, getY() + 0.45D, getZ() + oz, 0.0D, 0.03D, 0.0D
+                        vibrant ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SOUL,
+                        getX() + ox, getY() + oy, getZ() + oz, 0.0D, 0.025D, 0.0D
                 );
             }
+        }
+
+        if (CorpseConfig.isSoulAmbientSoundEnabled()
+                && tickCount > 40
+                && tickCount % 180 == 0
+                && random.nextInt(2) == 0
+                && level().getNearestPlayer(this, 10.0D) != null) {
+            level().playLocalSound(
+                    getX(), getY() + 1.2D, getZ(),
+                    SoundEvents.AMETHYST_BLOCK_CHIME,
+                    SoundSource.AMBIENT,
+                    0.12F,
+                    1.35F + random.nextFloat() * 0.25F,
+                    false
+            );
         }
     }
 
@@ -281,6 +344,43 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
     @Override
     public boolean fireImmune() {
         return true;
+    }
+
+    @Override
+    public boolean displayFireAnimation() {
+        return false;
+    }
+
+    @Override
+    public void lavaHurt() {
+        // Never burns or takes damage in lava
+    }
+
+    @Override
+    public void setRemainingFireTicks(int remainingFireTicks) {
+        super.setRemainingFireTicks(0);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    public boolean ignoreExplosion(Explosion explosion) {
+        return true;
+    }
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return false;
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        // Expand upward & slightly outward so the floating soul spirit, ribbons, rune circle & mist never frustum-cull
+        return getBoundingBox().inflate(1.2D, 0.0D, 1.2D).expandTowards(0.0D, 4.8D, 0.0D);
     }
 
     @Override
@@ -423,6 +523,14 @@ public final class PlayerCorpseEntity extends Entity implements CorpseContainerA
 
     public float getClientDeathYaw() {
         return entityData.get(DEATH_YAW);
+    }
+
+    public boolean hasClientItems() {
+        return entityData.get(HAS_ITEMS);
+    }
+
+    public long getClientDeathGameTime() {
+        return entityData.get(DEATH_GAME_TIME);
     }
 
     public ItemStack[] getClientEquipment() {

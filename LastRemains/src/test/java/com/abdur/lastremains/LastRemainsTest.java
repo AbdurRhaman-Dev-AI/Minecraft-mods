@@ -236,4 +236,67 @@ public class LastRemainsTest {
         }
         assertTrue(foundLogo, "META-INF/neoforge.mods.toml must declare logoFile = \"logo.png\"");
     }
+
+    @Test
+    void testFloatingSoulAssetsAndSafetyDefaults(MinecraftServer server) throws Exception {
+        ClassLoader cl = LastRemainsMod.class.getClassLoader();
+        Object[][] expected = {
+                {"assets/lastremains/textures/entity/corpse_soul.png", 64, 64},
+                {"assets/lastremains/textures/entity/soul_rune_circle.png", 64, 64},
+                {"assets/lastremains/textures/entity/soul_ribbon.png", 32, 16}
+        };
+        for (Object[] spec : expected) {
+            String path = (String) spec[0];
+            int ew = (int) spec[1];
+            int eh = (int) spec[2];
+            boolean found = false;
+            var urls = cl.getResources(path);
+            while (urls.hasMoreElements()) {
+                try (InputStream is = urls.nextElement().openStream()) {
+                    BufferedImage img = ImageIO.read(is);
+                    if (img != null && img.getWidth() == ew && img.getHeight() == eh) {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            assertTrue(found, "Missing " + ew + "x" + eh + " texture: " + path);
+        }
+
+        assertTrue(CorpseConfig.isFloatOnFluidsEnabled());
+        assertFalse(CorpseConfig.isGraveConversionEnabled(), "Corpses stay with floating soul until manually buried by default");
+        assertTrue(CorpseConfig.isAnimatedSoulEnabled());
+        assertTrue(CorpseConfig.isSoulRuneCircleEnabled());
+        assertTrue(CorpseConfig.isSoulMistBeamEnabled());
+        assertTrue(CorpseConfig.isSoulAmbientSoundEnabled());
+
+        // EphemeralTestServerProvider has no loaded overworld chunks, so test live entity if available
+        // and always verify the safety override methods exist on PlayerCorpseEntity
+        var cls = PlayerCorpseEntity.class;
+        assertEquals(cls, cls.getDeclaredMethod("fireImmune").getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("displayFireAnimation").getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("lavaHurt").getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("setRemainingFireTicks", int.class).getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("isPushedByFluid").getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("ignoreExplosion", net.minecraft.world.level.Explosion.class).getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("canBeHitByProjectile").getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("getBoundingBoxForCulling").getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("isAttackable").getDeclaringClass());
+        assertEquals(cls, cls.getDeclaredMethod("isPushable").getDeclaringClass());
+
+        if (server.overworld() != null) {
+            PlayerCorpseEntity corpse = ModRegistries.PLAYER_CORPSE.get().create(server.overworld());
+            assertNotNull(corpse, "PlayerCorpseEntity must instantiate cleanly");
+            assertTrue(corpse.fireImmune());
+            assertFalse(corpse.displayFireAnimation());
+            assertFalse(corpse.isPushedByFluid());
+            assertTrue(corpse.ignoreExplosion(null));
+            assertFalse(corpse.canBeHitByProjectile());
+            assertFalse(corpse.isAttackable());
+            assertFalse(corpse.isPushable());
+            corpse.setRemainingFireTicks(100);
+            assertEquals(0, corpse.getRemainingFireTicks());
+            assertTrue(corpse.getBoundingBoxForCulling().maxY >= corpse.getBoundingBox().maxY + 4.7D);
+        }
+    }
 }

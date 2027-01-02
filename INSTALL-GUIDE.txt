@@ -26,12 +26,14 @@ bosses, items, dimensions, or features):
        ImmediatelyFast (auto-deduplicates cleanly with Broken Seal)
 
   3) lastremains-1.0.0.jar (1.05 MB, standalone, zero dependencies)
-     - Player Death Body (Corpse) & Grave mod: full 41-slot + cursor
-       inventory capture, real player skins (classic Steve / slim Alex,
-       offline-capable), equipped/dyed armor, 5 grounded death poses,
-       3-stage server-time decay (Fresh/Decayed/Skeleton), UUID loot
-       protection, burial & persistent Grave headstone, soul marker
-       particles, /lastremains list, and recovery GUI with Take All / Bury
+     - Player Death Body (Corpse) & Grave mod: glowing 3D floating animated
+       soul spirit with swirling ribbons, orbiting wisps, rotating ground rune
+       circle & mist column (stays until buried, ascends with chimes on burial),
+       100% anti-drown / anti-burn / explosion-proof (floats on water & hovers
+       above lava), full 41-slot + cursor inventory capture, real player skins
+       (classic Steve / slim Alex, offline-capable), equipped/dyed armor,
+       5 grounded death poses, 3-stage server-time decay, UUID loot protection,
+       persistent Grave headstone, /lastremains list, and recovery GUI
 
 Optimization built in for old 8 GB RAM / integrated GPU PCs:
   - Block atlas 75% smaller (8192x4096 -> 4096x2048; excludes unused standalone 3D/GUI PNGs)

@@ -5,7 +5,10 @@ import com.abdur.lastremains.entity.PlayerCorpseEntity;
 import com.abdur.lastremains.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -45,7 +48,7 @@ public final class GraveSystem {
         // If inside lava, float up until air/surface and place a support block underneath
         if (level.getFluidState(pos).is(FluidTags.LAVA)) {
             BlockPos scan = pos;
-            for (int i = 0; i < 24 && scan.getY() < maxY; i++) {
+            for (int i = 0; i < 64 && scan.getY() < maxY; i++) {
                 scan = scan.above();
                 if (!level.getFluidState(scan).is(FluidTags.LAVA) && level.getBlockState(scan).canBeReplaced()) {
                     BlockPos below = scan.below();
@@ -60,6 +63,23 @@ public final class GraveSystem {
                 level.setBlock(below, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
             }
             return new Vec3(x + 0.5D, pos.getY(), z + 0.5D);
+        }
+
+        // If inside water, float up smoothly to the water surface so bodies never sink or drown
+        if (CorpseConfig.isFloatOnFluidsEnabled() && level.getFluidState(pos).is(FluidTags.WATER)) {
+            BlockPos scan = pos;
+            for (int i = 0; i < 64 && scan.getY() < maxY; i++) {
+                BlockPos above = scan.above();
+                if (level.getFluidState(above).is(FluidTags.WATER)) {
+                    scan = above;
+                } else {
+                    if (level.getBlockState(above).canBeReplaced()) {
+                        double surfaceY = scan.getY() + level.getFluidState(scan).getHeight(level, scan) - 0.05D;
+                        return new Vec3(rawPos.x, Math.max(minY, Math.min(maxY, surfaceY)), rawPos.z);
+                    }
+                    break;
+                }
+            }
         }
 
         // Preserve exact Y on slabs, stairs, carpets, and solid ground
@@ -98,8 +118,27 @@ public final class GraveSystem {
 
         // Atomic move: copies all non-empty items into grave and clears corpse inventory before discard
         grave.initializeFrom(corpse.getCorpseData(), corpse.getCorpseInventory());
+        emitSoulAscentEffect(level, corpse.getX(), corpse.getY(), corpse.getZ());
         corpse.discard();
         return target;
+    }
+
+    private static void emitSoulAscentEffect(ServerLevel level, double x, double y, double z) {
+        for (int i = 0; i < 16; i++) {
+            double t = i / 15.0D;
+            double angle = t * Math.PI * 3.5D;
+            double radius = 0.55D - t * 0.40D;
+            double py = y + 0.5D + t * 2.1D;
+            double px = x + Math.cos(angle) * radius;
+            double pz = z + Math.sin(angle) * radius;
+            level.sendParticles(ParticleTypes.SOUL, px, py, pz, 1, 0.02D, 0.08D, 0.02D, 0.03D);
+            if (i % 2 == 0) {
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, 1, 0.02D, 0.06D, 0.02D, 0.02D);
+            }
+        }
+        level.sendParticles(ParticleTypes.END_ROD, x, y + 1.4D, z, 6, 0.25D, 0.45D, 0.25D, 0.04D);
+        level.playSound(null, x, y + 1.0D, z, SoundEvents.SOUL_ESCAPE, SoundSource.BLOCKS, 0.85F, 1.2F);
+        level.playSound(null, x, y + 1.0D, z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.65F, 1.35F);
     }
 
     private static BlockPos findGraveSpot(ServerLevel level, BlockPos origin) {
